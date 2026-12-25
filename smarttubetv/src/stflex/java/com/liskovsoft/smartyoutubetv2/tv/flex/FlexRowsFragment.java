@@ -39,7 +39,6 @@ public class FlexRowsFragment extends MultipleRowsFragment {
         // The row below is built ahead of time, and the pictures for a few more
         VerticalGridView grid = getVerticalGridView();
         if (grid != null) {
-            grid.setExtraLayoutSpace(getResources().getDisplayMetrics().heightPixels / 2);
             mPreload = new FlexPreload(requireActivity());
             grid.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
                 @Override

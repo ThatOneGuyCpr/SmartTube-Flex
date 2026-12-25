@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.flex;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
@@ -28,6 +29,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoSt
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ErrorFixerController;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
@@ -364,6 +368,16 @@ public class FlexScreensTest {
         sleep(5_000);
         PlaybackPresenter presenter = PlaybackPresenter.instance(mContext);
         long[] duration = new long[1];
+        List<?> controllers = (List<?>) Helpers.getField(presenter, "mEventListeners");
+        assertNotNull(controllers);
+        mTest.runOnMainSync(() -> { // or SmartTube would skip to the next video
+            for (Object controller : controllers) {
+                if (controller instanceof VideoLoaderController) {
+                    ((VideoLoaderController) controller).onEngineReleased();
+                }
+            }
+            controllers.removeIf(item -> item instanceof VideoLoaderController || item instanceof ErrorFixerController);
+        });
         for (int i = 0; i < 4 && duration[0] <= 0; i++) {
             mTest.runOnMainSync(() -> presenter.getView().openUrlList(Collections.singletonList(SAMPLE)));
             sleep(6_000);

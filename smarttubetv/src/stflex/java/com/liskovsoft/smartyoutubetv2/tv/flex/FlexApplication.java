@@ -40,6 +40,7 @@ public class FlexApplication extends MainApplication {
 
         @Override
         public void onActivityResumed(@NonNull Activity activity) {
+            FlexImport.onActivityResumed(activity);
         }
 
         @Override

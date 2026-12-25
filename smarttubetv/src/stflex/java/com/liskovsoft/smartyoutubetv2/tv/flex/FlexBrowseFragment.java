@@ -184,7 +184,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
         int margin = dp(4);
         if (side) {
-            VerticalGridView grid = new VerticalGridView(requireContext());
+            VerticalGridView grid = (VerticalGridView) getLayoutInflater().inflate(R.layout.flex_menu_side, panel, false);
             mMenuGrid = grid;
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setGravity(Gravity.TOP);
@@ -202,7 +202,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             mSideExpanded = true;
             panel.addView(grid, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         } else {
-            HorizontalGridView grid = new HorizontalGridView(requireContext());
+            HorizontalGridView grid = (HorizontalGridView) getLayoutInflater().inflate(R.layout.flex_menu_top, panel, false);
             mMenuGrid = grid;
             panel.setPadding(getResources().getDimensionPixelSize(R.dimen.flex_margin) - dp(14), 0, dp(40), 0);
             grid.setGravity(Gravity.CENTER_VERTICAL);
@@ -289,6 +289,10 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         int toContent = side ? View.FOCUS_RIGHT : View.FOCUS_DOWN;
 
         if (panel.hasFocus()) {
+            if (!side && direction == View.FOCUS_UP) { // a shortcut past the rest of a long menu
+                View first = mMenuGrid.hasFocus() ? mBar.getFirstButton() : null;
+                return first != null ? first : focused;
+            }
             View next = FocusFinder.getInstance().findNextFocus((ViewGroup) panel, focused, direction);
             if (direction == toContent && (!side || mMenuGrid.hasFocus() || next == null)) {
                 return leaveMenu(focused, side);

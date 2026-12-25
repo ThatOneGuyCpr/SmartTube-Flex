@@ -44,6 +44,16 @@ class FlexBarView extends LinearLayout implements OnDataChange, AccountChangeLis
     private final DateTimeView mClock;
     private final Runnable mUpdateAccount = this::updateAccount;
 
+    /** Asking the whole bar to take the focus on the way up would pick the last one. */
+    View getFirstButton() {
+        for (int i = 0; i < getChildCount(); i++) {
+            if (getChildAt(i).getVisibility() == VISIBLE && getChildAt(i).isFocusable()) {
+                return getChildAt(i);
+            }
+        }
+        return null;
+    }
+
     FlexBarView(Context context, FlexColors colors, boolean side) {
         super(context);
         mColors = colors;

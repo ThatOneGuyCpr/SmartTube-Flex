@@ -13,6 +13,9 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 yes | "$bin/sdkmanager" "$image" "emulator" "platform-tools" > /dev/null
 echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force 2>&1 | tee "$out/avd.txt"
 adb="$ANDROID_HOME/platform-tools/adb"
+# The emulator trusts the key it finds when it starts, so there has to be one by then
+mkdir -p "$HOME/.android"; [ -f "$HOME/.android/adbkey" ] || "$adb" keygen "$HOME/.android/adbkey"
+"$adb" start-server
 booted=
 for try in 1 2 3; do # now and then it hangs while starting, and a fresh start gets past that
   "$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
@@ -32,8 +35,11 @@ sleep 10
 "$adb" logcat -c
 # A stand-in for a backup made by a regular SmartTube
 "$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE allow
-"$adb" shell mkdir -p /sdcard/data/org.smarttube.stable/Backup/shared_prefs
-"$adb" shell "echo '<map><string name=\"marker_from_smarttube\">came-over</string></map>' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
+backup="$RUNNER_TEMP/backup"; mkdir -p "$backup/data/org.smarttube.stable/Backup/shared_prefs"
+echo '<map><string name="marker_from_smarttube">came-over</string></map>' > "$backup/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
+(cd "$backup" && zip -qr org.smarttube.stable_20261225-133514.zip data)
+"$adb" shell mkdir -p /sdcard/Documents/SmartTubeBackup
+"$adb" push "$backup/org.smarttube.stable_20261225-133514.zip" /sdcard/Documents/SmartTubeBackup/
 
 tests="${TESTS:-screens menuEdits extras player playing}"
 for test in $tests; do # apart, so that one crash doesn't hide the other
@@ -43,6 +49,7 @@ done
 
 # The import ends the app, so what it did is checked from here
 prefs="shared_prefs/${id}_preferences.xml"
+"$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE deny # it's asked for on the way
 "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#importBackup" \
   "$id.test/androidx.test.runner.AndroidJUnitRunner" > "$out/import.txt" 2>&1
 "$adb" shell run-as "$id" cat "$prefs" > "$out/import-prefs.txt"

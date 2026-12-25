@@ -122,6 +122,28 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         sleep(600);
+
+        // Search and the account: past the end of the menu, or straight up
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(500);
+        assertTrue("Up from the menu should reach search", barHasFocus());
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(500);
+        assertFalse("Left from search should go back to the menu", barHasFocus());
+        assertTrue(menuHasFocus());
+        for (int i = 0; i < 16; i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        sleep(500);
+        assertTrue("Right from Settings should reach search", barHasFocus());
+        shot("05c-search-and-account");
+        for (int i = 0; i < 20; i++) {
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+        }
+        sleep(4_000);
+        fillHome();
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(500);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         sleep(500);
@@ -298,7 +320,15 @@ public class FlexScreensTest {
         openImport();
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(1_500);
-        press(KeyEvent.KEYCODE_DPAD_CENTER); // look on this TV
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // look on this TV, without access to files yet
+        sleep(4_000);
+        shot("44b-import-access");
+        shell("appops set " + mContext.getPackageName() + " MANAGE_EXTERNAL_STORAGE allow");
+        sleep(1_000);
+        shell("input keyevent 4");
+        sleep(4_000);
+        shot("44c-import-back-with-access");
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // without such a screen it's asked for again. Otherwise this does nothing.
         sleep(2_500);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_CENTER); // the backup
@@ -532,6 +562,15 @@ public class FlexScreensTest {
         return hasFocus(R.id.flex_bar);
     }
 
+    private boolean barHasFocus() {
+        boolean[] result = new boolean[1];
+        mTest.runOnMainSync(() -> {
+            View view = mActivity.getCurrentFocus();
+            result[0] = view != null && view.getParent() instanceof FlexBarView;
+        });
+        return result[0];
+    }
+
     private boolean hasFocus(int id) {
         boolean[] result = new boolean[1];
         mTest.runOnMainSync(() -> {
@@ -544,6 +583,14 @@ public class FlexScreensTest {
     private void press(int key) {
         mTest.sendKeyDownUpSync(key);
         sleep(180);
+    }
+
+    private void shell(String command) {
+        try {
+            mTest.getUiAutomation().executeShellCommand(command).close();
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private void hold(int key) {

@@ -132,9 +132,6 @@ public class FlexScreensTest {
         shot("08-customize-moving");
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(300);
-        for (int i = 0; i < 2; i++) {
-            press(KeyEvent.KEYCODE_DPAD_UP);
-        }
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         sleep(500);
         shot("09-customize-menu");
@@ -142,13 +139,11 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER); // menu to the side
         sleep(300);
         shot("10-customize-menu-side");
-        press(KeyEvent.KEYCODE_DPAD_UP);
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(300);
         shot("11-customize-cards");
-        press(KeyEvent.KEYCODE_DPAD_UP);
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_DOWN);

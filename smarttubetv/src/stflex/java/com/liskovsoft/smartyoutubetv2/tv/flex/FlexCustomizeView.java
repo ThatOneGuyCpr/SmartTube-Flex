@@ -188,7 +188,7 @@ class FlexCustomizeView extends FrameLayout {
         addView(label, labelParams);
 
         mPreview = new FlexPreviewView(context);
-        LayoutParams previewParams = new LayoutParams(LayoutParams.MATCH_PARENT, dp(316), Gravity.TOP);
+        LayoutParams previewParams = new LayoutParams(LayoutParams.MATCH_PARENT, dp(340), Gravity.TOP);
         previewParams.setMargins(dp(436), dp(110), dp(48), 0);
         addView(mPreview, previewParams);
 
@@ -503,7 +503,9 @@ class FlexCustomizeView extends FrameLayout {
 
     View searchFocus(View focused, int direction) {
         if (mList.hasFocus()) {
-            return direction == FOCUS_UP ? mTabs[mTab] : null;
+            // Left and right change tabs from anywhere in the list
+            int tab = direction == FOCUS_LEFT ? mTab - 1 : direction == FOCUS_RIGHT ? mTab + 1 : mTab;
+            return direction == FOCUS_DOWN || tab < 0 || tab >= mTabs.length ? null : mTabs[tab];
         }
         if (direction == FOCUS_DOWN) {
             return mList;

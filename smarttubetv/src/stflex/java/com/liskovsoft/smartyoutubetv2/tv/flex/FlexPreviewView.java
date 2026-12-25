@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.view.View;
 
 import java.util.ArrayList;
@@ -35,6 +36,8 @@ class FlexPreviewView extends View {
         final List<String> menu = new ArrayList<>();
         /** Drawn in the accent color */
         String marked;
+        boolean outline;
+        Typeface typeface;
     }
 
     FlexPreviewView(Context context) {
@@ -44,6 +47,7 @@ class FlexPreviewView extends View {
 
     void show(State state) {
         mState = state;
+        mPaint.setTypeface(state.typeface);
         invalidate();
     }
 
@@ -98,6 +102,19 @@ class FlexPreviewView extends View {
                 mPaint.setColor(ART[(i + row * 3) % ART.length]);
                 mRect.set(x, top, x + cardWidth, top + cardHeight);
                 canvas.drawRoundRect(mRect, radius, radius, mPaint);
+                if (i == 0 && row == 0) { // the card in focus
+                    if (mState.outline) {
+                        mPaint.setStyle(Paint.Style.STROKE);
+                        mPaint.setStrokeWidth(dp(2));
+                        mPaint.setColor(mState.accent);
+                        mRect.inset(dp(1), dp(1));
+                        canvas.drawRoundRect(mRect, radius, radius, mPaint);
+                        mPaint.setStyle(Paint.Style.FILL);
+                    } else {
+                        mPaint.setColor(mState.accent);
+                        canvas.drawRect(x, top + cardHeight, x + cardWidth, top + cardHeight + textHeight + dp(3), mPaint);
+                    }
+                }
                 bar(canvas, x, top + cardHeight + dp(4), cardWidth * 0.8f, dp(3), 0x99FFFFFF);
                 if (mState.twoLines) {
                     bar(canvas, x, top + cardHeight + dp(10), cardWidth * 0.5f, dp(3), 0x99FFFFFF);

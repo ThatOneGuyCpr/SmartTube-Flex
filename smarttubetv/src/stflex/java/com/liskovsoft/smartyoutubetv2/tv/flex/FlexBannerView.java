@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 
 /**
  * Title, details and artwork of the video in focus. The artwork is a still, faded in once focus settles.
@@ -38,6 +39,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 public class FlexBannerView extends FrameLayout {
     private static final int LOAD_DELAY_MS = 250;
     private static final int FADE_MS = 200;
+    private static final int VIDEO_DELAY_MS = 2_000;
     private static final float ART_WIDTH = 0.62f;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final FlexColors mColors;
@@ -56,6 +58,11 @@ public class FlexBannerView extends FrameLayout {
     private final Runnable mLoadArt = this::loadArt;
     private int mFront;
     private String mArtUrl;
+    private final FrameLayout mPlayerFrame;
+    private final Runnable mStartVideo = this::startVideo;
+    private final int mVideoMode;
+    private EmbedPlayerView mPlayer;
+    private boolean mActive = true;
     private Video mVideo;
     private OnVideo mOnPlay;
     private OnVideo mOnMore;
@@ -75,6 +82,10 @@ public class FlexBannerView extends FrameLayout {
             mArt[i].setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             addView(mArt[i]);
         }
+
+        mVideoMode = new FlexPrefs(context).getBannerVideo();
+        mPlayerFrame = new FrameLayout(context); // covers the artwork, under the shades
+        addView(mPlayerFrame);
 
         int solid = mColors.background;
         int clear = solid & 0x00FFFFFF;
@@ -169,6 +180,7 @@ public class FlexBannerView extends FrameLayout {
 
     private void call(OnVideo listener) {
         if (mVideo != null && listener != null) {
+            stopVideo(); // the player needs the decoder
             listener.onVideo(mVideo);
         }
     }
@@ -178,6 +190,9 @@ public class FlexBannerView extends FrameLayout {
     }
 
     void show(Video video) {
+        if (video == null || mVideo == null || !Helpers.equals(video.videoId, mVideo.videoId)) {
+            stopVideo();
+        }
         mVideo = video;
         mInfo.setVisibility(video != null ? VISIBLE : INVISIBLE);
         mHandler.removeCallbacks(mLoadArt);
@@ -197,7 +212,68 @@ public class FlexBannerView extends FrameLayout {
         mWatchLater.setVisibility(video.hasVideo() ? VISIBLE : GONE);
 
         mHandler.postDelayed(mLoadArt, LOAD_DELAY_MS);
+        if (mPlayer == null) {
+            startVideoSoon();
+        }
     }
+
+    // region Video
+
+    /**
+     * @param active false while another screen or a dialog is on top
+     */
+    void setActive(boolean active) {
+        mActive = active;
+        if (active) {
+            startVideoSoon();
+        } else {
+            stopVideo();
+        }
+    }
+
+    private void startVideoSoon() {
+        mHandler.removeCallbacks(mStartVideo);
+        if (mVideoMode != FlexPrefs.VIDEO_OFF && mActive && mVideo != null && mVideo.hasVideo() && !mVideo.isUpcoming) {
+            mHandler.postDelayed(mStartVideo, VIDEO_DELAY_MS);
+        }
+    }
+
+    private void startVideo() {
+        // A dimmed or covered window doesn't have the focus. Neither does home behind a dialog.
+        if (mVideo == null || !mActive || !isShown() || !hasWindowFocus() || mPlayer != null) {
+            return;
+        }
+        mPlayer = new EmbedPlayerView(getContext());
+        mPlayer.setQuality(EmbedPlayerView.QUALITY_NORMAL);
+        mPlayer.setUseController(false);
+        mPlayer.setMute(mVideoMode == FlexPrefs.VIDEO_MUTED);
+        mPlayer.setFocusable(false);
+        mPlayerFrame.addView(mPlayer, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        mPlayer.openVideo(mVideo);
+    }
+
+    void stopVideo() {
+        mHandler.removeCallbacks(mStartVideo);
+        if (mPlayer != null) {
+            EmbedPlayerView player = mPlayer;
+            mPlayer = null;
+            player.setMute(true);
+            player.finish();
+            mPlayerFrame.removeView(player);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (hasWindowFocus) {
+            startVideoSoon();
+        } else {
+            stopVideo();
+        }
+    }
+
+    // endregion
 
     private static String details(Video video, String author) {
         String text = video.getSecondTitle() != null ? video.getSecondTitle().toString() : "";
@@ -290,7 +366,7 @@ public class FlexBannerView extends FrameLayout {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         int artWidth = (int) (w * ART_WIDTH);
-        for (View view : new View[]{mArt[0], mArt[1], mSideShade}) {
+        for (View view : new View[]{mArt[0], mArt[1], mPlayerFrame, mSideShade}) {
             view.setLayoutParams(new LayoutParams(artWidth, h, Gravity.RIGHT));
         }
         mBottomShade.setLayoutParams(new LayoutParams(w, h / 3, Gravity.BOTTOM));
@@ -305,6 +381,7 @@ public class FlexBannerView extends FrameLayout {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        stopVideo();
         mHandler.removeCallbacks(mLoadArt);
         Context context = getContext();
         if (!(context instanceof Activity) || Utils.checkActivity((Activity) context)) {

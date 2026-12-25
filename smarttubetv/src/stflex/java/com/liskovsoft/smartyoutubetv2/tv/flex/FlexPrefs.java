@@ -4,9 +4,17 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 
+import com.liskovsoft.sharedutils.mylogger.Log;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Properties;
 
 /**
  * What the user picked in Customize home.<br/>
@@ -14,6 +22,7 @@ import java.util.List;
  */
 @SuppressWarnings("deprecation")
 public class FlexPrefs {
+    private static final String TAG = FlexPrefs.class.getSimpleName();
     public static final String ROW_BANNER = "banner";
     public static final String ROW_CONTINUE = "continue";
     public static final String ROW_SUBSCRIPTIONS = "subscriptions";
@@ -33,7 +42,19 @@ public class FlexPrefs {
     private static final String KEY_ROWS = "flex_home_rows";
     private static final String KEY_SIDE_MENU = "flex_side_menu";
     private static final String KEY_COLORS = "flex_colors";
+    private static final String KEY_CARD_OUTLINE = "flex_card_outline";
+    private static final String KEY_FONT = "flex_font";
+    private static final String KEY_BANNER_VIDEO = "flex_banner_video";
+    private static final String PREFIX = "flex_";
+    public static final String FONT_SORA = "sora";
+    public static final String FONT_FIGTREE = "figtree";
+    public static final String FONT_NUNITO = "nunito";
+    public static final String FONT_SYSTEM = "system";
+    public static final int VIDEO_OFF = 0;
+    public static final int VIDEO_MUTED = 1;
+    public static final int VIDEO_SOUND = 2;
     private final SharedPreferences mPrefs;
+    private final File mCopy;
 
     public static class Row {
         public final String key;
@@ -47,6 +68,8 @@ public class FlexPrefs {
 
     public FlexPrefs(Context context) {
         mPrefs = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+        // Outside the folders that a restored backup replaces
+        mCopy = new File(context.getApplicationInfo().dataDir, "flex_choices.properties");
     }
 
     /**
@@ -105,6 +128,83 @@ public class FlexPrefs {
     }
 
     public void setFlexColors(boolean enabled) {
-        mPrefs.edit().putBoolean(KEY_COLORS, enabled).apply();
+        if (isFlexColors() != enabled) {
+            mPrefs.edit().putBoolean(KEY_COLORS, enabled).apply();
+        }
+    }
+
+    public boolean isCardOutline() {
+        return mPrefs.getBoolean(KEY_CARD_OUTLINE, true);
+    }
+
+    public void setCardOutline(boolean outline) {
+        mPrefs.edit().putBoolean(KEY_CARD_OUTLINE, outline).apply();
+    }
+
+    public String getFont() {
+        return mPrefs.getString(KEY_FONT, FONT_SORA);
+    }
+
+    public void setFont(String font) {
+        mPrefs.edit().putString(KEY_FONT, font).apply();
+    }
+
+    public int getBannerVideo() {
+        return mPrefs.getInt(KEY_BANNER_VIDEO, VIDEO_OFF);
+    }
+
+    public void setBannerVideo(int mode) {
+        mPrefs.edit().putInt(KEY_BANNER_VIDEO, mode).apply();
+    }
+
+    /**
+     * Restoring a SmartTube backup replaces the whole preferences file. This copy brings Flex's part back.
+     */
+    void keepCopy() {
+        Properties copy = new Properties();
+        for (Map.Entry<String, ?> entry : mPrefs.getAll().entrySet()) {
+            Object value = entry.getValue();
+            if (entry.getKey().startsWith(PREFIX) && value != null) {
+                String type = value instanceof Boolean ? "b" : value instanceof Integer ? "i" : "s";
+                copy.setProperty(entry.getKey(), type + value);
+            }
+        }
+        try (FileOutputStream out = new FileOutputStream(mCopy)) {
+            copy.store(out, null);
+        } catch (IOException e) {
+            Log.e(TAG, "Can't keep a copy: %s", e.getMessage());
+        }
+    }
+
+    void restoreCopy() {
+        for (String key : mPrefs.getAll().keySet()) {
+            if (key.startsWith(PREFIX)) { // nothing was lost
+                return;
+            }
+        }
+        if (!mCopy.exists()) {
+            return;
+        }
+
+        Properties copy = new Properties();
+        try (FileInputStream in = new FileInputStream(mCopy)) {
+            copy.load(in);
+        } catch (IOException | IllegalArgumentException e) {
+            Log.e(TAG, "Can't read the copy: %s", e.getMessage());
+            return;
+        }
+
+        SharedPreferences.Editor editor = mPrefs.edit();
+        for (String key : copy.stringPropertyNames()) {
+            String value = copy.getProperty(key);
+            if (value.startsWith("b")) {
+                editor.putBoolean(key, Boolean.parseBoolean(value.substring(1)));
+            } else if (value.startsWith("i")) {
+                editor.putInt(key, Integer.parseInt(value.substring(1)));
+            } else if (value.startsWith("s")) {
+                editor.putString(key, value.substring(1));
+            }
+        }
+        editor.apply();
     }
 }

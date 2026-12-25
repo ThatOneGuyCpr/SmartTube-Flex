@@ -5,6 +5,7 @@ import android.content.Context;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -30,6 +31,7 @@ class FlexMenuAdapter extends RecyclerView.Adapter<FlexMenuAdapter.Holder> {
     private final boolean mSide;
     private final Listener mListener;
     private int mCurrentId = Integer.MIN_VALUE;
+    private boolean mInUse;
 
     interface Listener {
         void onClick(BrowseSection section);
@@ -71,6 +73,26 @@ class FlexMenuAdapter extends RecyclerView.Adapter<FlexMenuAdapter.Holder> {
         notifyDataSetChanged();
     }
 
+    /**
+     * While focus is moving through the menu, only the name in focus stands out.
+     * The open section is marked once focus is somewhere else.
+     */
+    void setInUse(ViewGroup menu, boolean inUse) {
+        if (mInUse != inUse) {
+            mInUse = inUse;
+            for (int i = 0; i < menu.getChildCount(); i++) {
+                View child = menu.getChildAt(i);
+                if (child instanceof ItemView) {
+                    child.setActivated(isMarked((ItemView) child));
+                }
+            }
+        }
+    }
+
+    private boolean isMarked(ItemView view) {
+        return !mInUse && view.sectionId == mCurrentId;
+    }
+
     void setCurrent(int sectionId) {
         if (mCurrentId != sectionId) {
             int previous = indexOf(mCurrentId);
@@ -97,7 +119,8 @@ class FlexMenuAdapter extends RecyclerView.Adapter<FlexMenuAdapter.Holder> {
         BrowseSection section = mSections.get(position);
         ItemView view = holder.view;
 
-        view.setActivated(section.getId() == mCurrentId);
+        view.sectionId = section.getId();
+        view.setActivated(isMarked(view));
         view.label.setText(section.getTitle());
         if (mSide) {
             bindIcon(view, section);
@@ -156,6 +179,7 @@ class FlexMenuAdapter extends RecyclerView.Adapter<FlexMenuAdapter.Holder> {
         final TextView label;
         final ImageView icon;
         boolean tinted = true;
+        int sectionId;
         private final FlexColors mColors;
 
         ItemView(Context context, FlexColors colors, boolean side) {

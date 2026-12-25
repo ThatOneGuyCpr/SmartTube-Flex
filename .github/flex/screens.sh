@@ -27,7 +27,12 @@ sleep 10
 "$adb" install -r -g "$(ls $apks/stflex/debug/*_x86.apk)" || exit 1
 "$adb" install -r -g "$(ls $apks/androidTest/stflex/debug/*.apk)" || exit 1
 "$adb" logcat -c
-tests="${TESTS:-screens menuEdits player}"
+# A stand-in for a backup made by a regular SmartTube
+"$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE allow
+"$adb" shell mkdir -p /sdcard/data/org.smarttube.stable/Backup/shared_prefs
+"$adb" shell "echo '<map />' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
+
+tests="${TESTS:-screens menuEdits extras player}"
 for test in $tests; do # apart, so that one crash doesn't hide the other
   "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
     "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"

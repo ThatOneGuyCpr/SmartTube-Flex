@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +52,11 @@ class FlexCustomizeView extends FrameLayout {
             R.string.flex_thumb_middle, R.string.flex_thumb_end};
     private static final int[] PREVIEWS = {MainUIData.CARD_PREVIEW_DISABLED, MainUIData.CARD_PREVIEW_MUTED, MainUIData.CARD_PREVIEW_FULL};
     private static final int[] PREVIEW_NAMES = {R.string.flex_off, R.string.flex_preview_muted, R.string.flex_preview_sound};
+    private static final String[] FONTS = {FlexPrefs.FONT_SORA, FlexPrefs.FONT_FIGTREE, FlexPrefs.FONT_NUNITO, FlexPrefs.FONT_SYSTEM};
+    private static final int[] FONT_NAMES = {R.string.flex_font_sora, R.string.flex_font_figtree,
+            R.string.flex_font_nunito, R.string.flex_font_system};
+    private static final int[] VIDEOS = {FlexPrefs.VIDEO_OFF, FlexPrefs.VIDEO_MUTED, FlexPrefs.VIDEO_SOUND};
+    private static final int[] VIDEO_NAMES = {R.string.flex_off, R.string.flex_preview_muted, R.string.flex_preview_sound};
     private final FlexColors mColors;
     private final FlexPrefs mPrefs;
     private final MainUIData mData;
@@ -78,6 +84,9 @@ class FlexCustomizeView extends FrameLayout {
     private int mThumb;
     private int mCardPreview;
     private ColorScheme mScheme;
+    private boolean mOutline;
+    private String mFont;
+    private int mBannerVideo;
 
     private static class MenuItem {
         final int id;
@@ -128,6 +137,9 @@ class FlexCustomizeView extends FrameLayout {
         mThumb = mData.getThumbQuality();
         mCardPreview = mData.getCardPreviewType();
         mScheme = mData.getColorScheme();
+        mOutline = mPrefs.isCardOutline();
+        mFont = mPrefs.getFont();
+        mBannerVideo = mPrefs.getBannerVideo();
 
         setBackgroundColor(mColors.background);
         setClickable(true); // touches don't fall through
@@ -285,6 +297,15 @@ class FlexCustomizeView extends FrameLayout {
                     Entry entry = toggle(row, FlexRowsLoader.title(getContext(), row.key),
                             () -> row.enabled, () -> row.enabled = !row.enabled);
                     entry.movable = !FlexPrefs.ROW_BANNER.equals(row.key);
+                    if (!entry.movable) {
+                        choice(getString(R.string.flex_banner_video),
+                                () -> getString(VIDEO_NAMES[indexOf(VIDEOS, mBannerVideo)]), () -> {
+                                    mBannerVideo = next(VIDEOS, mBannerVideo);
+                                    if (mBannerVideo != FlexPrefs.VIDEO_OFF) { // one at a time
+                                        mCardPreview = MainUIData.CARD_PREVIEW_DISABLED;
+                                    }
+                                });
+                    }
                 }
                 break;
             case TAB_MENU:
@@ -300,6 +321,11 @@ class FlexCustomizeView extends FrameLayout {
                 }
                 break;
             case TAB_CARDS:
+                choice(getString(R.string.flex_card_focus),
+                        () -> getString(mOutline ? R.string.flex_card_outline : R.string.flex_card_filled), () -> mOutline = !mOutline);
+                choice(getString(R.string.flex_font),
+                        () -> getString(FONT_NAMES[Math.max(0, Arrays.asList(FONTS).indexOf(mFont))]), () ->
+                                mFont = FONTS[(Arrays.asList(FONTS).indexOf(mFont) + 1) % FONTS.length]);
                 choice(getString(R.string.flex_card_size), () -> Math.round(mScale * 100) + "%", () -> mScale = nextScale());
                 toggle(null, getString(R.string.flex_card_corners), () -> mCorners, () -> mCorners = !mCorners);
                 toggle(null, getString(R.string.flex_card_title_lines), () -> mTitleLines, () -> mTitleLines = !mTitleLines);
@@ -308,7 +334,12 @@ class FlexCustomizeView extends FrameLayout {
                 choice(getString(R.string.flex_card_thumb),
                         () -> getString(THUMB_NAMES[indexOf(THUMBS, mThumb)]), () -> mThumb = next(THUMBS, mThumb));
                 choice(getString(R.string.flex_card_preview),
-                        () -> getString(PREVIEW_NAMES[indexOf(PREVIEWS, mCardPreview)]), () -> mCardPreview = next(PREVIEWS, mCardPreview));
+                        () -> getString(PREVIEW_NAMES[indexOf(PREVIEWS, mCardPreview)]), () -> {
+                            mCardPreview = next(PREVIEWS, mCardPreview);
+                            if (mCardPreview != MainUIData.CARD_PREVIEW_DISABLED) {
+                                mBannerVideo = FlexPrefs.VIDEO_OFF;
+                            }
+                        });
                 break;
             case TAB_COLORS:
                 for (ColorScheme scheme : mData.getColorSchemes()) {
@@ -390,6 +421,8 @@ class FlexCustomizeView extends FrameLayout {
         state.rounded = mCorners;
         state.twoLines = mSubtitleLines;
         state.cardScale = mScale;
+        state.outline = mOutline;
+        state.typeface = FlexColors.font(getContext(), mFont, true);
         state.marked = focused != null && focused.source != null ? focused.label : null;
 
         int marked = -1;
@@ -529,6 +562,11 @@ class FlexCustomizeView extends FrameLayout {
     }
 
     boolean needsRecreate() {
+        return mOutline != mPrefs.isCardOutline() || !mFont.equals(mPrefs.getFont())
+                || mBannerVideo != mPrefs.getBannerVideo() || isDataChanged();
+    }
+
+    private boolean isDataChanged() {
         return !Helpers.floatEquals(mScale, mData.getVideoGridScale())
                 || mTitleLines != mData.isCardMultilineTitleEnabled()
                 || mSubtitleLines != mData.isCardMultilineSubtitleEnabled()
@@ -542,10 +580,13 @@ class FlexCustomizeView extends FrameLayout {
     void save() {
         mPrefs.setRows(mRows);
         mPrefs.setSideMenu(mSide);
+        mPrefs.setCardOutline(mOutline);
+        mPrefs.setFont(mFont);
+        mPrefs.setBannerVideo(mBannerVideo);
         if (isMenuChanged()) {
             saveMenu();
         }
-        if (needsRecreate()) {
+        if (isDataChanged()) {
             mData.setVideoGridScale(mScale);
             mData.setCardMultilineTitleEnabled(mTitleLines);
             mData.setCardMultilineSubtitleEnabled(mSubtitleLines);

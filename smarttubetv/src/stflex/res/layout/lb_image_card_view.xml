@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube's layout with Flex's views -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+       xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.liskovsoft.smartyoutubetv2.tv.flex.FlexCardImageView
+        android:id="@+id/main_image_wrapper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_viewType="main">
+    </com.liskovsoft.smartyoutubetv2.tv.flex.FlexCardImageView>
+
+    <com.liskovsoft.smartyoutubetv2.tv.flex.FlexCardInfoView
+        android:id="@+id/info_field"
+        style="?attr/imageCardViewInfoAreaStyle">
+    </com.liskovsoft.smartyoutubetv2.tv.flex.FlexCardInfoView>
+
+</merge>

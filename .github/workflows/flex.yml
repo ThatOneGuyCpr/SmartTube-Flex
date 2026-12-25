@@ -118,7 +118,7 @@ jobs:
       - name: Try the update on an emulator
         if: steps.sync.outputs.changed == 'true'
         env:
-          TESTS: screens menuEdits # the player test depends on YouTube letting GitHub in
+          TESTS: screens menuEdits extras # the player test depends on YouTube letting GitHub in
         run: |
           ./gradlew assembleStflexDebug assembleStflexDebugAndroidTest
           bash .github/flex/screens.sh "$RUNNER_TEMP/screens"

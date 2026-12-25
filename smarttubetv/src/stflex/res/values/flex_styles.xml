@@ -44,11 +44,23 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
     </style>
     <style name="FlexRowHeader" parent="Widget.Leanback.Row.Header">
-        <item name="android:fontFamily">@font/sora_bold</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textColor">#F7F4EF</item>
     </style>
     <style name="ProgressBarHorizontal.Flex" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/flex_progress</item>
     </style>
+
+    <!-- Laid over every screen's theme. Older Androids can't read fonts from a theme and keep their own. -->
+    <style name="FlexFont.Sora" parent="">
+        <item name="android:fontFamily">@font/sora</item>
+    </style>
+    <style name="FlexFont.Figtree" parent="">
+        <item name="android:fontFamily">@font/figtree</item>
+    </style>
+    <style name="FlexFont.Nunito" parent="">
+        <item name="android:fontFamily">@font/nunito</item>
+    </style>
+    <style name="FlexFont" parent="" />
 </resources>

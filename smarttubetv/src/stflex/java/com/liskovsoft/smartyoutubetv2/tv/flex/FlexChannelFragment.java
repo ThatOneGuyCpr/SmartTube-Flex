@@ -34,6 +34,8 @@ public class FlexChannelFragment extends ChannelFragment {
     private static final int HEADER_DP = 208;
     private static final int TITLE_SPACE_DP = 40;
     private static final int METADATA_TRIES = 3;
+    /** What ChannelPresenter gives its search results */
+    private static final int SEARCH_ID = 112;
     private ChannelHeaderCallback mSearch;
     private FlexHeaderView mHeader;
     private FlexPage mPage;
@@ -43,7 +45,6 @@ public class FlexChannelFragment extends ChannelFragment {
     private int mTries;
     private boolean mSubscribed;
     private boolean mHasArt;
-    private boolean mSearching;
     private String mQuery;
     private String mName;
     private String mPicture;
@@ -62,7 +63,6 @@ public class FlexChannelFragment extends ChannelFragment {
         mSubscribe.setVisibility(View.GONE);
         if (mSearch != null) {
             mHeader.addButton(R.string.flex_search, () -> mHeader.askForText(text -> {
-                mSearching = true;
                 mQuery = text;
                 mSearch.onSearchSubmit(text);
             }));
@@ -105,7 +105,7 @@ public class FlexChannelFragment extends ChannelFragment {
         RxHelper.disposeActions(mMetadataAction);
         mTries = 0;
         mHasArt = false;
-        mSearching = false;
+        mQuery = null;
         mPicture = null;
         if (mHeader == null) {
             return;
@@ -132,7 +132,7 @@ public class FlexChannelFragment extends ChannelFragment {
 
     @Override
     public void update(VideoGroup group) {
-        if (mSearching && group != null && group.getAction() == VideoGroup.ACTION_REPLACE) { // the results have no title
+        if (mQuery != null && group != null && group.getId() == SEARCH_ID && group.getAction() == VideoGroup.ACTION_REPLACE) { // the results have no title
             group.setTitle(getString(R.string.flex_results, mQuery));
         }
         super.update(group);
@@ -232,8 +232,7 @@ public class FlexChannelFragment extends ChannelFragment {
      */
     @Override
     public void setPosition(int index) {
-        if (mSearching && index == 1) {
-            mSearching = false;
+        if (mQuery != null && index == 1) {
             super.setPosition(0);
             // The rows below have just moved down, along with the one that was selected
             if (getVerticalGridView() != null) {

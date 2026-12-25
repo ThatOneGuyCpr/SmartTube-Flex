@@ -542,6 +542,14 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_ENTER);
         sleep(6_000);
         shot("69-channel-search-results");
+        assertTrue("The results should be in focus", ((FlexChannelFragment) ChannelPresenter.instance(mContext).getView()).getPosition() == 0);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        press(KeyEvent.KEYCODE_BACK); // the keyboard, then the field
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(700);
+        shot("69b-channel-after-search");
 
         Video playlist = new Video();
         playlist.playlistId = "PLa1F2ddGya_-UvuAqHAksYnB0qL9yWDO6"; // Blender Fundamentals

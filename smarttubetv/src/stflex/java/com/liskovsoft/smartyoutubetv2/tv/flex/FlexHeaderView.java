@@ -35,6 +35,7 @@ class FlexHeaderView extends FrameLayout {
     private final LinearLayout mButtons;
     private final EditText mField;
     private OnText mOnSearch;
+    private boolean mAsking;
 
     interface OnText {
         void onText(String text);
@@ -104,7 +105,7 @@ class FlexHeaderView extends FrameLayout {
         mField.setBackground(field);
         mField.setVisibility(GONE);
         mField.setOnEditorActionListener((v, action, event) -> {
-            if (event != null && event.getAction() != KeyEvent.ACTION_DOWN) {
+            if (!mAsking || (event != null && event.getAction() != KeyEvent.ACTION_DOWN)) { // some keyboards tell twice
                 return true;
             }
             String text = mField.getText().toString().trim();
@@ -175,6 +176,7 @@ class FlexHeaderView extends FrameLayout {
 
     void askForText(OnText callback) {
         mOnSearch = callback;
+        mAsking = true;
         mField.setText("");
         mField.setVisibility(VISIBLE);
         mButtons.setVisibility(GONE);
@@ -184,13 +186,20 @@ class FlexHeaderView extends FrameLayout {
 
     /** @return false if it wasn't open */
     boolean closeField() {
-        if (mField.getVisibility() != VISIBLE) {
+        if (!mAsking) {
             return false;
         }
         Helpers.hideKeyboard(getContext(), mField);
+        mAsking = false;
         mButtons.setVisibility(VISIBLE);
-        mButtons.requestFocus();
-        mField.setVisibility(GONE);
+        mField.post(() -> { // the buttons can take the focus once they're laid out
+            if (!mAsking) {
+                if (mField.hasFocus()) {
+                    mButtons.requestFocus();
+                }
+                mField.setVisibility(GONE);
+            }
+        });
         return true;
     }
 

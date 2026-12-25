@@ -746,21 +746,29 @@ public class FlexScreensTest {
         mTest.runOnMainSync(() -> browse.selectSection(7, true)); // Music: rows from YouTube, no sign-in
         sleep(12_000);
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        StringBuilder report = new StringBuilder();
         shellText("dumpsys gfxinfo " + mContext.getPackageName() + " reset");
         for (int round = 0; round < 2; round++) {
             for (int i = 0; i < 5; i++) {
                 press(round == 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
-                sleep(450);
-                android.util.Log.i("TestRunner", "scrolling: " + round + "." + i + " " + pictures());
+                sleep(100);
+                report.append(round).append('.').append(i).append(' ').append(pictures());
+                sleep(350);
+                report.append(", then ").append(pictures()).append('\n');
                 sleep(700);
             }
         }
         for (String line : shellText("dumpsys gfxinfo " + mContext.getPackageName()).split("\n")) {
             if (line.contains("frames") || line.contains("percentile") || line.contains("Slow")) {
-                android.util.Log.i("TestRunner", "scrolling: " + line.trim());
+                report.append(line.trim()).append('\n');
             }
         }
         shot("83-scrolled");
+        try (FileOutputStream out = new FileOutputStream(new File(mContext.getFilesDir(), "shots/scrolling.txt"))) {
+            out.write(report.toString().getBytes());
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private String pictures() {

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Runs FlexScreensTest on an Android TV emulator. Pictures and logs end up in $1.
+set -uo pipefail
+out="$1"; mkdir -p "$out"
+apks=smarttubetv/build/outputs/apk
+bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+image="system-images;android-30;android-tv;x86"
+id=io.github.thatoneguycpr.smarttubeflex
+
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+yes | "$bin/sdkmanager" "$image" "emulator" "platform-tools" > /dev/null
+echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force
+"$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
+adb="$ANDROID_HOME/platform-tools/adb"
+timeout 400 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { echo "::error::The emulator did not start"; exit 1; }
+"$adb" shell settings put global window_animation_scale 0
+"$adb" shell wm size | tee "$out/size.txt"; "$adb" shell wm density | tee -a "$out/size.txt"
+
+"$adb" install -r -g "$(ls $apks/stflex/debug/*_x86.apk)" || exit 1
+"$adb" install -r -g "$(ls $apks/androidTest/stflex/debug/*.apk)" || exit 1
+"$adb" logcat -c
+"$adb" shell am instrument -w "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee "$out/result.txt"
+
+# Then once the way a person starts it
+"$adb" shell am force-stop "$id"
+"$adb" shell monkey -p "$id" -c android.intent.category.LEANBACK_LAUNCHER 1
+sleep 15
+"$adb" exec-out screencap -p > "$out/90-cold-start.png"
+"$adb" logcat -d '*:E' | grep -v "^-" | tail -n 400 > "$out/logcat.txt"
+"$adb" pull "/sdcard/Android/data/$id/files/shots" "$out/" 
+grep -q "^OK (" "$out/result.txt"

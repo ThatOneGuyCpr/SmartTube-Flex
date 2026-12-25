@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="flex_background">#0B0A0D</color>
+    <color name="flex_panel">#1C1A20</color>
+    <color name="flex_accent">#FFB454</color>
+    <color name="flex_accent_soft">#80FFB454</color>
+
+    <dimen name="flex_top_bar">68dp</dimen>
+    <dimen name="flex_side_bar">216dp</dimen>
+    <dimen name="flex_margin">56dp</dimen>
+    <dimen name="flex_banner">304dp</dimen>
+    <dimen name="flex_no_banner_side">24dp</dimen>
+
+    <style name="App.Theme.Flex.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@color/flex_background</item>
+        <item name="brandColor">@color/flex_panel</item>
+        <item name="brandAccentColor">@color/flex_accent</item>
+        <item name="shelfBackground">@color/flex_background</item>
+        <item name="cardDefaultBackground">@color/flex_background</item>
+        <item name="cardSelectedBackground">@color/flex_accent</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Flex</item>
+        <item name="appLogo">@mipmap/app_logo</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
+    </style>
+    <style name="App.Theme.Flex.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="playbackProgressPrimaryColor">@color/flex_accent</item>
+        <item name="playbackProgressSecondaryColor">@color/flex_accent_soft</item>
+        <item name="playbackControlsIconHighlightColor">@color/flex_accent</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Flex</item>
+        <item name="shelfBackground">@color/flex_background</item>
+        <item name="cardDefaultBackground">@color/flex_panel</item>
+        <item name="cardSelectedBackground">@color/flex_accent</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
+    </style>
+    <style name="App.Theme.Flex.Preferences" parent="App.Theme.DarkGrey.Preferences">
+        <item name="android:colorPrimary" tools:targetApi="21">@color/flex_panel</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
+    </style>
+    <style name="ProgressBarHorizontal.Flex" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/flex_progress</item>
+    </style>
+</resources>

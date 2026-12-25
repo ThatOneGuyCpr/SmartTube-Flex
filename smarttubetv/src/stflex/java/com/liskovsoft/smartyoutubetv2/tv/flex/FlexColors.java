@@ -1,0 +1,85 @@
+package com.liskovsoft.smartyoutubetv2.tv.flex;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
+
+import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
+/**
+ * The colors Flex draws with, taken from whichever color scheme is active.
+ */
+public class FlexColors {
+    private static final int LIGHT = 0xFFF7F4EF;
+    private static final int DARK = 0xFF14110D;
+    private static ColorScheme sScheme;
+    public final int background;
+    public final int accent;
+    public final int onAccent;
+    public final int text = LIGHT;
+    public final int dimText = 0xFFC3BDB5;
+    public final int chip = 0xFF25222A;
+
+    private FlexColors(int background, int accent) {
+        this.background = background;
+        // The OLED schemes use a see-through accent that can't be read as text
+        this.accent = Color.alpha(accent) == 255 && brightness(accent) > 0.2f ? accent : LIGHT;
+        this.onAccent = brightness(this.accent) > 0.45f ? DARK : Color.WHITE;
+    }
+
+    public static FlexColors from(Context context) {
+        return new FlexColors(themeColor(context, R.attr.shelfBackground), themeColor(context, R.attr.brandAccentColor));
+    }
+
+    /**
+     * Adds Flex to SmartTube's color schemes. SmartTube saves the choice as a position in a list
+     * that doesn't include Flex yet when it's read, so Flex remembers its own choice.
+     */
+    public static void install(Context context) {
+        MainUIData data = MainUIData.instance(context);
+        if (sScheme == null) {
+            sScheme = new ColorScheme(R.string.flex_scheme,
+                    "App.Theme.Flex.Player", "App.Theme.Flex.Browse", "App.Theme.Flex.Preferences", context);
+            data.getColorSchemes().add(sScheme);
+        }
+        if (new FlexPrefs(context).isFlexColors() && data.getColorScheme() != sScheme) {
+            data.setColorScheme(sScheme);
+        }
+    }
+
+    /**
+     * Notes a scheme picked in SmartTube's own settings.
+     */
+    public static void remember(Context context) {
+        if (sScheme != null) {
+            new FlexPrefs(context).setFlexColors(MainUIData.instance(context).getColorScheme() == sScheme);
+        }
+    }
+
+    public static Typeface font(Context context, boolean bold) {
+        try {
+            Typeface font = ResourcesCompat.getFont(context, bold ? R.font.sora_bold : R.font.sora_regular);
+            if (font != null) {
+                return font;
+            }
+        } catch (RuntimeException e) {
+            // Broken font support on some firmwares. Use the system font.
+        }
+        return bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+    }
+
+    private static int themeColor(Context context, int attr) {
+        int resId = Helpers.getThemeAttr(context, attr);
+        return resId != 0 ? ContextCompat.getColor(context, resId) : Color.BLACK;
+    }
+
+    private static float brightness(int color) {
+        return (0.299f * Color.red(color) + 0.587f * Color.green(color) + 0.114f * Color.blue(color)) / 255f;
+    }
+}

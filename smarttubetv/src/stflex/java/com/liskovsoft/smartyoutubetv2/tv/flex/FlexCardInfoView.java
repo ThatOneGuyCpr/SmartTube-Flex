@@ -4,12 +4,12 @@ import android.content.Context;
 import android.graphics.Color;
 import android.util.AttributeSet;
 
-import androidx.leanback.widget.NonOverlappingRelativeLayout;
+import android.widget.RelativeLayout;
 
 /**
  * The text part of a card. SmartTube fills it with color while in focus. The outline style leaves it clear.
  */
-public class FlexCardInfoView extends NonOverlappingRelativeLayout {
+public class FlexCardInfoView extends RelativeLayout {
     private final boolean mOutline;
 
     public FlexCardInfoView(Context context, AttributeSet attrs) {
@@ -27,5 +27,10 @@ public class FlexCardInfoView extends NonOverlappingRelativeLayout {
         if (!mOutline) {
             super.setBackgroundColor(color);
         }
+    }
+
+    @Override
+    public boolean hasOverlappingRendering() {
+        return false; // like Leanback's own, which can't be extended from here
     }
 }

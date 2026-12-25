@@ -1,0 +1,127 @@
+name: Flex
+
+on:
+  push:
+    branches: [ "master", "flex-**" ]
+    paths-ignore: [ "**.md" ]
+  schedule:
+    - cron: "17 9 * * *" # daily: pick up new SmartTube releases
+  workflow_dispatch:
+    inputs:
+      latest:
+        description: "Take SmartTube's newest code, even if it isn't released yet"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flex-${{ github.ref }}
+
+jobs:
+  flex:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.FLEX_KEY != '' && secrets.FLEX_KEY_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+
+      - name: Get SmartTube updates
+        id: sync
+        if: github.event_name != 'push'
+        env:
+          MODE: ${{ inputs.latest && 'latest' || 'release' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash .github/flex/sync.sh "$MODE"
+
+      - name: Decide whether to build
+        id: plan
+        env:
+          CHANGED: ${{ steps.sync.outputs.changed }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$CHANGED" != true ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Get submodules
+        if: steps.plan.outputs.build == 'true'
+        run: git submodule update --init --recursive
+
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        if: steps.plan.outputs.build == 'true'
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up signing
+        if: steps.plan.outputs.build == 'true' && env.HAS_KEY == 'true'
+        env:
+          KEY: ${{ secrets.FLEX_KEY }}
+          KEY_PASSWORD: ${{ secrets.FLEX_KEY_PASSWORD }}
+        run: |
+          key="$RUNNER_TEMP/flex.pfx"
+          printf '%s' "$KEY" | tr -d '[:space:]' | base64 --decode > "$key"
+          alias="$(keytool -list -keystore "$key" -storetype PKCS12 -storepass:env KEY_PASSWORD | grep PrivateKeyEntry | head -n 1 | cut -d, -f1)"
+          [ -n "$alias" ] || { echo "::error::FLEX_KEY holds no private key"; exit 1; }
+          {
+            echo "storeFile=$key"
+            echo "storePassword=$KEY_PASSWORD"
+            echo "keyAlias=$alias"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Build
+        id: build
+        if: steps.plan.outputs.build == 'true'
+        run: |
+          # Minutes since 1970: always higher than the last build, which Android requires.
+          export FLEX_VERSION_CODE=$(( $(date +%s) / 60 ))
+          export FLEX_BUILD="$GITHUB_RUN_NUMBER"
+          version="$(sed -n 's/^[[:space:]]*versionName "\(.*\)"/\1/p' smarttubetv/build.gradle | head -n 1)-flex.$FLEX_BUILD"
+          echo "code=$FLEX_VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          chmod +x gradlew
+          ./gradlew assembleStflexRelease
+          ls -l smarttubetv/build/outputs/apk/stflex/release/
+
+      - name: Keep the unsigned test build
+        if: steps.plan.outputs.build == 'true' && env.HAS_KEY != 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unsigned-${{ steps.build.outputs.version }}
+          path: smarttubetv/build/outputs/apk/stflex/release/*_universal.apk
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Check signatures
+        if: steps.plan.outputs.build == 'true' && env.HAS_KEY == 'true'
+        run: |
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
+          for apk in smarttubetv/build/outputs/apk/stflex/release/*.apk; do
+            "$signer" verify --print-certs "$apk" | grep 'SHA-256 digest'
+          done
+
+      # Only after a good build, so a broken SmartTube update never lands here.
+      - name: Save the SmartTube update
+        if: steps.sync.outputs.changed == 'true'
+        run: git push origin "HEAD:$GITHUB_REF"
+
+      - name: Release
+        if: steps.plan.outputs.build == 'true' && env.HAS_KEY == 'true' && github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+          CODE: ${{ steps.build.outputs.code }}
+        run: |
+          apks=smarttubetv/build/outputs/apk/stflex/release
+          python3 .github/flex/release.py "$apks" "$VERSION" "$CODE" "v$VERSION"
+          gh release create "v$VERSION" "$apks"/*.apk flex.json \
+            --target "$(git rev-parse HEAD)" --title "SmartTube-Flex $VERSION" --notes-file notes.md --latest

@@ -1,0 +1,20 @@
+// SmartTube-Flex variant. Everything Flex-specific about the build lives here,
+// so upstream changes to build.gradle keep merging cleanly.
+
+// The CI passes a steadily growing number; local builds fall back to a low one.
+def flexVersionCode = (System.getenv('FLEX_VERSION_CODE') ?: '1').toInteger()
+def flexBuild = System.getenv('FLEX_BUILD') ?: 'dev'
+
+android {
+    productFlavors {
+        stflex {
+            // Never change this id: Android would treat the app as a different one.
+            applicationId "io.github.thatoneguycpr.smarttubeflex"
+            targetSdkVersion project.properties.compileSdkVersion
+            versionCode flexVersionCode
+            versionNameSuffix "-flex.${flexBuild}"
+            // The library modules have no "stflex", so use their stable variant.
+            matchingFallbacks = ['ststable']
+        }
+    }
+}

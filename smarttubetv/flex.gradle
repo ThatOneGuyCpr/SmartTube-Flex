@@ -18,3 +18,8 @@ android {
         }
     }
 }
+
+// This old test library can't be installed on Android 12, and the Flex tests don't need it.
+configurations.matching { it.name.toLowerCase().contains('androidtest') }.all {
+    exclude group: 'androidx.test', module: 'core'
+}

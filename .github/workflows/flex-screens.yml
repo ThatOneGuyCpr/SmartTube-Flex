@@ -43,7 +43,7 @@ jobs:
         if: always()
         run: |
           cd "$RUNNER_TEMP/screens"
-          grep -iE "error|^e: |FAILED|What went wrong" -A4 build.txt | tail -n 300 > build-problems.txt || true
+          grep -v proxy_test_error build.txt | grep -E "[Ee]rror:|^e: |FAILED|What went wrong" -A4 | tail -n 300 > build-problems.txt || true
           rm -f build.txt
           echo "$GITHUB_SHA" > commit.txt
           git init -q -b flex-screens

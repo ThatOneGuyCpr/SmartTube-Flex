@@ -18,9 +18,13 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -32,6 +36,10 @@ class FlexRowsLoader {
     private static final String TAG = FlexRowsLoader.class.getSimpleName();
     private static final int CONTINUE_MAX = 20;
     private static final float WATCHED_MIN = 3;
+    private static final int CATCH_UP_CHANNELS = 8;
+    private static final int CATCH_UP_PER_CHANNEL = 4;
+    private static final int CATCH_UP_MAX = 20;
+    private static final long CATCH_UP_AGE_MS = 10 * 24 * 60 * 60 * 1_000L;
     private static final float WATCHED_MAX = 95;
     private final Context mContext;
     private final BrowseSection mSection;
@@ -77,6 +85,9 @@ class FlexRowsLoader {
                 break;
             case FlexPrefs.ROW_NEWS:
                 loadFirst(service.getNewsObserve(), title, callback);
+                break;
+            case FlexPrefs.ROW_CATCH_UP:
+                loadCatchUp(service, signed, title, callback);
                 break;
             default:
                 Video pinned = findPinned(mContext, key);
@@ -215,7 +226,174 @@ class FlexRowsLoader {
         }
     }
 
+    // region Catch me up
+
+    /**
+     * New uploads from the channels that come up most in the history, topped up with the last ones visited.
+     */
+    private void loadCatchUp(ContentService service, boolean signed, String title, OnRow callback) {
+        if (!signed) {
+            loadUploads(service, topChannels(null), watched(null), title, callback);
+            return;
+        }
+
+        boolean[] done = new boolean[1];
+        mActions.add(service.getHistoryObserve().subscribe(
+                group -> {
+                    if (!done[0]) {
+                        done[0] = true;
+                        fillChannels(service, VideoGroup.from(group, mSection).getVideos(), title, callback);
+                    }
+                },
+                error -> {
+                    if (!done[0]) {
+                        done[0] = true;
+                        fillChannels(service, null, title, callback);
+                    }
+                },
+                () -> {
+                    if (!done[0]) {
+                        done[0] = true;
+                        fillChannels(service, null, title, callback);
+                    }
+                }));
+    }
+
+    private void fillChannels(ContentService service, List<Video> history, String title, OnRow callback) {
+        List<String> channels = topChannels(history);
+        Set<String> watched = watched(history);
+        if (channels.size() >= CATCH_UP_CHANNELS) {
+            loadUploads(service, channels, watched, title, callback);
+            return;
+        }
+
+        boolean[] done = new boolean[1];
+        mActions.add(service.getSubscribedChannelsByLastViewedObserve().subscribe(
+                group -> {
+                    if (!done[0]) {
+                        done[0] = true;
+                        for (Video channel : VideoGroup.from(group, mSection).getVideos()) {
+                            if (channel.channelId != null && !channels.contains(channel.channelId)
+                                    && channels.size() < CATCH_UP_CHANNELS) {
+                                channels.add(channel.channelId);
+                            }
+                        }
+                        loadUploads(service, channels, watched, title, callback);
+                    }
+                },
+                error -> {
+                    if (!done[0]) {
+                        done[0] = true;
+                        loadUploads(service, channels, watched, title, callback);
+                    }
+                },
+                () -> {
+                    if (!done[0]) {
+                        done[0] = true;
+                        loadUploads(service, channels, watched, title, callback);
+                    }
+                }));
+    }
+
+    private void loadUploads(ContentService service, List<String> channels, Set<String> watched, String title, OnRow callback) {
+        if (channels.isEmpty()) {
+            callback.onRow(null);
+            return;
+        }
+
+        boolean[] done = new boolean[1];
+        mActions.add(service.getRssFeedObserve(channels.toArray(new String[0])).subscribe(
+                group -> {
+                    if (!done[0]) {
+                        done[0] = true;
+                        List<Video> videos = pickNew(VideoGroup.from(group, mSection).getVideos(), watched, System.currentTimeMillis());
+                        callback.onRow(videos.isEmpty() ? null : toList(videos, title));
+                    }
+                },
+                error -> finish(done, error, callback),
+                () -> finish(done, null, callback)));
+    }
+
+    private VideoGroup toList(List<Video> videos, String title) {
+        VideoGroup row = VideoGroup.from(videos, mSection, -1);
+        row.setId(row.hashCode());
+        row.setTitle(title);
+        return row;
+    }
+
+    /**
+     * Newest first. No channel gets to fill the row on its own.
+     */
+    static List<Video> pickNew(List<Video> uploads, Set<String> watched, long nowMs) {
+        List<Video> result = new ArrayList<>();
+        Map<String, Integer> perChannel = new HashMap<>();
+        if (uploads == null) {
+            return result;
+        }
+        for (Video video : uploads) {
+            long published = video.mediaItem != null ? video.mediaItem.getPublishedDate() : 0;
+            String channel = video.channelId != null ? video.channelId : String.valueOf(video.getAuthor());
+            Integer count = perChannel.get(channel);
+            if (result.size() < CATCH_UP_MAX && video.videoId != null && !watched.contains(video.videoId)
+                    && nowMs - published < CATCH_UP_AGE_MS && video.percentWatched < WATCHED_MIN
+                    && !video.isShorts && !video.isUpcoming && (count == null || count < CATCH_UP_PER_CHANNEL)) {
+                perChannel.put(channel, count == null ? 1 : count + 1);
+                result.add(video);
+            }
+        }
+        return result;
+    }
+
+    private List<String> topChannels(List<Video> history) {
+        List<Video> seen = new ArrayList<>();
+        if (history != null) {
+            seen.addAll(history);
+        }
+        VideoStateService service = VideoStateService.instance(mContext);
+        if (service != null) {
+            for (State state : service.getStates()) {
+                seen.add(state.video);
+            }
+        }
+        return topChannels(seen, CATCH_UP_CHANNELS);
+    }
+
+    /** The most watched first */
+    static List<String> topChannels(List<Video> seen, int max) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (Video video : seen) {
+            if (video != null && video.channelId != null && !video.isShorts) {
+                Integer count = counts.get(video.channelId);
+                counts.put(video.channelId, count == null ? 1 : count + 1);
+            }
+        }
+        List<String> result = new ArrayList<>(counts.keySet());
+        Collections.sort(result, (first, second) -> counts.get(second) - counts.get(first));
+        return new ArrayList<>(result.subList(0, Math.min(max, result.size())));
+    }
+
+    private Set<String> watched(List<Video> history) {
+        Set<String> result = new HashSet<>();
+        if (history != null) {
+            for (Video video : history) {
+                result.add(video.videoId);
+            }
+        }
+        VideoStateService service = VideoStateService.instance(mContext);
+        if (service != null) {
+            for (State state : service.getStates()) {
+                result.add(state.video.videoId);
+            }
+        }
+        return result;
+    }
+
+    // endregion
+
     static Video findPinned(Context context, String key) {
+        if (key.startsWith(FlexPrefs.ROW_OWN_PREFIX)) {
+            return FlexOwnRows.find(context, key);
+        }
         if (key.startsWith(FlexPrefs.ROW_PIN_PREFIX)) {
             for (Video item : SidebarService.instance(context).getPinnedItems()) {
                 if (item != null && item.sectionId == -1 && key.equals(pinKey(item))) {
@@ -239,6 +417,8 @@ class FlexRowsLoader {
                 return context.getString(R.string.flex_row_banner);
             case FlexPrefs.ROW_CONTINUE:
                 return context.getString(R.string.flex_row_continue);
+            case FlexPrefs.ROW_CATCH_UP:
+                return context.getString(R.string.flex_row_catch_up);
             case FlexPrefs.ROW_SUBSCRIPTIONS:
                 return context.getString(R.string.header_subscriptions);
             case FlexPrefs.ROW_RECOMMENDED:
@@ -257,6 +437,9 @@ class FlexRowsLoader {
                 return context.getString(R.string.header_news);
             default:
                 Video pinned = findPinned(context, key);
+                if (pinned != null && key.startsWith(FlexPrefs.ROW_OWN_PREFIX)) {
+                    return pinned.getTitle();
+                }
                 return pinned != null ? context.getString(R.string.flex_row_pinned, pinned.getTitle()) : null;
         }
     }

@@ -218,6 +218,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         mMenuGrid.setClipToPadding(side); // names shouldn't slide under the buttons above
         mMenuGrid.setItemSpacing(dp(4));
         mMenuGrid.setItemAnimator(null);
+        mMenuGrid.setFocusOutAllowed(true, true); // on to search and the account at either end
         mMenuGrid.setAdapter(mMenu);
         mMenuGrid.setOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override
@@ -289,6 +290,9 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         int toContent = side ? View.FOCUS_RIGHT : View.FOCUS_DOWN;
 
         if (panel.hasFocus()) {
+            if (!side && direction == View.FOCUS_UP) { // a shortcut past the rest of a long menu
+                return mMenuGrid.hasFocus() && mBar.hasFocusable() ? mBar : focused;
+            }
             View next = FocusFinder.getInstance().findNextFocus((ViewGroup) panel, focused, direction);
             if (direction == toContent && (!side || mMenuGrid.hasFocus() || next == null)) {
                 return leaveMenu(focused, side);

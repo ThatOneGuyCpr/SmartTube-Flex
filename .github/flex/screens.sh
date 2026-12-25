@@ -32,8 +32,11 @@ sleep 10
 "$adb" logcat -c
 # A stand-in for a backup made by a regular SmartTube
 "$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE allow
-"$adb" shell mkdir -p /sdcard/data/org.smarttube.stable/Backup/shared_prefs
-"$adb" shell "echo '<map><string name=\"marker_from_smarttube\">came-over</string></map>' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
+backup="$RUNNER_TEMP/backup"; mkdir -p "$backup/data/org.smarttube.stable/Backup/shared_prefs"
+echo '<map><string name="marker_from_smarttube">came-over</string></map>' > "$backup/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
+(cd "$backup" && zip -qr org.smarttube.stable_20261225-133514.zip data)
+"$adb" shell mkdir -p /sdcard/Documents/SmartTubeBackup
+"$adb" push "$backup/org.smarttube.stable_20261225-133514.zip" /sdcard/Documents/SmartTubeBackup/
 
 tests="${TESTS:-screens menuEdits extras player playing}"
 for test in $tests; do # apart, so that one crash doesn't hide the other
@@ -43,6 +46,7 @@ done
 
 # The import ends the app, so what it did is checked from here
 prefs="shared_prefs/${id}_preferences.xml"
+"$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE deny # it's asked for on the way
 "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#importBackup" \
   "$id.test/androidx.test.runner.AndroidJUnitRunner" > "$out/import.txt" 2>&1
 "$adb" shell run-as "$id" cat "$prefs" > "$out/import-prefs.txt"

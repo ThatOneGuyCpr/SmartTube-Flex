@@ -45,6 +45,9 @@ public class FlexPrefs {
     private static final String KEY_CARD_OUTLINE = "flex_card_outline";
     private static final String KEY_FONT = "flex_font";
     private static final String KEY_BANNER_VIDEO = "flex_banner_video";
+    private static final String KEY_PLAYER_LABELS = "flex_player_labels";
+    private static final String KEY_PLAYER_SLEEP = "flex_player_sleep";
+    private static final String KEY_PLAYER_BAR_THIN = "flex_player_bar_thin";
     private static final String PREFIX = "flex_";
     public static final String FONT_SORA = "sora";
     public static final String FONT_FIGTREE = "figtree";
@@ -155,6 +158,30 @@ public class FlexPrefs {
 
     public void setBannerVideo(int mode) {
         mPrefs.edit().putInt(KEY_BANNER_VIDEO, mode).apply();
+    }
+
+    public boolean isPlayerLabels() {
+        return mPrefs.getBoolean(KEY_PLAYER_LABELS, true);
+    }
+
+    public void setPlayerLabels(boolean show) {
+        mPrefs.edit().putBoolean(KEY_PLAYER_LABELS, show).apply();
+    }
+
+    public boolean isPlayerSleepButton() {
+        return mPrefs.getBoolean(KEY_PLAYER_SLEEP, true);
+    }
+
+    public void setPlayerSleepButton(boolean show) {
+        mPrefs.edit().putBoolean(KEY_PLAYER_SLEEP, show).apply();
+    }
+
+    public boolean isPlayerBarThin() {
+        return mPrefs.getBoolean(KEY_PLAYER_BAR_THIN, false);
+    }
+
+    public void setPlayerBarThin(boolean thin) {
+        mPrefs.edit().putBoolean(KEY_PLAYER_BAR_THIN, thin).apply();
     }
 
     /**

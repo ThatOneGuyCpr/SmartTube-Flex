@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flex: the seek bar comes first and every button sits under it. All the ids are SmartTube's, except for flex_. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingBottom="@dimen/lb_playback_transport_control_row_padding_bottom" >
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false" >
+
+        <!-- Its last line shares the height of the time line below -->
+        <LinearLayout
+            android:id="@+id/controls_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:clipToPadding="false"
+            android:paddingStart="?attr/browsePaddingStart"
+            android:paddingEnd="?attr/browsePaddingEnd"
+            android:layout_marginBottom="-18dp"
+            android:orientation="horizontal" >
+
+            <ImageView
+                android:id="@+id/image"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/lb_playback_transport_image_height"
+                android:layout_gravity="top"
+                android:adjustViewBounds="true"
+                android:layout_marginEnd="@dimen/lb_playback_transport_image_margin_end"
+                android:scaleType="fitStart" />
+
+            <FrameLayout
+                android:id="@+id/description_dock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top"
+                android:clipToPadding="false"
+                android:paddingEnd="250dp"
+                tools:ignore="RtlSymmetry" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/thumbs_row_wrapper"
+            android:visibility="invisible"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:layout_marginBottom="4dp" >
+
+            <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
+                android:id="@+id/thumbs_row"
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/thumbs_row_title"
+                android:visibility="gone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                style="?attr/playbackControlsTimeStyle" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <com.liskovsoft.smartyoutubetv2.tv.flex.FlexPlayerRow
+        android:id="@+id/transport_row"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="?attr/browsePaddingStart"
+        android:paddingEnd="?attr/browsePaddingEnd"
+        android:clipChildren="false"
+        android:clipToPadding="false" >
+
+        <!-- Up from here hides the controls -->
+        <LinearLayout
+            android:id="@+id/top_edge"
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:focusable="true" />
+
+        <LinearLayout
+            android:id="@+id/time_info"
+            android:layout_width="wrap_content"
+            android:layout_height="20dp"
+            android:layout_gravity="right"
+            android:layoutDirection="ltr"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:focusable="false"
+            tools:ignore="RtlHardcoded" >
+
+            <TextView
+                android:id="@+id/ending_time"
+                style="@style/FlexPlayerInfo"
+                android:layout_marginRight="14dp" />
+
+            <TextView
+                android:id="@+id/current_time"
+                style="@style/FlexPlayerInfo.Strong" />
+
+            <TextView
+                android:id="@+id/separate_time"
+                style="@style/FlexPlayerInfo"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
+                android:text="@string/lb_playback_time_separator" />
+
+            <TextView
+                android:id="@+id/total_time"
+                style="@style/FlexPlayerInfo" />
+        </LinearLayout>
+
+        <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar
+            android:id="@+id/playback_progress"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/lb_playback_transport_progressbar_height"
+            android:focusable="true"
+            android:focusableInTouchMode="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layoutDirection="ltr"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:baselineAligned="false" >
+
+            <FrameLayout
+                android:id="@+id/controls_dock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:id="@+id/additional_info"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layoutDirection="ltr"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:focusable="false" >
+
+                <com.liskovsoft.smartyoutubetv2.tv.flex.FlexPlayerButton
+                    android:id="@+id/flex_player_sleep"
+                    style="?attr/playbackControlsButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp" >
+
+                    <ImageView
+                        android:id="@+id/icon"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/flex_ic_sleep"
+                        tools:ignore="ContentDescription" />
+
+                    <TextView
+                        android:id="@+id/flex_button_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="7dp"
+                        android:includeFontPadding="false"
+                        android:singleLine="true"
+                        android:visibility="gone" />
+                </com.liskovsoft.smartyoutubetv2.tv.flex.FlexPlayerButton>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="right"
+                    android:orientation="vertical"
+                    tools:ignore="RtlHardcoded" >
+
+                    <TextView
+                        android:id="@+id/quality_info"
+                        style="@style/FlexPlayerInfo" />
+
+                    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+                        android:id="@+id/date_time"
+                        style="@style/FlexPlayerInfo" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/secondary_controls_dock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layoutDirection="ltr" />
+    </com.liskovsoft.smartyoutubetv2.tv.flex.FlexPlayerRow>
+</LinearLayout>

@@ -6,6 +6,13 @@
     <string name="flex_tab_menu">Menu</string>
     <string name="flex_tab_cards">Cards</string>
     <string name="flex_tab_colors">Colors</string>
+    <string name="flex_tab_player">Player</string>
+    <string name="flex_player_labels">Values on buttons</string>
+    <string name="flex_player_sleep">Sleep timer button</string>
+    <string name="flex_player_bar">Seek bar</string>
+    <string name="flex_player_bar_thick">Thick</string>
+    <string name="flex_player_bar_thin">Thin</string>
+    <string name="flex_hint_player">To choose which buttons show, open Settings, then Player.</string>
     <string name="flex_hint_move">OK turns it on or off. Hold OK to move it.</string>
     <string name="flex_hint_moving">Up and down to move it. OK when it\'s in place.</string>
     <string name="flex_hint_change">OK changes it. Takes effect when you go back.</string>

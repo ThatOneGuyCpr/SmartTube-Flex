@@ -161,6 +161,9 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         sleep(300);
         shot("12-customize-colors");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(300);
+        shot("12b-customize-player");
 
         press(KeyEvent.KEYCODE_BACK); // saves, and builds the screen anew
         sleep(5_000);
@@ -308,6 +311,26 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(12_000);
         shot("30-player");
+        // Around the buttons: down to both rows, along them, and back up to the seek bar
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(700);
+        shot("30b-player-play");
+        for (int i = 0; i < 4; i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        sleep(700);
+        shot("30c-player-speed");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(700);
+        shot("30d-player-second-row");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(1_500);
+        shot("30e-player-suggestions");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(700);
+        shot("30f-player-seek-bar");
         backToMenuScreen();
         shot("31-back-from-player");
         assertTrue("Focus should return to the row", contentHasFocus());

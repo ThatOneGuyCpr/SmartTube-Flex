@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.flex;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -59,15 +60,26 @@ class FlexImport {
             showFound(context);
             return;
         }
-        if (Build.VERSION.SDK_INT >= 30 && new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                Uri.parse("package:" + context.getPackageName())).resolveActivity(context.getPackageManager()) == null) {
-            showText(context, R.string.flex_import_no_access); // no direct way there on this TV
-            return;
-        }
         sWaiting = true;
         sAskedAtMs = SystemClock.elapsedRealtime();
+        if (Build.VERSION.SDK_INT < 30) {
+            PermissionHelpers.verifyStoragePermissions(context);
+        } else if (!open(context, Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, "package:" + context.getPackageName())
+                && !open(context, Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION, null)) { // no direct way there on this TV
+            sWaiting = false;
+            showText(context, R.string.flex_import_no_access);
+            return;
+        }
         MessageHelpers.showLongMessage(context, context.getString(R.string.flex_import_access));
-        PermissionHelpers.verifyStoragePermissions(context);
+    }
+
+    private static boolean open(Context context, String action, String uri) {
+        try {
+            context.startActivity(new Intent(action, uri != null ? Uri.parse(uri) : null));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            return false;
+        }
     }
 
     /**

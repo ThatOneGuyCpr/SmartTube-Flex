@@ -290,7 +290,8 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
         if (panel.hasFocus()) {
             if (!side && direction == View.FOCUS_UP) { // a shortcut past the rest of a long menu
-                return mMenuGrid.hasFocus() && mBar.hasFocusable() ? mBar : focused;
+                View first = mMenuGrid.hasFocus() ? mBar.getFirstButton() : null;
+                return first != null ? first : focused;
             }
             View next = FocusFinder.getInstance().findNextFocus((ViewGroup) panel, focused, direction);
             if (direction == toContent && (!side || mMenuGrid.hasFocus() || next == null)) {

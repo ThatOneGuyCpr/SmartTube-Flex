@@ -11,6 +11,8 @@ import android.graphics.Bitmap;
 import android.os.SystemClock;
 import android.preference.PreferenceManager;
 import android.view.KeyEvent;
+import android.widget.TextView;
+import android.view.ViewGroup;
 import android.view.View;
 
 import androidx.fragment.app.FragmentActivity;
@@ -339,12 +341,31 @@ public class FlexScreensTest {
 
     private void openImport() {
         openSettings();
-        for (int i = 0; i < 4; i++) {
+        String tile = mContext.getString(R.string.flex_import_tile);
+        for (int i = 0; i < 6; i++) {
             press(KeyEvent.KEYCODE_DPAD_DOWN);
+            sleep(200);
         }
-        press(KeyEvent.KEYCODE_DPAD_RIGHT);
-        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        for (int i = 0; i < 6 && !says(mActivity.getCurrentFocus(), tile); i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(300);
+        }
+        assertTrue("The import tile should be last", says(mActivity.getCurrentFocus(), tile));
         sleep(500);
+    }
+
+    private static boolean says(View view, String text) {
+        if (view instanceof TextView) {
+            return text.contentEquals(((TextView) view).getText());
+        }
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                if (says(((ViewGroup) view).getChildAt(i), text)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void openSettings() {

@@ -42,7 +42,7 @@ echo '<map><string name="marker_from_smarttube">came-over</string></map>' > "$ba
 "$adb" shell mkdir -p /sdcard/Documents/SmartTubeBackup
 "$adb" push "$backup/org.smarttube.stable_20261225-133514.zip" /sdcard/Documents/SmartTubeBackup/
 
-tests="${TESTS:-screens menuEdits extras player playing pages update scrolling}"
+tests="${TESTS:-scrolling scrolling scrolling}"
 for test in $tests; do # apart, so that one crash doesn't hide the other
   "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
     "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"

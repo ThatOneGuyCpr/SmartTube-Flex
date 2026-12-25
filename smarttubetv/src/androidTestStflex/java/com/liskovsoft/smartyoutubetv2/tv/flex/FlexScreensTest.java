@@ -764,7 +764,7 @@ public class FlexScreensTest {
             }
         }
         shot("83-scrolled");
-        try (FileOutputStream out = new FileOutputStream(new File(mContext.getFilesDir(), "shots/scrolling.txt"))) {
+        try (FileOutputStream out = new FileOutputStream(new File(mContext.getFilesDir(), "shots/scrolling.txt"), true)) {
             out.write(report.toString().getBytes());
         } catch (java.io.IOException e) {
             throw new RuntimeException(e);

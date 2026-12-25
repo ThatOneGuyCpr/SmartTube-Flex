@@ -184,7 +184,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
         int margin = dp(4);
         if (side) {
-            VerticalGridView grid = new VerticalGridView(requireContext());
+            VerticalGridView grid = (VerticalGridView) getLayoutInflater().inflate(R.layout.flex_menu_side, panel, false);
             mMenuGrid = grid;
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setGravity(Gravity.TOP);
@@ -202,7 +202,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             mSideExpanded = true;
             panel.addView(grid, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         } else {
-            HorizontalGridView grid = new HorizontalGridView(requireContext());
+            HorizontalGridView grid = (HorizontalGridView) getLayoutInflater().inflate(R.layout.flex_menu_top, panel, false);
             mMenuGrid = grid;
             panel.setPadding(getResources().getDimensionPixelSize(R.dimen.flex_margin) - dp(14), 0, dp(40), 0);
             grid.setGravity(Gravity.CENTER_VERTICAL);
@@ -218,7 +218,6 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         mMenuGrid.setClipToPadding(side); // names shouldn't slide under the buttons above
         mMenuGrid.setItemSpacing(dp(4));
         mMenuGrid.setItemAnimator(null);
-        mMenuGrid.setFocusOutAllowed(true, true); // on to search and the account at either end
         mMenuGrid.setAdapter(mMenu);
         mMenuGrid.setOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override

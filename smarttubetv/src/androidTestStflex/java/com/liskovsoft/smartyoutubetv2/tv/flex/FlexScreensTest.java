@@ -283,6 +283,8 @@ public class FlexScreensTest {
         FlexPrefs prefs = new FlexPrefs(mContext);
         prefs.setFont(FlexPrefs.FONT_NUNITO);
         openImport();
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
         press(KeyEvent.KEYCODE_DPAD_CENTER); // look on this TV
         sleep(2_500);
         press(KeyEvent.KEYCODE_DPAD_DOWN);

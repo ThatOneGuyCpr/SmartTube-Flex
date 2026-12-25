@@ -40,6 +40,7 @@
     <string name="flex_subscribed">Subscribed</string>
     <string name="flex_search">Search</string>
     <string name="flex_search_channel">Search this channel</string>
+    <string name="flex_results">Results for %s</string>
     <string name="flex_sort">Sort</string>
     <string name="flex_ambient">Ambient screen</string>
     <string name="flex_menu_place">Menu position</string>

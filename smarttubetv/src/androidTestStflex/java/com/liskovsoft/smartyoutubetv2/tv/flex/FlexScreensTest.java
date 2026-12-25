@@ -537,6 +537,8 @@ public class FlexScreensTest {
         sleep(1_500);
         shot("68-channel-search");
         mTest.sendStringSync("sintel");
+        sleep(500);
+        shot("68b-channel-search-typed");
         press(KeyEvent.KEYCODE_ENTER);
         sleep(6_000);
         shot("69-channel-search-results");
@@ -553,11 +555,16 @@ public class FlexScreensTest {
         shot("71-playlist-added");
         assertTrue("The playlist should be on home", FlexOwnRows.isOnHome(mContext, playlist));
 
-        // Both rows on home
+        // Both rows on home, and Catch me up from a channel with new videos every day
+        mTest.runOnMainSync(() -> {
+            Video news = video(3);
+            news.channelId = "UC16niRr50-MSBwiO3YDb3RA";
+            VideoStateService.instance(mContext).save(new State(news, 60_000, 640_000));
+        });
         launch();
         fillHome();
         sleep(4_000);
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 3; i++) {
             press(KeyEvent.KEYCODE_DPAD_DOWN);
             sleep(1_500);
             shot("72-home-own-row-" + i);

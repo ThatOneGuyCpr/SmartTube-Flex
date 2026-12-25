@@ -751,7 +751,10 @@ class FlexCustomizeView extends FrameLayout {
             mLabel.setEllipsize(TextUtils.TruncateAt.END);
             view.addView(mLabel, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             mValue = FlexUi.text(context, 12, false, mColors.text);
-            view.addView(mValue);
+            LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            valueParams.leftMargin = dp(8);
+            view.addView(mValue, valueParams);
 
             view.setOnFocusChangeListener((v, focused) -> {
                 paint();

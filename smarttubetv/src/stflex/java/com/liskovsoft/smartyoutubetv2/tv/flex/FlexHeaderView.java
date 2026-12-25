@@ -80,7 +80,7 @@ class FlexHeaderView extends FrameLayout {
         mTitle = FlexUi.text(context, large ? 30 : 24, true, mColors.text);
         mTitle.setSingleLine(true);
         mTitle.setEllipsize(TextUtils.TruncateAt.END);
-        texts.addView(mTitle);
+        texts.addView(mTitle, new LinearLayout.LayoutParams(dp(640), LinearLayout.LayoutParams.WRAP_CONTENT));
         mDetails = FlexUi.text(context, 14, false, mColors.dimText);
         mDetails.setSingleLine(true);
         mDetails.setVisibility(GONE);
@@ -117,7 +117,7 @@ class FlexHeaderView extends FrameLayout {
         LinearLayout.LayoutParams fieldParams = new LinearLayout.LayoutParams(dp(380), dp(38));
         fieldParams.topMargin = dp(14);
         texts.addView(mField, fieldParams);
-        info.addView(texts, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        info.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
         LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
         int margin = getResources().getDimensionPixelSize(R.dimen.flex_margin);

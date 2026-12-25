@@ -62,7 +62,7 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
 
     private void showHeader(VideoGroup group) {
         Video channel = ChannelUploadsPresenter.instance(getContext()).getChannel();
-        String title = channel != null && channel.getTitle() != null ? channel.getTitle() : group != null ? group.getTitle() : null;
+        String title = channel != null && FlexOwnRows.title(channel) != null ? FlexOwnRows.title(channel) : group != null ? group.getTitle() : null;
         mHeader.setTitle(title);
         if (group != null && group.getVideos() != null && !group.getVideos().isEmpty()) {
             Video first = group.getVideos().get(0);

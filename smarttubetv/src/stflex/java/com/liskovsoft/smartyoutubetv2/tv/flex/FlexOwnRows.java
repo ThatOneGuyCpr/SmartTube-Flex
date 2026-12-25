@@ -26,19 +26,34 @@ class FlexOwnRows {
         Video result = Video.from(item);
         result.videoId = null;
         result.channelGroupId = item.channelGroupId;
+        result.title = title(item);
         if (item.channelGroupId != null) {
-            result.title = item.getTitle();
+            result.playlistId = null;
         } else if (item.hasPlaylist()) {
-            result.title = item.createPlaylistTitle();
             result.channelId = result.reloadPageKey = null;
         } else {
-            result.title = item.createChannelTitle();
             result.playlistId = null;
         }
         result.badge = null;
         result.percentWatched = -1;
         result.setGroup(null);
         return result;
+    }
+
+    static String title(Video item) {
+        String title = item.channelGroupId != null ? item.getTitle() :
+                item.hasPlaylist() ? item.createPlaylistTitle() : item.createChannelTitle();
+        if (title == null) {
+            return item.getTitle();
+        }
+        int middle = title.indexOf(" - "); // SmartTube adds the author, which may be the same
+        while (middle != -1) {
+            if (title.substring(0, middle).equals(title.substring(middle + 3))) {
+                return title.substring(0, middle);
+            }
+            middle = title.indexOf(" - ", middle + 1);
+        }
+        return title;
     }
 
     static Video find(Context context, String key) {

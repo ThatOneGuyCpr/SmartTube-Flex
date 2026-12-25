@@ -44,6 +44,7 @@ public class FlexChannelFragment extends ChannelFragment {
     private boolean mSubscribed;
     private boolean mHasArt;
     private boolean mSearching;
+    private String mQuery;
     private String mName;
     private String mPicture;
 
@@ -62,6 +63,7 @@ public class FlexChannelFragment extends ChannelFragment {
         if (mSearch != null) {
             mHeader.addButton(R.string.flex_search, () -> mHeader.askForText(text -> {
                 mSearching = true;
+                mQuery = text;
                 mSearch.onSearchSubmit(text);
             }));
             mHeader.addButton(R.string.flex_sort, () -> mSearch.onSearchSettingsClicked());
@@ -130,6 +132,9 @@ public class FlexChannelFragment extends ChannelFragment {
 
     @Override
     public void update(VideoGroup group) {
+        if (mSearching && group != null && group.getAction() == VideoGroup.ACTION_REPLACE) { // the results have no title
+            group.setTitle(getString(R.string.flex_results, mQuery));
+        }
         super.update(group);
         if (mHeader == null || group == null || group.getVideos() == null || group.getAction() == VideoGroup.ACTION_SYNC) {
             return;
@@ -230,8 +235,15 @@ public class FlexChannelFragment extends ChannelFragment {
         if (mSearching && index == 1) {
             mSearching = false;
             super.setPosition(0);
+            // The rows below have just moved down, along with the one that was selected
             if (getVerticalGridView() != null) {
-                getVerticalGridView().requestFocus();
+                getVerticalGridView().setSelectedPosition(0);
+                getVerticalGridView().post(() -> {
+                    if (getVerticalGridView() != null) {
+                        getVerticalGridView().setSelectedPosition(0);
+                        getVerticalGridView().requestFocus();
+                    }
+                });
             }
             return;
         }

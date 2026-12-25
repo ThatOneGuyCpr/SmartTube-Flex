@@ -37,7 +37,7 @@ import java.util.Random;
 public class FlexAmbientView extends FrameLayout {
     private static final int DRIFT_MS = 40_000;
     private static final int FADE_MS = 1_200;
-    private static final int BACKDROP = 0xFA050507;
+    private static final int BACKDROP = 0xFF050507;
     private final Random mRandom = new Random();
     private final Runnable mDrift = this::drift;
     private LinearLayout mCard;
@@ -177,6 +177,7 @@ public class FlexAmbientView extends FrameLayout {
 
         mClock = new DateTimeView(context);
         mClock.showDate(false);
+        mClock.onTickle(); // it shows the date until told otherwise
         mClock.setTypeface(FlexColors.font(context, true));
         mClock.setTextSize(40);
         mClock.setIncludeFontPadding(false);

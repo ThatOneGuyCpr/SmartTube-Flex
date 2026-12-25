@@ -1,54 +1,69 @@
 name: Flex screens
-
-# Tries the interface on an emulator and keeps the pictures on the flex-screens branch.
 on:
   push:
     branches: [ "flex-**", "!flex-screens" ]
-    paths-ignore: [ "**.md" ]
-  workflow_dispatch:
-
 permissions:
   contents: write
-
 concurrency:
   group: screens-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
-  screens:
+  code:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-        with:
-          submodules: recursive
-
-      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
-        with:
-          java-version: "17"
-          distribution: temurin
-          cache: gradle
-
-      - name: Build
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with: { submodules: recursive }
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with: { java-version: "17", distribution: temurin, cache: gradle }
+      - name: Check
         run: |
-          mkdir -p "$RUNNER_TEMP/screens"
-          set -o pipefail
-          chmod +x gradlew
-          ./gradlew assembleStflexDebug assembleStflexDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/screens/build.txt"
-
-      - name: Try it on an emulator
-        run: bash .github/flex/screens.sh "$RUNNER_TEMP/screens"
-
-      - name: Keep the pictures
+          out="$RUNNER_TEMP/code"; mkdir -p "$out"; chmod +x gradlew
+          cat > "$RUNNER_TEMP/init.gradle" <<'G'
+          allprojects { afterEvaluate { p ->
+            if (p.hasProperty('android')) { p.android { lintOptions { abortOnError false; checkReleaseBuilds false; xmlReport true; htmlReport false; disable 'MissingTranslation','MissingQuantity','ExtraTranslation','UnusedResources','ContentDescription','HardcodedText','GradleDependency','IconDensities','Overdraw','RtlHardcoded','RtlSymmetry','ImpliedQuantity','SetTextI18n','UnusedQuantity','TypographyEllipsis','Typos','IconDuplicates','IconLocation' } } }
+          } }
+          G
+          ./gradlew assembleStflexDebug > "$out/build.log" 2>&1 || true
+          # bytecode checks
+          v=4.8.6; curl -sSL "https://repo1.maven.org/maven2/com/github/spotbugs/spotbugs/$v/spotbugs-$v.tgz" | tar xz -C "$RUNNER_TEMP"
+          classes="$(find . -type d \( -path '*/intermediates/javac/*Debug/classes' -o -path '*/tmp/kotlin-classes/*Debug' \) | grep -v -i test | grep -v exoplayer)"
+          echo "$classes" > "$out/classes.txt"
+          aux="$ANDROID_HOME/platforms/android-34/android.jar:$(find ~/.gradle/caches -name 'classes.jar' -o -name '*.jar' -path '*files-2.1*' | grep -v sources | tr '\n' ':')"
+          java -Xmx5g -jar "$RUNNER_TEMP/spotbugs-$v/lib/spotbugs.jar" -textui -low -effort:max -xml:withMessages -output "$out/spotbugs.xml" -auxclasspath "$aux" $classes > "$out/spotbugs.log" 2>&1 || true
+          tail -5 "$out/spotbugs.log"
+          for t in :smarttubetv:lintStflexDebug :common:lintStstableDebug :youtubeapi:lintDebug :sharedutils:lintDebug; do
+            ./gradlew -I "$RUNNER_TEMP/init.gradle" "$t" --continue > "$out/lint$(echo $t | tr ':' '-').log" 2>&1 || true
+          done
+          find . -path '*/reports/lint*' -name '*.xml' | while read f; do cp "$f" "$out/$(echo "$f" | sed 's#^\./##; s#/build/.*##; s#/#_#g')-$(basename "$f")"; done
+          tail -n 40 "$out"/lint*.log > "$out/lint-tails.txt"; rm -f "$out"/lint-*.log
+          tail -n 60 "$out/build.log" > "$out/b" && mv "$out/b" "$out/build.log"
+          gzip -f "$out"/*.xml; ls -la "$out"
+      - name: Keep
         if: always()
         run: |
-          cd "$RUNNER_TEMP/screens"
-          grep -v "Multiple substitutions" build.txt | grep -E "[Ee]rror:|^e: |FAILED|What went wrong" -A4 | tail -n 300 > build-problems.txt || true
-          rm -f build.txt
-          echo "$GITHUB_SHA" > commit.txt
-          git init -q -b flex-screens
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Screens for $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" flex-screens
+          cd "$RUNNER_TEMP/code"; echo "$GITHUB_SHA" > commit.txt
+          git init -q -b flex-audit-code; git config user.name bot; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Audit"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/audit-code
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix: { seed: [11, 22, 33] }
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with: { submodules: recursive }
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with: { java-version: "17", distribution: temurin, cache: gradle }
+      - name: Build
+        run: chmod +x gradlew; ./gradlew assembleStflexDebug assembleStflexDebugAndroidTest > build.log 2>&1 || { tail -50 build.log; exit 1; }
+      - name: Press buttons
+        env: { SEED: "${{ matrix.seed }}" }
+        run: bash .github/flex/stress.sh "$RUNNER_TEMP/stress"
+      - name: Keep
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/stress"
+          git init -q -b s; git config user.name bot; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Stress"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/audit-stress-${{ matrix.seed }}

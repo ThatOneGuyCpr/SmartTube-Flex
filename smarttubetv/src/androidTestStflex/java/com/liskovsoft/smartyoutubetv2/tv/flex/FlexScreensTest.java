@@ -643,6 +643,51 @@ public class FlexScreensTest {
         return Video.from(item);
     }
 
+    /** Downloads the latest release for real, the way a person would, and goes as far as Android's installer. */
+    @Test
+    public void update() {
+        openSettings();
+        String about = mContext.getString(R.string.settings_about);
+        for (int i = 0; i < 6; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+            sleep(200);
+        }
+        for (int i = 0; i < 6 && !says(mActivity.getCurrentFocus(), about); i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(300);
+        }
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("80-about");
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // check for updates
+        sleep(45_000);
+        shot("81-update-found");
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // install
+        for (int i = 0; i < 6; i++) {
+            sleep(1_000);
+            shot("82-after-install-" + i);
+        }
+        String front = shellText("dumpsys activity activities");
+        for (String line : front.split("\n")) {
+            if (line.contains("mResumedActivity") || line.contains("ResumedActivity:") || line.contains("* Hist")) {
+                android.util.Log.i("TestRunner", "front: " + line.trim());
+            }
+        }
+        assertTrue("Android's installer should be in front", front.matches("(?s).*mResumedActivity[^\n]*packageinstaller.*"));
+        shell("input keyevent 4");
+        sleep(1_500);
+    }
+
+    private String shellText(String command) {
+        try (java.io.InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                mTest.getUiAutomation().executeShellCommand(command));
+             java.util.Scanner scanner = new java.util.Scanner(in).useDelimiter("\\A")) {
+            return scanner.hasNext() ? scanner.next() : "";
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private void backToMenuScreen() {
         for (int i = 0; i < 4; i++) { // the player's controls take the first press
             boolean[] resumed = new boolean[1];

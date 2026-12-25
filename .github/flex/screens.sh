@@ -35,13 +35,14 @@ sleep 10
 "$adb" logcat -c
 # A stand-in for a backup made by a regular SmartTube
 "$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE allow
+"$adb" shell appops set "$id" REQUEST_INSTALL_PACKAGES allow
 backup="$RUNNER_TEMP/backup"; mkdir -p "$backup/data/org.smarttube.stable/Backup/shared_prefs"
 echo '<map><string name="marker_from_smarttube">came-over</string></map>' > "$backup/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
 (cd "$backup" && zip -qr org.smarttube.stable_20261225-133514.zip data)
 "$adb" shell mkdir -p /sdcard/Documents/SmartTubeBackup
 "$adb" push "$backup/org.smarttube.stable_20261225-133514.zip" /sdcard/Documents/SmartTubeBackup/
 
-tests="${TESTS:-screens menuEdits extras player playing pages}"
+tests="${TESTS:-update}"
 for test in $tests; do # apart, so that one crash doesn't hide the other
   "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
     "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"

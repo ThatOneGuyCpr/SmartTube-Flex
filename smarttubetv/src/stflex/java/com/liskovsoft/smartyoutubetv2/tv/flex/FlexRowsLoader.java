@@ -182,6 +182,7 @@ class FlexRowsLoader {
 
         for (int i = states.size() - 1; i >= 0; i--) { // newest last
             Video video = states.get(i).video.copy();
+            video.badge = states.get(i).video.badge; // the length, which copy() leaves out
             video.sync(states.get(i));
             addUnfinished(found, video);
         }

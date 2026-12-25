@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.flex;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
@@ -95,10 +94,10 @@ public class FlexScreensTest {
         shot("03-home-second-row");
 
         press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(800);
         press(KeyEvent.KEYCODE_DPAD_UP);
         sleep(700);
-        View focused = mActivity.getCurrentFocus();
-        assertNotNull(focused);
+        assertTrue("Up from the first row should reach the banner", hasFocus(R.id.flex_banner));
         shot("04-banner-buttons");
 
         press(KeyEvent.KEYCODE_DPAD_UP);

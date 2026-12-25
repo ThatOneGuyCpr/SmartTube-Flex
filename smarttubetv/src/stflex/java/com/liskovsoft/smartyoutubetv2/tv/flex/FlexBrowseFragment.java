@@ -499,7 +499,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         restoreContent();
         if (group != null && mContent instanceof SettingsSection) {
             List<SettingsItem> items = new ArrayList<>(group.getItems());
-            items.add(0, new SettingsItem(getString(R.string.flex_customize), this::openCustomize, R.drawable.settings_main_ui));
+            items.add(0, new SettingsItem(getString(R.string.flex_customize), this::openCustomize, R.drawable.flex_ic_customize));
             ((SettingsSection) mContent).update(SettingsGroup.from(items, group.getCategory()));
         }
     }

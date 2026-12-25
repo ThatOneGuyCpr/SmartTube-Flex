@@ -411,6 +411,9 @@ class FlexCustomizeView extends FrameLayout {
                 state.menu.add(item.title);
             }
         }
+        if (mTab == TAB_COLORS && !state.rows.isEmpty()) {
+            state.marked = state.rows.get(0); // shows the accent color
+        }
         mPreview.show(state);
     }
 

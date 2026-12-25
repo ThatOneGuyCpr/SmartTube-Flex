@@ -169,6 +169,12 @@ public class FlexScreensTest {
         sleep(700);
         assertTrue(menuHasFocus());
         shot("15-side-menu");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(700);
+        assertTrue("Right should leave the side menu", contentHasFocus());
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(700);
+        assertTrue("Left should reach the side menu", menuHasFocus());
     }
 
     @Test

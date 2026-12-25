@@ -165,7 +165,7 @@ class FlexMenuAdapter extends RecyclerView.Adapter<FlexMenuAdapter.Holder> {
             setBackground(FlexUi.states(
                     FlexUi.shape(colors.accent, radius), FlexUi.shape(colors.text, radius), FlexUi.shape(0, radius)));
             setGravity(Gravity.CENTER_VERTICAL);
-            setPadding(FlexUi.dp(context, 14), 0, FlexUi.dp(context, 16), 0);
+            setPadding(FlexUi.dp(context, side ? 10 : 14), 0, FlexUi.dp(context, side ? 10 : 14), 0);
             setFocusable(true);
             setFocusableInTouchMode(true);
             setLayoutParams(new ViewGroup.LayoutParams(
@@ -185,6 +185,7 @@ class FlexMenuAdapter extends RecyclerView.Adapter<FlexMenuAdapter.Holder> {
             label.setEllipsize(TextUtils.TruncateAt.END);
             label.setMaxWidth(FlexUi.dp(context, side ? 140 : 180));
             label.setDuplicateParentStateEnabled(true);
+            icon.setMinimumWidth(FlexUi.dp(context, 20));
             addView(label);
         }
 

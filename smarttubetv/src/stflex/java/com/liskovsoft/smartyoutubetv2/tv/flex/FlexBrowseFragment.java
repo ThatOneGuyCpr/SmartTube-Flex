@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.flex;
 
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +17,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.leanback.widget.BaseGridView;
 import androidx.leanback.widget.BrowseFrameLayout;
@@ -57,6 +59,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     /** Time for the menu to settle on a section before it opens */
     private static final long MENU_DELAY_MS = 300;
     private static final int GRID_TOP_DP = 24;
+    private static final int SIDE_MENU_MS = 150;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mOpenSelected = this::openSelected;
     private final Runnable mLoadSection = this::loadSection;
@@ -75,10 +78,20 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     private Video mItem;
     private boolean mFocusOnContent;
     private boolean mFirstResume = true;
+    private boolean mSideExpanded;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(null); // sections are always built anew
+        getChildFragmentManager().registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentViewCreated(@NonNull FragmentManager manager, @NonNull Fragment fragment,
+                                              @NonNull View view, @Nullable Bundle state) {
+                if (!(fragment instanceof FlexHomeFragment) && !(fragment instanceof FlexRowsFragment)) {
+                    fixGridPadding(view);
+                }
+            }
+        }, false);
         mCrashRestorer = new CrashRestorer(requireContext(), savedInstanceState);
         mPresenter = BrowsePresenter.instance(getContext());
         mPresenter.setView(this);
@@ -91,6 +104,21 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         mProgressBar.setRootView(mRoot);
         setupMenu(new FlexPrefs(requireContext()).isSideMenu());
         mRoot.setOnFocusSearchListener(this::searchFocus);
+        mRoot.setOnChildFocusListener(new BrowseFrameLayout.OnChildFocusListener() {
+            @Override
+            public boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
+                return false;
+            }
+
+            @Override
+            public void onRequestChildFocus(View child, View focused) {
+                if (child.getId() == R.id.flex_bar) {
+                    expandSideMenu(true);
+                } else if (child.getId() == R.id.flex_content) {
+                    expandSideMenu(false);
+                }
+            }
+        });
         return mRoot;
     }
 
@@ -150,7 +178,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             }
         });
 
-        int margin = dp(16);
+        int margin = dp(8);
         if (side) {
             VerticalGridView grid = new VerticalGridView(requireContext());
             mMenuGrid = grid;
@@ -160,7 +188,6 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             panel.setPadding(margin, dp(20), margin, 0);
             panelParams.width = getResources().getDimensionPixelSize(R.dimen.flex_side_bar);
             panelParams.height = FrameLayout.LayoutParams.MATCH_PARENT;
-            contentParams.leftMargin = panelParams.width;
             LinearLayout.LayoutParams button = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(34));
             button.topMargin = dp(10);
@@ -168,6 +195,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             panel.addView(mBar.getBackgroundButton(), button);
             grid.setPadding(0, dp(12), 0, dp(24));
+            mSideExpanded = true;
             panel.addView(grid, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         } else {
             HorizontalGridView grid = new HorizontalGridView(requireContext());
@@ -183,7 +211,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT));
         }
 
-        mMenuGrid.setClipToPadding(false);
+        mMenuGrid.setClipToPadding(side); // names shouldn't slide under the buttons above
         mMenuGrid.setItemSpacing(dp(4));
         mMenuGrid.setItemAnimator(null);
         mMenuGrid.setAdapter(mMenu);
@@ -199,6 +227,32 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
         panel.setLayoutParams(panelParams);
         content.setLayoutParams(contentParams);
+    }
+
+    /**
+     * SmartTube's grids are made for the whole width of the screen. So the side menu is a strip of icons
+     * in their left margin, and pushes them aside only while it's in use.
+     */
+    private void expandSideMenu(boolean expand) {
+        if (mRoot == null || !(mMenuGrid instanceof VerticalGridView) || mSideExpanded == expand) {
+            return;
+        }
+        mSideExpanded = expand;
+        int full = getResources().getDimensionPixelSize(R.dimen.flex_side_bar);
+        int strip = getResources().getDimensionPixelSize(R.dimen.flex_margin);
+        mRoot.findViewById(R.id.flex_content).animate()
+                .translationX(expand ? full - strip : 0).setDuration(SIDE_MENU_MS).start();
+        View panel = mRoot.findViewById(R.id.flex_bar);
+        // Not in the middle of a focus change or a layout pass
+        mHandler.post(() -> {
+            ViewGroup.LayoutParams params = panel.getLayoutParams();
+            params.width = mSideExpanded ? full : strip;
+            panel.setLayoutParams(params);
+            if (mBar != null) {
+                mBar.setVisibility(mSideExpanded ? View.VISIBLE : View.INVISIBLE);
+                mBar.getBackgroundButton().setAlpha(mSideExpanded ? 1 : 0);
+            }
+        });
     }
 
     private void openSelected() {
@@ -370,17 +424,13 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         } catch (IllegalStateException e) { // in the middle of another change
             getChildFragmentManager().beginTransaction().replace(R.id.flex_content, fragment).commitAllowingStateLoss();
         }
-
-        if (!home && fragment.getView() != null) {
-            fixGridPadding(fragment.getView());
-        }
     }
 
     /**
      * SmartTube's grids leave room on top for a title bar that Flex doesn't have.
      */
     private void fixGridPadding(View view) {
-        if (view instanceof VerticalGridView && !(mContent instanceof FlexRowsFragment)) {
+        if (view instanceof VerticalGridView) {
             view.setPadding(view.getPaddingLeft(), Math.min(view.getPaddingTop(), dp(GRID_TOP_DP)),
                     view.getPaddingRight(), view.getPaddingBottom());
         } else if (view instanceof ViewGroup) {

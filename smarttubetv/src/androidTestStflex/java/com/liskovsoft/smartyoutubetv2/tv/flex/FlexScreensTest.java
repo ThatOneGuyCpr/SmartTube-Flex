@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.view.View;
 
 import androidx.fragment.app.FragmentActivity;
+import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.test.runner.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
@@ -32,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ErrorFixerController;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
@@ -387,6 +389,11 @@ public class FlexScreensTest {
         mTest.runOnMainSync(() -> {
             presenter.getView().setPositionMs(duration[0] * 2 / 5);
             presenter.getView().setSpeed(1.25f);
+            Object glue = Helpers.getField(presenter.getView(), "mPlayerGlue");
+            PlaybackControlsRow row = ((VideoPlayerGlue) glue).getControlsRow();
+            row.setDuration(duration[0]); // in case the test machine can't decode it
+            row.setCurrentPosition(duration[0] * 2 / 5);
+            row.setBufferedPosition(duration[0] / 2);
             presenter.getView().setTitle("Big Buck Bunny: the whole short film in one sitting, with every scene in order");
             presenter.getView().setSeekPreviewTitle("The butterfly");
             presenter.getView().showControls(true);

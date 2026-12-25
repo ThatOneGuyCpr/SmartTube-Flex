@@ -55,7 +55,7 @@ echo "--- after opening it again" >> "$out/import-prefs.txt"
 "$adb" shell run-as "$id" cat "$prefs" >> "$out/import-prefs.txt"
 "$adb" exec-out screencap -p > "$out/90-cold-start.png"
 "$adb" logcat -d > "$RUNNER_TEMP/full.txt"
-grep -E "FATAL EXCEPTION|AndroidRuntime|TestRunner|System.err|F DEBUG|Force finishing|Process $id|has died|am_crash|Forcing|Killing" "$RUNNER_TEMP/full.txt" | tail -n 500 > "$out/logcat.txt"
+grep -E "FATAL EXCEPTION|onPlayerError|ExoPlaybackException|HttpDataSource|Decoder init|AndroidRuntime|TestRunner|System.err|F DEBUG|Force finishing|Process $id|has died|am_crash|Forcing|Killing" "$RUNNER_TEMP/full.txt" | tail -n 500 > "$out/logcat.txt"
 "$adb" exec-out run-as "$id" tar c -C files shots | tar x -C "$out"
 [ "$(grep -c "^OK (" "$out/result.txt")" = "$(wc -w <<< "$tests")" ] || exit 1
 [ "$(grep -c came-over "$out/import-prefs.txt")" = 2 ] && grep -q '"flex_font"' "$out/import-prefs.txt" || { echo "::error::The import did not go through"; exit 1; }

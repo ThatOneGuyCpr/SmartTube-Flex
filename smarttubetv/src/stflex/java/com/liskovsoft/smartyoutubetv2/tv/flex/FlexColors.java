@@ -63,8 +63,26 @@ public class FlexColors {
     }
 
     public static Typeface font(Context context, boolean bold) {
+        return font(context, new FlexPrefs(context).getFont(), bold);
+    }
+
+    static Typeface font(Context context, String name, boolean bold) {
         try {
-            Typeface font = ResourcesCompat.getFont(context, bold ? R.font.sora_bold : R.font.sora_regular);
+            int resId;
+            switch (name) {
+                case FlexPrefs.FONT_FIGTREE:
+                    resId = bold ? R.font.figtree_bold : R.font.figtree_regular;
+                    break;
+                case FlexPrefs.FONT_NUNITO:
+                    resId = bold ? R.font.nunito_bold : R.font.nunito_regular;
+                    break;
+                case FlexPrefs.FONT_SYSTEM:
+                    return Typeface.create("sans-serif-condensed", bold ? Typeface.BOLD : Typeface.NORMAL);
+                default:
+                    resId = bold ? R.font.sora_bold : R.font.sora_regular;
+                    break;
+            }
+            Typeface font = ResourcesCompat.getFont(context, resId);
             if (font != null) {
                 return font;
             }
@@ -72,6 +90,22 @@ public class FlexColors {
             // Broken font support on some firmwares. Use the system font.
         }
         return bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+    }
+
+    /**
+     * The same font for SmartTube's own screens and dialogs.
+     */
+    static int fontTheme(Context context) {
+        switch (new FlexPrefs(context).getFont()) {
+            case FlexPrefs.FONT_FIGTREE:
+                return R.style.FlexFont_Figtree;
+            case FlexPrefs.FONT_NUNITO:
+                return R.style.FlexFont_Nunito;
+            case FlexPrefs.FONT_SYSTEM:
+                return 0;
+            default:
+                return R.style.FlexFont_Sora;
+        }
     }
 
     private static int themeColor(Context context, int attr) {

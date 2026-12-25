@@ -1,11 +1,57 @@
 package com.liskovsoft.smartyoutubetv2.tv.flex;
 
+import android.app.Activity;
+import android.app.Application;
+import android.os.Build;
+import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.smartyoutubetv2.tv.ui.main.MainApplication;
 
 public class FlexApplication extends MainApplication {
     @Override
     public void onCreate() {
         super.onCreate();
+        new FlexPrefs(this).restoreCopy();
         FlexColors.install(this);
+        registerActivityLifecycleCallbacks(new Screens());
+    }
+
+    private static class Screens implements Application.ActivityLifecycleCallbacks {
+        @Override
+        public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle state) {
+            // Before the screen builds its views. Its own theme, set right after, says nothing about fonts.
+            int font = FlexColors.fontTheme(activity);
+            if (font != 0 && Build.VERSION.SDK_INT >= 26) {
+                activity.getTheme().applyStyle(font, true);
+            }
+        }
+
+        @Override
+        public void onActivityPaused(@NonNull Activity activity) {
+            new FlexPrefs(activity).keepCopy();
+        }
+
+        @Override
+        public void onActivityStarted(@NonNull Activity activity) {
+        }
+
+        @Override
+        public void onActivityResumed(@NonNull Activity activity) {
+        }
+
+        @Override
+        public void onActivityStopped(@NonNull Activity activity) {
+        }
+
+        @Override
+        public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle state) {
+        }
+
+        @Override
+        public void onActivityDestroyed(@NonNull Activity activity) {
+        }
     }
 }

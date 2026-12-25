@@ -351,12 +351,18 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
     @Override
     public void onPause() {
         super.onPause();
+        if (mBanner != null) {
+            mBanner.setActive(false);
+        }
         mPausedAtMs = SystemClock.elapsedRealtime();
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        if (mBanner != null) {
+            mBanner.setActive(mBannerEnabled);
+        }
         if (mPausedAtMs > 0 && SystemClock.elapsedRealtime() - mPausedAtMs > REFRESH_AFTER_MS) {
             refreshContinue();
         }
@@ -466,6 +472,9 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
 
         @Override
         public void onVideoItemClicked(Video item) {
+            if (mBanner != null) {
+                mBanner.stopVideo(); // the player needs the decoder
+            }
             getBrowsePresenter().onVideoItemClicked(item);
         }
 

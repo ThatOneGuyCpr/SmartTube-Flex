@@ -21,6 +21,15 @@
     <string name="flex_menu_place">Menu position</string>
     <string name="flex_menu_top">Top</string>
     <string name="flex_menu_side">Side</string>
+    <string name="flex_card_focus">Highlight</string>
+    <string name="flex_card_outline">Outline</string>
+    <string name="flex_card_filled">Filled</string>
+    <string name="flex_font">Font</string>
+    <string name="flex_font_sora" translatable="false">Sora</string>
+    <string name="flex_font_figtree" translatable="false">Figtree</string>
+    <string name="flex_font_nunito" translatable="false">Nunito</string>
+    <string name="flex_font_system">SmartTube\'s</string>
+    <string name="flex_banner_video">Video in the banner</string>
     <string name="flex_card_size">Card size</string>
     <string name="flex_card_title_lines">Two-line titles</string>
     <string name="flex_card_subtitle_lines">Two-line details</string>
@@ -37,4 +46,11 @@
     <string name="flex_resume">Resume</string>
     <string name="flex_watch_later">Watch later</string>
     <string name="flex_more">More</string>
+    <string name="flex_import">Import from SmartTube</string>
+    <string name="flex_import_tile">Import settings</string>
+    <string name="flex_import_from">Bring over your settings, menu and accounts from a backup. They replace what\'s set up here, except for Customize home. The app closes when it\'s done, so open it again.</string>
+    <string name="flex_import_none">No SmartTube backup found on this TV yet.\n\n1. Open your regular SmartTube.\n2. Go to Settings, then Backup/Restore, then Local backup, and choose Backup.\n3. Come back here and open this again.</string>
+    <string name="flex_import_access">Allow Flex to use files, then choose Look on this TV again.</string>
+    <string name="flex_import_look">Look on this TV</string>
+    <string name="flex_import_drive">Look in Google Drive</string>
 </resources>

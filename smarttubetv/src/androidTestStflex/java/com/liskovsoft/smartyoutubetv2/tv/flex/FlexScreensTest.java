@@ -11,6 +11,8 @@ import android.graphics.Bitmap;
 import android.os.SystemClock;
 import android.preference.PreferenceManager;
 import android.view.KeyEvent;
+import android.widget.TextView;
+import android.view.ViewGroup;
 import android.view.View;
 
 import androidx.fragment.app.FragmentActivity;
@@ -104,6 +106,12 @@ public class FlexScreensTest {
         sleep(700);
         assertTrue("Up from the banner should reach the menu", menuHasFocus());
         shot("05-menu");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        shot("05b-menu-moving"); // only the name in focus should stand out
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(600);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         sleep(500);
@@ -122,7 +130,7 @@ public class FlexScreensTest {
         // Turn off the banner, move Recommended up
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             press(KeyEvent.KEYCODE_DPAD_DOWN);
         }
         hold(KeyEvent.KEYCODE_DPAD_CENTER);
@@ -141,7 +149,10 @@ public class FlexScreensTest {
         shot("10-customize-menu-side");
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
-        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // the next font
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // the next size
         sleep(300);
         shot("11-customize-cards");
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
@@ -160,6 +171,7 @@ public class FlexScreensTest {
         assertEquals(FlexPrefs.ROW_RECOMMENDED, rows.get(1).key);
         assertTrue(prefs.isSideMenu());
         assertEquals(1.1f, MainUIData.instance(mContext).getVideoGridScale(), 0.01f);
+        assertEquals(FlexPrefs.FONT_FIGTREE, prefs.getFont());
         shot("13-side-settings");
 
         launch();
@@ -219,6 +231,73 @@ public class FlexScreensTest {
     }
 
     @Test
+    public void extras() {
+        // Flex's choices survive a restored backup, which replaces the preferences file
+        FlexPrefs prefs = new FlexPrefs(mContext);
+        prefs.setFont(FlexPrefs.FONT_NUNITO);
+        prefs.setSideMenu(true);
+        prefs.setBannerVideo(FlexPrefs.VIDEO_MUTED);
+        prefs.keepCopy();
+        PreferenceManager.getDefaultSharedPreferences(mContext).edit().clear().commit();
+        prefs.restoreCopy();
+        assertEquals(FlexPrefs.FONT_NUNITO, prefs.getFont());
+        assertTrue(prefs.isSideMenu());
+        assertEquals(FlexPrefs.VIDEO_MUTED, prefs.getBannerVideo());
+
+        // With video in the banner, home should hold up even if YouTube doesn't answer
+        prefs.setSideMenu(false);
+        launch();
+        fillHome();
+        sleep(8_000);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(6_000);
+        shot("40-banner-video-nunito");
+        assertTrue(contentHasFocus());
+
+        openImport();
+        shot("41-settings-import");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("42-import");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_500);
+        shot("43-import-found");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        press(KeyEvent.KEYCODE_BACK);
+
+        // Filled cards are SmartTube's look
+        prefs.setCardOutline(false);
+        prefs.setBannerVideo(FlexPrefs.VIDEO_OFF);
+        prefs.setFont(FlexPrefs.FONT_SYSTEM);
+        launch();
+        fillHome();
+        shot("44-filled-system-font");
+    }
+
+    /** Goes through with the import, which ends the app. screens.sh looks at what came over. */
+    @Test
+    public void importBackup() {
+        FlexPrefs prefs = new FlexPrefs(mContext);
+        prefs.setFont(FlexPrefs.FONT_NUNITO);
+        openImport();
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // look on this TV
+        sleep(2_500);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // the backup
+        sleep(2_000);
+        shot("45-import-confirm");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // confirm
+        sleep(10_000);
+        throw new AssertionError("The import should have closed the app");
+    }
+
+    @Test
     public void player() {
         // Into the player and back, from a real section and from Continue watching
         FlexBrowseFragment browse = browse();
@@ -260,6 +339,35 @@ public class FlexScreensTest {
 
     private static boolean i(int index) {
         return index % 2 == 0;
+    }
+
+    private void openImport() {
+        openSettings();
+        String tile = mContext.getString(R.string.flex_import_tile);
+        for (int i = 0; i < 6; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+            sleep(200);
+        }
+        for (int i = 0; i < 6 && !says(mActivity.getCurrentFocus(), tile); i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(300);
+        }
+        assertTrue("The import tile should be last", says(mActivity.getCurrentFocus(), tile));
+        sleep(500);
+    }
+
+    private static boolean says(View view, String text) {
+        if (view instanceof TextView) {
+            return text.contentEquals(((TextView) view).getText());
+        }
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                if (says(((ViewGroup) view).getChildAt(i), text)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void openSettings() {

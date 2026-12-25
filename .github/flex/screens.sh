@@ -12,12 +12,15 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 yes | "$bin/sdkmanager" "$image" "emulator" "platform-tools" > /dev/null
 echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force 2>&1 | tee "$out/avd.txt"
-"$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
 adb="$ANDROID_HOME/platform-tools/adb"
 booted=
-for _ in $(seq 1 200); do # the connection can drop while it starts, so keep asking
-  [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
-  sleep 2
+for try in 1 2 3; do # now and then it hangs while starting, and a fresh start gets past that
+  "$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
+  for _ in $(seq 1 90); do # the connection can drop while it starts, so keep asking
+    [ "$(timeout 10 "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break 2
+    sleep 2
+  done
+  pkill -9 -f qemu-system; pkill -9 -f emulator/emulator; "$adb" kill-server; sleep 3
 done
 [ -n "$booted" ] || { echo "::error::The emulator did not start"; exit 1; }
 sleep 10
@@ -27,18 +30,32 @@ sleep 10
 "$adb" install -r -g "$(ls $apks/stflex/debug/*_x86.apk)" || exit 1
 "$adb" install -r -g "$(ls $apks/androidTest/stflex/debug/*.apk)" || exit 1
 "$adb" logcat -c
-tests="${TESTS:-screens menuEdits player}"
+# A stand-in for a backup made by a regular SmartTube
+"$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE allow
+"$adb" shell mkdir -p /sdcard/data/org.smarttube.stable/Backup/shared_prefs
+"$adb" shell "echo '<map><string name=\"marker_from_smarttube\">came-over</string></map>' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
+
+tests="${TESTS:-screens menuEdits extras player}"
 for test in $tests; do # apart, so that one crash doesn't hide the other
   "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
     "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"
 done
 
+# The import ends the app, so what it did is checked from here
+prefs="shared_prefs/${id}_preferences.xml"
+"$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#importBackup" \
+  "$id.test/androidx.test.runner.AndroidJUnitRunner" > "$out/import.txt" 2>&1
+"$adb" shell run-as "$id" cat "$prefs" > "$out/import-prefs.txt"
+
 # Then once the way a person starts it
 "$adb" shell am force-stop "$id"
 "$adb" shell monkey -p "$id" -c android.intent.category.LEANBACK_LAUNCHER 1
 sleep 15
+echo "--- after opening it again" >> "$out/import-prefs.txt"
+"$adb" shell run-as "$id" cat "$prefs" >> "$out/import-prefs.txt"
 "$adb" exec-out screencap -p > "$out/90-cold-start.png"
 "$adb" logcat -d > "$RUNNER_TEMP/full.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime|TestRunner|System.err|F DEBUG|Force finishing|Process $id|has died|am_crash|Forcing|Killing" "$RUNNER_TEMP/full.txt" | tail -n 500 > "$out/logcat.txt"
 "$adb" exec-out run-as "$id" tar c -C files shots | tar x -C "$out"
-[ "$(grep -c "^OK (" "$out/result.txt")" = "$(wc -w <<< "$tests")" ]
+[ "$(grep -c "^OK (" "$out/result.txt")" = "$(wc -w <<< "$tests")" ] || exit 1
+[ "$(grep -c came-over "$out/import-prefs.txt")" = 2 ] && grep -q '"flex_font"' "$out/import-prefs.txt" || { echo "::error::The import did not go through"; exit 1; }

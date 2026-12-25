@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube's layout with Flex's view -->
+<com.liskovsoft.smartyoutubetv2.tv.flex.FlexCardTextView xmlns:android="http://schemas.android.com/apk/res/android"
+                                                                              android:id="@+id/title_text"
+                                                                              style="?attr/imageCardViewTitleStyle"
+    android:textSize="13sp"
+    android:textStyle="bold" />

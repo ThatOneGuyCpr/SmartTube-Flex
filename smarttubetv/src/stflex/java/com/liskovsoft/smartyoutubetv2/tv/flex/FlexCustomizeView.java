@@ -643,7 +643,7 @@ class FlexCustomizeView extends FrameLayout {
                     FlexUi.shape(0xFF1C1A20, dp(9)), FlexUi.shape(0xFF1C1A20, dp(9))));
             view.setFocusable(true);
             view.setFocusableInTouchMode(true);
-            view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, dp(42)));
+            view.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
 
             mGrip = new Grip(context);
             LinearLayout.LayoutParams gripParams = new LinearLayout.LayoutParams(dp(10), dp(15));

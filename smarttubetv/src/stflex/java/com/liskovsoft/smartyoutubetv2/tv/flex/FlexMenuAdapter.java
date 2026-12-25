@@ -168,7 +168,7 @@ class FlexMenuAdapter extends RecyclerView.Adapter<FlexMenuAdapter.Holder> {
             setPadding(FlexUi.dp(context, 14), 0, FlexUi.dp(context, 16), 0);
             setFocusable(true);
             setFocusableInTouchMode(true);
-            setLayoutParams(new RecyclerView.LayoutParams(
+            setLayoutParams(new ViewGroup.LayoutParams(
                     side ? LayoutParams.MATCH_PARENT : LayoutParams.WRAP_CONTENT, FlexUi.dp(context, side ? 40 : 36)));
 
             icon = new ImageView(context);

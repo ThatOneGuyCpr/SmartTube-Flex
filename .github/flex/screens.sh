@@ -12,12 +12,15 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 yes | "$bin/sdkmanager" "$image" "emulator" "platform-tools" > /dev/null
 echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force 2>&1 | tee "$out/avd.txt"
-"$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
 adb="$ANDROID_HOME/platform-tools/adb"
 booted=
-for _ in $(seq 1 200); do # the connection can drop while it starts, so keep asking
-  [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
-  sleep 2
+for try in 1 2 3; do # now and then it hangs while starting, and a fresh start gets past that
+  "$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
+  for _ in $(seq 1 90); do # the connection can drop while it starts, so keep asking
+    [ "$(timeout 10 "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break 2
+    sleep 2
+  done
+  pkill -9 -f qemu-system; pkill -9 -f emulator/emulator; "$adb" kill-server; sleep 3
 done
 [ -n "$booted" ] || { echo "::error::The emulator did not start"; exit 1; }
 sleep 10

@@ -13,6 +13,9 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 yes | "$bin/sdkmanager" "$image" "emulator" "platform-tools" > /dev/null
 echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force 2>&1 | tee "$out/avd.txt"
 adb="$ANDROID_HOME/platform-tools/adb"
+# The emulator trusts the key it finds when it starts, so there has to be one by then
+mkdir -p "$HOME/.android"; [ -f "$HOME/.android/adbkey" ] || "$adb" keygen "$HOME/.android/adbkey"
+"$adb" start-server
 booted=
 for try in 1 2 3; do # now and then it hangs while starting, and a fresh start gets past that
   "$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &

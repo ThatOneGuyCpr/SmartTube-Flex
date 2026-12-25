@@ -1,0 +1,54 @@
+name: Flex screens
+
+# Tries the interface on an emulator and keeps the pictures on the flex-screens branch.
+on:
+  push:
+    branches: [ "flex-**", "!flex-screens" ]
+    paths-ignore: [ "**.md" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: gradle
+
+      - name: Build
+        run: |
+          mkdir -p "$RUNNER_TEMP/screens"
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew assembleStflexDebug assembleStflexDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/screens/build.txt"
+
+      - name: Try it on an emulator
+        run: bash .github/flex/screens.sh "$RUNNER_TEMP/screens"
+
+      - name: Keep the pictures
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/screens"
+          grep -v "Multiple substitutions" build.txt | grep -E "[Ee]rror:|^e: |FAILED|What went wrong" -A4 | tail -n 300 > build-problems.txt || true
+          rm -f build.txt
+          echo "$GITHUB_SHA" > commit.txt
+          git init -q -b flex-screens
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Screens for $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" flex-screens

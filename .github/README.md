@@ -6,12 +6,13 @@ It installs next to the official app and updates itself from this repo's [releas
 
 ## How it stays current
 
-The [Flex workflow](workflows/flex.yml) checks for a new SmartTube version every day, merges it, builds it and publishes a release. If the merge or the build fails, nothing is published and the last good release stays up.
+The [Flex workflow](workflows/flex.yml) checks for a new SmartTube version every day, merges it, builds it, tries it on an emulator and publishes a release. If any of that fails, nothing is published and the last good release stays up.
 
 Don't use GitHub's **Sync fork** button: its "discard commits" option would erase the Flex changes. To check for an update right away, run the workflow by hand from the Actions tab.
 
 ## Where things are
 
 - `smarttubetv/flex.gradle`: app ID and version
-- `smarttubetv/src/stflex/`: Flex's name, icons and update address
-- `.github/flex/`: sync, check and release scripts. `upstream` records the SmartTube commit Flex contains.
+- `smarttubetv/src/stflex/`: everything Flex adds: the home screen, Customize home, colors, name and icons
+- `smarttubetv/src/androidTestStflex/`: the emulator test. On `flex-*` branches it leaves its pictures on the `flex-screens` branch.
+- `.github/flex/`: sync, check, test and release scripts. `upstream` records the SmartTube commit Flex contains.

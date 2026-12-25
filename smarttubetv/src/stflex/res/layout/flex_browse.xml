@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.leanback.widget.BrowseFrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/flex_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:descendantFocusability="afterDescendants">
+
+    <FrameLayout
+        android:id="@+id/flex_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/flex_bar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/flex_top_bar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" />
+</androidx.leanback.widget.BrowseFrameLayout>

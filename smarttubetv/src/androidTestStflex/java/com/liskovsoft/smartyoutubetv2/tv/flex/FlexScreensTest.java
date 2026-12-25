@@ -1,0 +1,363 @@
+package com.liskovsoft.smartyoutubetv2.tv.flex;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Instrumentation;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.os.SystemClock;
+import android.preference.PreferenceManager;
+import android.view.KeyEvent;
+import android.view.View;
+
+import androidx.fragment.app.FragmentActivity;
+import androidx.test.runner.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Drives the main screen with remote control keys and saves a picture of each step.
+ * The videos are made up, except for their thumbnails.
+ */
+@RunWith(AndroidJUnit4.class)
+public class FlexScreensTest {
+    private static final String[][] VIDEOS = {
+            {"aqz-KE-bpKQ", "Big Buck Bunny: the whole short film in one sitting", "Open Films", "10:35"},
+            {"eRsGyueVLvQ", "Sintel", "Open Films", "14:48"},
+            {"R6MlUcmOul8", "Tears of Steel, and how a small team made it", "Studio Notes", "12:14"},
+            {"WhWc3b3KhnY", "Spring", "Open Films", "7:44"},
+            {"mN0zPOpADL4", "Agent 327: Operation Barbershop", "Studio Notes", "3:51"},
+            {"Y-rmzh0PI3c", "Cosmos Laundromat, first cycle", "Open Films", "12:10"},
+            {"_cMxraX_5RE", "Sprite Fright", "Night Reels", "10:30"},
+            {"UXqq0ZvbOnk", "Charge", "Night Reels", "4:19"},
+    };
+    private Instrumentation mTest;
+    private Context mContext;
+    private FragmentActivity mActivity;
+
+    @Before
+    public void start() {
+        mTest = InstrumentationRegistry.getInstrumentation();
+        mContext = mTest.getTargetContext();
+        PreferenceManager.getDefaultSharedPreferences(mContext).edit().clear().commit();
+        mTest.runOnMainSync(() -> {
+            VideoStateService states = VideoStateService.instance(mContext);
+            states.clear();
+            for (int i = 2; i >= 0; i--) {
+                states.save(new State(video(i), 200_000 + i * 60_000, 640_000));
+            }
+        });
+        launch();
+    }
+
+    private void launch() {
+        Intent intent = new Intent(mContext, BrowseActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        mActivity = (FragmentActivity) mTest.startActivitySync(intent);
+        sleep(3_000);
+    }
+
+    @Test
+    public void screens() {
+        fillHome();
+        assertTrue("Home should have the focus", contentHasFocus());
+        shot("01-home");
+
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(2_000);
+        shot("02-home-next-video");
+
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(2_000);
+        shot("03-home-second-row");
+
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(800);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(700);
+        assertTrue("Up from the first row should reach the banner", hasFocus(R.id.flex_banner));
+        shot("04-banner-buttons");
+
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(700);
+        assertTrue("Up from the banner should reach the menu", menuHasFocus());
+        shot("05-menu");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(500);
+        assertTrue(contentHasFocus());
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(500);
+        assertTrue("Back should reach the menu", menuHasFocus());
+
+        openSettings();
+        shot("06-settings");
+
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // the first tile
+        sleep(1_000);
+        shot("07-customize-rows");
+
+        // Turn off the banner, move Recommended up
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        for (int i = 0; i < 3; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+        }
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(300);
+        shot("08-customize-moving");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(500);
+        shot("09-customize-menu");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // menu to the side
+        sleep(300);
+        shot("10-customize-menu-side");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        shot("11-customize-cards");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(300);
+        shot("12-customize-colors");
+
+        press(KeyEvent.KEYCODE_BACK); // saves, and builds the screen anew
+        sleep(5_000);
+        FlexPrefs prefs = new FlexPrefs(mContext);
+        List<FlexPrefs.Row> rows = prefs.getRows();
+        assertEquals(FlexPrefs.ROW_BANNER, rows.get(0).key);
+        assertFalse(rows.get(0).enabled);
+        assertEquals(FlexPrefs.ROW_RECOMMENDED, rows.get(1).key);
+        assertTrue(prefs.isSideMenu());
+        assertEquals(1.1f, MainUIData.instance(mContext).getVideoGridScale(), 0.01f);
+        shot("13-side-settings");
+
+        launch();
+        fillHome();
+        shot("14-side-home-no-banner");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(700);
+        assertTrue(menuHasFocus());
+        shot("15-side-menu");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(700);
+        assertTrue("Right should leave the side menu", contentHasFocus());
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(700);
+        assertTrue("Left should reach the side menu", menuHasFocus());
+    }
+
+    @Test
+    public void menuEdits() {
+        // Take Shorts out of the menu and put it back
+        openSettings();
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(800);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(2_500);
+        assertFalse(SidebarService.instance(mContext).isSectionPinned(MediaGroup.TYPE_SHORTS));
+        shot("20-menu-without-shorts");
+        mTest.runOnMainSync(() -> {
+            SidebarService.instance(mContext).enableSection(MediaGroup.TYPE_SHORTS, true);
+            com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(mContext).updateSections();
+        });
+        sleep(1_500);
+
+        // Every section should open without trouble, then a fast run through them
+        FlexBrowseFragment browse = browse();
+        for (int i = 0; i < 12; i++) {
+            int index = i;
+            mTest.runOnMainSync(() -> browse.selectSection(index, i(index)));
+            sleep(2_500);
+            if (i == 1 || i == 7) {
+                shot("21-section-" + i);
+            }
+        }
+        press(KeyEvent.KEYCODE_BACK);
+        for (int i = 0; i < 12; i++) {
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+        }
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(3_000);
+        shot("22-after-fast-run");
+        assertFalse(mActivity.isFinishing());
+    }
+
+    @Test
+    public void player() {
+        // Into the player and back, from a real section and from Continue watching
+        FlexBrowseFragment browse = browse();
+        mTest.runOnMainSync(() -> browse.selectSection(7, true)); // Music
+        sleep(6_000);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(800);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(12_000);
+        shot("30-player");
+        backToMenuScreen();
+        shot("31-back-from-player");
+        assertTrue("Focus should return to the row", contentHasFocus());
+
+        mTest.runOnMainSync(() -> browse.selectSection(0, true));
+        sleep(6_000);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(10_000);
+        shot("32-player-from-home");
+        backToMenuScreen();
+        shot("33-back-on-home");
+        assertTrue("Focus should return to home", contentHasFocus());
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("34-video-menu");
+    }
+
+    private void backToMenuScreen() {
+        for (int i = 0; i < 4; i++) { // the player's controls take the first press
+            boolean[] resumed = new boolean[1];
+            mTest.runOnMainSync(() -> resumed[0] = browse().isResumed());
+            if (resumed[0]) {
+                break;
+            }
+            press(KeyEvent.KEYCODE_BACK);
+            sleep(2_500);
+        }
+    }
+
+    private static boolean i(int index) {
+        return index % 2 == 0;
+    }
+
+    private void openSettings() {
+        FlexBrowseFragment browse = browse();
+        mTest.runOnMainSync(() -> browse.selectSection(100, true)); // the last one
+        sleep(2_500);
+        assertTrue("Settings should have the focus", contentHasFocus());
+    }
+
+    /**
+     * Signed out there's no home feed, so the test plays the part of SmartTube's presenter.
+     */
+    private void fillHome() {
+        FlexBrowseFragment browse = browse();
+        BrowseSection home = new BrowseSection(MediaGroup.TYPE_HOME, mContext.getString(R.string.header_home), BrowseSection.TYPE_ROW, R.drawable.icon_home);
+        mTest.runOnMainSync(() -> browse.selectSection(0, true));
+        sleep(4_000);
+        mTest.runOnMainSync(() -> {
+            VideoGroup first = VideoGroup.from(home);
+            first.setAction(VideoGroup.ACTION_REPLACE);
+            browse.updateSection(first);
+            for (int row = 0; row < 3; row++) {
+                List<Video> videos = new ArrayList<>();
+                for (int i = 0; i < VIDEOS.length; i++) {
+                    videos.add(video((i + row * 3 + 3) % VIDEOS.length));
+                }
+                VideoGroup group = VideoGroup.from(videos, home, row);
+                group.setId(1000 + row);
+                group.setTitle(new String[]{"Recommended", "Animation", "New to you"}[row]);
+                browse.updateSection(group);
+            }
+            browse.isEmpty(); // SmartTube asks once its feed ends
+        });
+        sleep(4_000);
+    }
+
+    private static Video video(int index) {
+        String[] data = VIDEOS[index];
+        Video video = new Video();
+        video.videoId = data[0];
+        video.title = data[1];
+        video.author = data[2];
+        video.secondTitle = data[2] + " \u2022 " + (index + 1) * 37 + "K views \u2022 " + (index + 2) + " days ago";
+        video.badge = data[3];
+        video.cardImageUrl = "https://i.ytimg.com/vi/" + data[0] + "/hqdefault.jpg";
+        return video;
+    }
+
+    private FlexBrowseFragment browse() {
+        FragmentActivity activity = mActivity;
+        return (FlexBrowseFragment) activity.getSupportFragmentManager().findFragmentById(R.id.main_frame);
+    }
+
+    private boolean contentHasFocus() {
+        return hasFocus(R.id.flex_content);
+    }
+
+    private boolean menuHasFocus() {
+        return hasFocus(R.id.flex_bar);
+    }
+
+    private boolean hasFocus(int id) {
+        boolean[] result = new boolean[1];
+        mTest.runOnMainSync(() -> {
+            View view = mActivity.findViewById(id);
+            result[0] = view != null && view.hasFocus();
+        });
+        return result[0];
+    }
+
+    private void press(int key) {
+        mTest.sendKeyDownUpSync(key);
+        sleep(180);
+    }
+
+    private void hold(int key) {
+        long start = SystemClock.uptimeMillis();
+        mTest.sendKeySync(new KeyEvent(start, start, KeyEvent.ACTION_DOWN, key, 0));
+        sleep(900);
+        mTest.sendKeySync(new KeyEvent(start, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, key, 0));
+        sleep(200);
+    }
+
+    private void shot(String name) {
+        Bitmap picture = mTest.getUiAutomation().takeScreenshot();
+        File folder = new File(mContext.getFilesDir(), "shots");
+        folder.mkdirs();
+        if (picture == null) {
+            return;
+        }
+        try (FileOutputStream out = new FileOutputStream(new File(folder, name + ".jpg"))) {
+            picture.compress(Bitmap.CompressFormat.JPEG, 85, out);
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void sleep(long ms) {
+        SystemClock.sleep(ms);
+    }
+}

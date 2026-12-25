@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flex_scheme">Flex</string>
+    <string name="flex_customize">Customize home</string>
+    <string name="flex_tab_rows">Rows</string>
+    <string name="flex_tab_menu">Menu</string>
+    <string name="flex_tab_cards">Cards</string>
+    <string name="flex_tab_colors">Colors</string>
+    <string name="flex_hint_move">OK turns it on or off. Hold OK to move it.</string>
+    <string name="flex_hint_moving">Up and down to move it. OK when it\'s in place.</string>
+    <string name="flex_hint_change">OK changes it. Takes effect when you go back.</string>
+    <string name="flex_preview">Preview</string>
+    <string name="flex_on">On</string>
+    <string name="flex_off">Off</string>
+    <string name="flex_default">Default</string>
+    <string name="flex_moving">Moving</string>
+    <string name="flex_row_banner">Featured banner</string>
+    <string name="flex_row_continue">Continue watching</string>
+    <string name="flex_row_recommended">Recommended</string>
+    <string name="flex_row_pinned">%s (pinned)</string>
+    <string name="flex_menu_place">Menu position</string>
+    <string name="flex_menu_top">Top</string>
+    <string name="flex_menu_side">Side</string>
+    <string name="flex_card_size">Card size</string>
+    <string name="flex_card_title_lines">Two-line titles</string>
+    <string name="flex_card_subtitle_lines">Two-line details</string>
+    <string name="flex_card_corners">Rounded corners</string>
+    <string name="flex_card_scroll">Scroll long titles</string>
+    <string name="flex_card_thumb">Thumbnail</string>
+    <string name="flex_card_preview">Play on focus</string>
+    <string name="flex_thumb_start">From the start</string>
+    <string name="flex_thumb_middle">From the middle</string>
+    <string name="flex_thumb_end">From the end</string>
+    <string name="flex_preview_muted">Muted</string>
+    <string name="flex_preview_sound">With sound</string>
+    <string name="flex_play">Play</string>
+    <string name="flex_resume">Resume</string>
+    <string name="flex_watch_later">Watch later</string>
+    <string name="flex_more">More</string>
+</resources>

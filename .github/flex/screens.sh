@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Runs FlexScreensTest on an Android TV emulator. Pictures and logs end up in $1.
+set -uo pipefail
+out="$1"; mkdir -p "$out"
+apks=smarttubetv/build/outputs/apk
+bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+image="system-images;android-30;android-tv;x86"
+export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
+id=io.github.thatoneguycpr.smarttubeflex
+
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+yes | "$bin/sdkmanager" "$image" "emulator" "platform-tools" > /dev/null
+echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force 2>&1 | tee "$out/avd.txt"
+"$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
+adb="$ANDROID_HOME/platform-tools/adb"
+booted=
+for _ in $(seq 1 200); do # the connection can drop while it starts, so keep asking
+  [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
+  sleep 2
+done
+[ -n "$booted" ] || { echo "::error::The emulator did not start"; exit 1; }
+sleep 10
+"$adb" shell settings put global window_animation_scale 0
+"$adb" shell wm size | tee "$out/size.txt"; "$adb" shell wm density | tee -a "$out/size.txt"
+
+"$adb" install -r -g "$(ls $apks/stflex/debug/*_x86.apk)" || exit 1
+"$adb" install -r -g "$(ls $apks/androidTest/stflex/debug/*.apk)" || exit 1
+"$adb" logcat -c
+tests="${TESTS:-screens menuEdits player}"
+for test in $tests; do # apart, so that one crash doesn't hide the other
+  "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
+    "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"
+done
+
+# Then once the way a person starts it
+"$adb" shell am force-stop "$id"
+"$adb" shell monkey -p "$id" -c android.intent.category.LEANBACK_LAUNCHER 1
+sleep 15
+"$adb" exec-out screencap -p > "$out/90-cold-start.png"
+"$adb" logcat -d > "$RUNNER_TEMP/full.txt"
+grep -E "FATAL EXCEPTION|AndroidRuntime|TestRunner|System.err|F DEBUG|Force finishing|Process $id|has died|am_crash|Forcing|Killing" "$RUNNER_TEMP/full.txt" | tail -n 500 > "$out/logcat.txt"
+"$adb" exec-out run-as "$id" tar c -C files shots | tar x -C "$out"
+[ "$(grep -c "^OK (" "$out/result.txt")" = "$(wc -w <<< "$tests")" ]

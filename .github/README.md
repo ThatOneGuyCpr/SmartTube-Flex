@@ -14,4 +14,4 @@ Don't use GitHub's **Sync fork** button: its "discard commits" option would eras
 
 - `smarttubetv/flex.gradle`: app ID and version
 - `smarttubetv/src/stflex/`: Flex's name, icons and update address
-- `.github/flex/`: sync and release scripts. `upstream` records the SmartTube commit Flex contains.
+- `.github/flex/`: sync, check and release scripts. `upstream` records the SmartTube commit Flex contains.

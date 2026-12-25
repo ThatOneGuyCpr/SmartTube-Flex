@@ -92,6 +92,12 @@ jobs:
           ./gradlew assembleStflexRelease
           ls -l smarttubetv/build/outputs/apk/stflex/release/
 
+      - name: Check the app
+        if: steps.plan.outputs.build == 'true'
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: bash .github/flex/check.sh smarttubetv/build/outputs/apk/stflex/release/*_universal.apk "$VERSION"
+
       - name: Keep the unsigned test build
         if: steps.plan.outputs.build == 'true' && env.HAS_KEY != 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

@@ -252,13 +252,7 @@ public class FlexScreensTest {
         shot("40-banner-video-nunito");
         assertTrue(contentHasFocus());
 
-        openSettings();
-        for (int i = 0; i < 4; i++) {
-            press(KeyEvent.KEYCODE_DPAD_DOWN);
-        }
-        press(KeyEvent.KEYCODE_DPAD_RIGHT);
-        press(KeyEvent.KEYCODE_DPAD_RIGHT);
-        sleep(500);
+        openImport();
         shot("41-settings-import");
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(1_500);
@@ -279,6 +273,24 @@ public class FlexScreensTest {
         launch();
         fillHome();
         shot("44-filled-system-font");
+    }
+
+    /** Goes through with the import, which ends the app. screens.sh looks at what came over. */
+    @Test
+    public void importBackup() {
+        FlexPrefs prefs = new FlexPrefs(mContext);
+        prefs.setFont(FlexPrefs.FONT_NUNITO);
+        openImport();
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // look on this TV
+        sleep(2_500);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // the backup
+        sleep(2_000);
+        shot("45-import-confirm");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // confirm
+        sleep(10_000);
+        throw new AssertionError("The import should have closed the app");
     }
 
     @Test
@@ -323,6 +335,16 @@ public class FlexScreensTest {
 
     private static boolean i(int index) {
         return index % 2 == 0;
+    }
+
+    private void openImport() {
+        openSettings();
+        for (int i = 0; i < 4; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+        }
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(500);
     }
 
     private void openSettings() {

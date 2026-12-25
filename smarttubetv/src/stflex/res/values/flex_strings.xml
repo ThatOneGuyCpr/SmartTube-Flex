@@ -47,6 +47,7 @@
     <string name="flex_watch_later">Watch later</string>
     <string name="flex_more">More</string>
     <string name="flex_import">Import from SmartTube</string>
+    <string name="flex_import_tile">Import settings</string>
     <string name="flex_import_from">Bring over your settings, menu and accounts from a backup. They replace what\'s set up here, except for Customize home. The app closes when it\'s done, so open it again.</string>
     <string name="flex_import_none">No SmartTube backup found on this TV yet.\n\n1. Open your regular SmartTube.\n2. Go to Settings, then Backup/Restore, then Local backup, and choose Backup.\n3. Come back here and open this again.</string>
     <string name="flex_import_access">Allow Flex to use files, then choose Look on this TV again.</string>

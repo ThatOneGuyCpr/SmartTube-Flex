@@ -33,7 +33,7 @@ sleep 10
 # A stand-in for a backup made by a regular SmartTube
 "$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE allow
 "$adb" shell mkdir -p /sdcard/data/org.smarttube.stable/Backup/shared_prefs
-"$adb" shell "echo '<map />' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
+"$adb" shell "echo '<map><string name=\"flex_test_marker\">came-over</string></map>' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
 
 tests="${TESTS:-screens menuEdits extras player}"
 for test in $tests; do # apart, so that one crash doesn't hide the other
@@ -41,12 +41,21 @@ for test in $tests; do # apart, so that one crash doesn't hide the other
     "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"
 done
 
+# The import ends the app, so what it did is checked from here
+prefs="shared_prefs/${id}_preferences.xml"
+"$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#importBackup" \
+  "$id.test/androidx.test.runner.AndroidJUnitRunner" > "$out/import.txt" 2>&1
+"$adb" shell run-as "$id" cat "$prefs" > "$out/import-prefs.txt"
+
 # Then once the way a person starts it
 "$adb" shell am force-stop "$id"
 "$adb" shell monkey -p "$id" -c android.intent.category.LEANBACK_LAUNCHER 1
 sleep 15
+echo "--- after opening it again" >> "$out/import-prefs.txt"
+"$adb" shell run-as "$id" cat "$prefs" >> "$out/import-prefs.txt"
 "$adb" exec-out screencap -p > "$out/90-cold-start.png"
 "$adb" logcat -d > "$RUNNER_TEMP/full.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime|TestRunner|System.err|F DEBUG|Force finishing|Process $id|has died|am_crash|Forcing|Killing" "$RUNNER_TEMP/full.txt" | tail -n 500 > "$out/logcat.txt"
 "$adb" exec-out run-as "$id" tar c -C files shots | tar x -C "$out"
-[ "$(grep -c "^OK (" "$out/result.txt")" = "$(wc -w <<< "$tests")" ]
+[ "$(grep -c "^OK (" "$out/result.txt")" = "$(wc -w <<< "$tests")" ] || exit 1
+[ "$(grep -c came-over "$out/import-prefs.txt")" = 2 ] && grep -q '"flex_font"' "$out/import-prefs.txt" || { echo "::error::The import did not go through"; exit 1; }

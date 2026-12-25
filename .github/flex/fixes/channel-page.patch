@@ -1,0 +1,14 @@
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/ChannelPresenter.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/ChannelPresenter.java
+index 7c6477b6..f9e1039a 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/ChannelPresenter.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/ChannelPresenter.java
+@@ -154,6 +154,9 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
+         disposeActions();
+ 
+         mChannelId = channelId;
++        if (mChannel != null && mChannel.channelId != null && !channelId.equals(mChannel.channelId)) { // left from another channel
++            mChannel = null;
++        }
+ 
+         if (getView() != null) {
+             getView().clear();

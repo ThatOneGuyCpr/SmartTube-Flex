@@ -1,0 +1,16 @@
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/utils/AppDialogUtil.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/utils/AppDialogUtil.java
+index db22031c..174d9795 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/utils/AppDialogUtil.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/utils/AppDialogUtil.java
+@@ -429,6 +429,11 @@ public class AppDialogUtil {
+                     dialogTitle,
+                     Helpers.toString(delaySec),
+                     newValue -> {
++                        // accept comma as a decimal separator, e.g. 1,01
++                        if (newValue != null) {
++                            newValue = newValue.replace(',', '.');
++                        }
++
+                         if (!Helpers.isNumeric(newValue)) {
+                             return false;
+                         }

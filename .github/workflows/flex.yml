@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: flex-${{ github.ref }}
@@ -25,6 +26,13 @@ jobs:
     env:
       HAS_KEY: ${{ secrets.FLEX_KEY != '' && secrets.FLEX_KEY_PASSWORD != '' }}
     steps:
+      # GitHub turns daily runs off after 60 quiet days, unless they're turned on again.
+      - name: Keep the daily check going
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/flex.yml/enable" || true
+
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0
@@ -89,7 +97,12 @@ jobs:
           echo "code=$FLEX_VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           chmod +x gradlew
-          ./gradlew assembleStflexRelease
+          bash .github/flex/fixes.sh apply
+          if ! ./gradlew assembleStflexRelease; then # a SmartTube update can break a fix in ways only the compiler sees
+            echo "::warning::Building without the fixes for SmartTube's code"
+            bash .github/flex/fixes.sh undo
+            ./gradlew assembleStflexRelease
+          fi
           ls -l smarttubetv/build/outputs/apk/stflex/release/
 
       - name: Check the app

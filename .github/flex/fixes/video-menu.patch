@@ -1,0 +1,32 @@
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/menu/VideoMenuPresenter.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/menu/VideoMenuPresenter.java
+index a594b185..0fd3c0a2 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/menu/VideoMenuPresenter.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/menu/VideoMenuPresenter.java
+@@ -145,10 +145,14 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
+ 
+     public void showMenu(Video video, VideoMenuCallback callback) {
+         mCallback = callback;
+-        showMenu(video);
++        showMenuInt(video);
+     }
+ 
+     public void showMenu(Video video) {
++        showMenu(video, null); // or the actions would go to whoever asked last
++    }
++
++    private void showMenuInt(Video video) {
+         if (video == null) {
+             return;
+         }
+@@ -169,7 +173,10 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
+                                 mPlaylistInfos = videoPlaylistInfos;
+                                 prepareAndShowDialogSigned();
+                             },
+-                            error -> Log.e(TAG, "Add to recent playlist error: %s", error.getMessage())
++                            error -> {
++                                Log.e(TAG, "Add to recent playlist error: %s", error.getMessage());
++                                prepareAndShowDialogSigned(); // the menu is fine without that button
++                            }
+                     );
+         } else {
+             prepareAndShowDialogSigned();

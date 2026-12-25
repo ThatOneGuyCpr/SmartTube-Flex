@@ -34,6 +34,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/screens"
           set -o pipefail
           chmod +x gradlew
+          bash .github/flex/fixes.sh apply | tee "$RUNNER_TEMP/screens/fixes.txt"
           ./gradlew assembleStflexDebug assembleStflexDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/screens/build.txt"
 
       - name: Try it on an emulator

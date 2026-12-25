@@ -45,6 +45,7 @@ public class FlexBannerView extends FrameLayout {
     private final ArtTarget[] mTargets = new ArtTarget[2];
     private final View mSideShade;
     private final View mBottomShade;
+    private final View mTopShade;
     private final LinearLayout mInfo;
     private final LinearLayout mButtons;
     private final TextView mAuthor;
@@ -83,6 +84,10 @@ public class FlexBannerView extends FrameLayout {
         mBottomShade = new View(context);
         mBottomShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{solid, clear}));
         addView(mBottomShade);
+        mTopShade = new View(context); // keeps the menu readable on bright artwork
+        mTopShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{clear | 0xF2000000, clear | 0xB3000000, clear}));
+        addView(mTopShade);
 
         mInfo = new LinearLayout(context);
         mInfo.setOrientation(LinearLayout.VERTICAL);
@@ -151,6 +156,7 @@ public class FlexBannerView extends FrameLayout {
         LayoutParams params = (LayoutParams) mInfo.getLayoutParams();
         params.width = FlexUi.dp(getContext(), side ? 400 : 480);
         mInfo.setLayoutParams(params);
+        mTopShade.setVisibility(side ? GONE : VISIBLE);
     }
 
     private void call(OnVideo listener) {
@@ -280,6 +286,7 @@ public class FlexBannerView extends FrameLayout {
             view.setLayoutParams(new LayoutParams(artWidth, h, Gravity.RIGHT));
         }
         mBottomShade.setLayoutParams(new LayoutParams(w, h / 3, Gravity.BOTTOM));
+        mTopShade.setLayoutParams(new LayoutParams(w, FlexUi.dp(getContext(), 104), Gravity.TOP));
         post(this::requestLayout);
         if (mVideo != null) {
             mHandler.removeCallbacks(mLoadArt);

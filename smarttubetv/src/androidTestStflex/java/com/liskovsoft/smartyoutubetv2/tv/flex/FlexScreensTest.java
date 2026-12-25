@@ -305,8 +305,9 @@ public class FlexScreensTest {
 
     private void shot(String name) {
         Bitmap picture = mTest.getUiAutomation().takeScreenshot();
-        File folder = mContext.getExternalFilesDir("shots");
-        if (picture == null || folder == null) {
+        File folder = new File(mContext.getFilesDir(), "shots");
+        folder.mkdirs();
+        if (picture == null) {
             return;
         }
         try (FileOutputStream out = new FileOutputStream(new File(folder, name + ".jpg"))) {

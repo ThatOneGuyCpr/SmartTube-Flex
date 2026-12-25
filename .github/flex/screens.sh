@@ -27,13 +27,17 @@ sleep 10
 "$adb" install -r -g "$(ls $apks/stflex/debug/*_x86.apk)" || exit 1
 "$adb" install -r -g "$(ls $apks/androidTest/stflex/debug/*.apk)" || exit 1
 "$adb" logcat -c
-"$adb" shell am instrument -w "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee "$out/result.txt"
+for test in screens menuEdits; do # apart, so that one crash doesn't hide the other
+  "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
+    "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"
+done
 
 # Then once the way a person starts it
 "$adb" shell am force-stop "$id"
 "$adb" shell monkey -p "$id" -c android.intent.category.LEANBACK_LAUNCHER 1
 sleep 15
 "$adb" exec-out screencap -p > "$out/90-cold-start.png"
-"$adb" logcat -d '*:E' | grep -v "^-" | tail -n 400 > "$out/logcat.txt"
-"$adb" pull "/sdcard/Android/data/$id/files/shots" "$out/" 
-grep -q "^OK (" "$out/result.txt"
+"$adb" logcat -d > "$RUNNER_TEMP/full.txt"
+grep -E "FATAL EXCEPTION|AndroidRuntime|TestRunner|System.err|F DEBUG|Force finishing|Process $id|has died|am_crash|Forcing|Killing" "$RUNNER_TEMP/full.txt" | tail -n 500 > "$out/logcat.txt"
+"$adb" exec-out run-as "$id" tar c -C files shots | tar x -C "$out"
+[ "$(grep -c "^OK (" "$out/result.txt")" = 2 ]

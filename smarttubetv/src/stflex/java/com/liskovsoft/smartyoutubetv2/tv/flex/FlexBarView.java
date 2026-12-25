@@ -73,6 +73,7 @@ class FlexBarView extends LinearLayout implements OnDataChange, AccountChangeLis
         mClock = new DateTimeView(context);
         mClock.showDate(false);
         mClock.showTime(true);
+        mClock.onTickle(); // drop the date it starts with
         mClock.setTypeface(FlexColors.font(context, true));
         mClock.setTextSize(18);
         mClock.setTextColor(colors.text);

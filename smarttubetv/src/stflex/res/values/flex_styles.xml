@@ -8,8 +8,11 @@
     <dimen name="flex_top_bar">68dp</dimen>
     <dimen name="flex_side_bar">216dp</dimen>
     <dimen name="flex_margin">56dp</dimen>
-    <dimen name="flex_banner">304dp</dimen>
+    <dimen name="flex_banner">270dp</dimen>
     <dimen name="flex_no_banner_side">24dp</dimen>
+
+    <!-- Row titles are dimmed to half by default -->
+    <item name="lb_browse_header_unselect_alpha" type="fraction">85%</item>
 
     <style name="App.Theme.Flex.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="android:windowBackground">@color/flex_background</item>
@@ -20,6 +23,7 @@
         <item name="cardSelectedBackground">@color/flex_accent</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Flex</item>
         <item name="appLogo">@mipmap/app_logo</item>
+        <item name="rowHeaderStyle">@style/FlexRowHeader</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
     </style>
     <style name="App.Theme.Flex.Player" parent="App.Theme.DarkGrey.Player">
@@ -35,6 +39,11 @@
     <style name="App.Theme.Flex.Preferences" parent="App.Theme.DarkGrey.Preferences">
         <item name="android:colorPrimary" tools:targetApi="21">@color/flex_panel</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
+    </style>
+    <style name="FlexRowHeader" parent="Widget.Leanback.Row.Header">
+        <item name="android:fontFamily">@font/sora_bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#F7F4EF</item>
     </style>
     <style name="ProgressBarHorizontal.Flex" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/flex_progress</item>

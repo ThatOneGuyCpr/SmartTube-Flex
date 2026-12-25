@@ -14,7 +14,13 @@ yes | "$bin/sdkmanager" "$image" "emulator" "platform-tools" > /dev/null
 echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force 2>&1 | tee "$out/avd.txt"
 "$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
 adb="$ANDROID_HOME/platform-tools/adb"
-timeout 400 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { echo "::error::The emulator did not start"; exit 1; }
+booted=
+for _ in $(seq 1 200); do # the connection can drop while it starts, so keep asking
+  [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
+  sleep 2
+done
+[ -n "$booted" ] || { echo "::error::The emulator did not start"; exit 1; }
+sleep 10
 "$adb" shell settings put global window_animation_scale 0
 "$adb" shell wm size | tee "$out/size.txt"; "$adb" shell wm density | tee -a "$out/size.txt"
 

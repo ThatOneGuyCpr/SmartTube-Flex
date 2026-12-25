@@ -659,6 +659,8 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(1_500);
         shot("80-about");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(300);
         press(KeyEvent.KEYCODE_DPAD_CENTER); // check for updates
         sleep(45_000);
         shot("81-update-found");

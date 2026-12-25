@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.leanback.widget.VerticalGridView;
 
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
@@ -34,6 +35,7 @@ public class FlexChannelFragment extends ChannelFragment {
     private static final int HEADER_DP = 208;
     private static final int TITLE_SPACE_DP = 40;
     private static final int METADATA_TRIES = 3;
+    private static final int FOCUS_FRAMES = 60;
     /** What ChannelPresenter gives its search results */
     private static final int SEARCH_ID = 112;
     private ChannelHeaderCallback mSearch;
@@ -228,22 +230,35 @@ public class FlexChannelFragment extends ChannelFragment {
     }
 
     /**
+     * The rows below move down first, and the grid's selection with them. Changing it any sooner counts that twice.
+     */
+    private void focusOnResults(int frames) {
+        VerticalGridView grid = getVerticalGridView();
+        if (grid == null || frames == 0) {
+            return;
+        }
+        grid.postOnAnimation(() -> {
+            if (grid.hasPendingAdapterUpdates() || grid.isLayoutRequested()) {
+                focusOnResults(frames - 1);
+            } else if (grid.getSelectedPosition() != 0) {
+                grid.setSelectedPosition(0);
+                focusOnResults(frames - 1);
+            } else if (!grid.hasFocus()) {
+                grid.requestFocus();
+                focusOnResults(frames - 1);
+            } else if (mPage != null) {
+                mPage.slide(false);
+            }
+        });
+    }
+
+    /**
      * SmartTube counts its search row when it goes to the results.
      */
     @Override
     public void setPosition(int index) {
         if (mQuery != null && index == 1) {
-            super.setPosition(0);
-            // The rows below have just moved down, along with the one that was selected
-            if (getVerticalGridView() != null) {
-                getVerticalGridView().setSelectedPosition(0);
-                getVerticalGridView().post(() -> {
-                    if (getVerticalGridView() != null) {
-                        getVerticalGridView().setSelectedPosition(0);
-                        getVerticalGridView().requestFocus();
-                    }
-                });
-            }
+            focusOnResults(FOCUS_FRAMES);
             return;
         }
         super.setPosition(index);

@@ -9,7 +9,6 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.format.DateUtils;
 
@@ -42,9 +41,9 @@ class FlexImport {
     private static final int MAX_DEPTH = 5;
     /** Set while the person is away in Android's settings, allowing Flex to use files */
     private static boolean sWaiting;
-    private static long sAskedAtMs;
     /** One of Flex's own screens may come back for a moment before Android's settings open */
-    private static final long TOO_SOON_MS = 1_000;
+    private static final long SETTLE_MS = 1_500;
+    private static Activity sFront;
 
     static void show(Context context) {
         new FlexPrefs(context).keepCopy(); // the import replaces Flex's choices too
@@ -61,7 +60,6 @@ class FlexImport {
             return;
         }
         sWaiting = true;
-        sAskedAtMs = SystemClock.elapsedRealtime();
         if (Build.VERSION.SDK_INT < 30) {
             PermissionHelpers.verifyStoragePermissions(context);
         } else if (!open(context, Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, "package:" + context.getPackageName())
@@ -71,6 +69,7 @@ class FlexImport {
             return;
         }
         MessageHelpers.showLongMessage(context, context.getString(R.string.flex_import_access));
+        checkSoon(2 * SETTLE_MS); // some TVs accept the request and show nothing
     }
 
     private static boolean open(Context context, String action, String uri) {
@@ -86,21 +85,30 @@ class FlexImport {
      * Android doesn't tell when the access was given, so this is checked on the way back.
      */
     static void onActivityResumed(Activity activity) {
-        if (!sWaiting || (SystemClock.elapsedRealtime() - sAskedAtMs < TOO_SOON_MS
-                && !PermissionHelpers.hasStoragePermissions(activity))) {
-            return;
+        sFront = activity;
+        if (sWaiting) {
+            checkSoon(PermissionHelpers.hasStoragePermissions(activity) ? 300 : SETTLE_MS);
         }
-        sWaiting = false;
+    }
+
+    private static void checkSoon(long delayMs) {
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (activity.isFinishing()) {
+            if (!sWaiting || sFront == null || sFront.isFinishing()) { // still in the settings
                 return;
             }
-            if (PermissionHelpers.hasStoragePermissions(activity)) {
-                showFound(activity);
-            } else {
-                showText(activity, R.string.flex_import_no_access);
+            sWaiting = false;
+            if (PermissionHelpers.hasStoragePermissions(sFront)) {
+                showFound(sFront);
+            } else { // it was left off, or this TV has nothing to show
+                showText(sFront, R.string.flex_import_no_access);
             }
-        }, 500);
+        }, delayMs);
+    }
+
+    static void onActivityPaused(Activity activity) {
+        if (sFront == activity) {
+            sFront = null;
+        }
     }
 
     private static void showFound(Context context) {

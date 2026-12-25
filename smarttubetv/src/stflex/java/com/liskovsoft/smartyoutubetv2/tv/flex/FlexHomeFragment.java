@@ -58,6 +58,12 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
     private long mPausedAtMs;
     private BrowseSection mSection;
     private ErrorFragmentData mError;
+    private static boolean sReload;
+
+    /** The rows were changed from another screen. */
+    static void reloadOnReturn() {
+        sReload = true;
+    }
 
     private static class Slot {
         final String key;
@@ -362,6 +368,13 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
         super.onResume();
         if (mBanner != null) {
             mBanner.setActive(mBannerEnabled);
+        }
+        if (sReload) {
+            sReload = false;
+            if (mStarted) {
+                mHandler.post(() -> getBrowsePresenter().refresh());
+                return;
+            }
         }
         if (mPausedAtMs > 0 && SystemClock.elapsedRealtime() - mPausedAtMs > REFRESH_AFTER_MS) {
             refreshContinue();

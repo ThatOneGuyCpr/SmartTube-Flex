@@ -29,6 +29,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoSt
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ErrorFixerController;
@@ -45,6 +49,7 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -162,10 +167,11 @@ public class FlexScreensTest {
         // Turn off the banner, move Recommended up
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 6; i++) {
             press(KeyEvent.KEYCODE_DPAD_DOWN);
         }
         hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_UP);
         press(KeyEvent.KEYCODE_DPAD_UP);
         press(KeyEvent.KEYCODE_DPAD_UP);
         sleep(300);
@@ -456,6 +462,185 @@ public class FlexScreensTest {
         shot("55-sleep-timer-set");
         assertTrue(PlayerData.instance(mContext).getSleepTimerHours() > 0);
         PlayerData.instance(mContext).setSleepTimerHours(0);
+    }
+
+    /** Search, a channel, a playlist, rows of one's own, Catch me up and the ambient screen */
+    @Test
+    public void pages() {
+        // Picking new uploads
+        long now = System.currentTimeMillis();
+        List<Video> uploads = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            uploads.add(upload("a" + i, "one", now - i * 3_600_000L));
+        }
+        uploads.add(upload("b0", "two", now - 40 * 24 * 3_600_000L)); // too old
+        uploads.add(upload("b1", "two", now - 3_600_000L));
+        List<Video> picked = FlexRowsLoader.pickNew(uploads, new java.util.HashSet<>(Collections.singletonList("a0")), now);
+        assertEquals("Four from one channel at most, none seen or old", 5, picked.size());
+        assertEquals("a1", picked.get(0).videoId);
+        assertEquals("b1", picked.get(4).videoId);
+        assertEquals("one", FlexRowsLoader.topChannels(Arrays.asList(
+                upload("x", "two", 0), upload("y", "one", 0), upload("z", "one", 0)), 1).get(0));
+
+        // The new row takes its place in a list saved by an older version
+        PreferenceManager.getDefaultSharedPreferences(mContext).edit()
+                .putString("flex_home_rows", "banner=1,recommended=1,continue=0,subscriptions=1").commit();
+        List<String> keys = new ArrayList<>();
+        for (FlexPrefs.Row row : new FlexPrefs(mContext).getRows()) {
+            keys.add(row.key);
+        }
+        assertEquals(keys.indexOf(FlexPrefs.ROW_CONTINUE) + 1, keys.indexOf(FlexPrefs.ROW_CATCH_UP));
+        PreferenceManager.getDefaultSharedPreferences(mContext).edit().clear().commit();
+
+        mTest.runOnMainSync(() -> SearchPresenter.instance(mActivity).startSearch(null));
+        sleep(4_000);
+        shot("60-search-empty");
+        mTest.runOnMainSync(() -> SearchPresenter.instance(mActivity).startSearch("big buck bunny"));
+        sleep(9_000);
+        shot("61-search-results");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(1_000);
+        shot("62-search-down");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(1_500);
+        shot("63-search-further-down");
+
+        Video channel = new Video();
+        channel.channelId = "UCSMOQeBJ2RAnuFungnQOxLg"; // Blender
+        channel.title = "Blender";
+        mTest.runOnMainSync(() -> ChannelPresenter.instance(mActivity).openChannel(channel));
+        sleep(12_000);
+        shot("64-channel");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(700);
+        shot("65-channel-buttons");
+        for (int i = 0; i < 4; i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // the last one: add to home
+        sleep(1_000);
+        shot("66-channel-added");
+        assertTrue("The channel should be on home", FlexOwnRows.isOnHome(mContext, channel));
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(1_500);
+        shot("67-channel-scrolled");
+        for (int i = 0; i < 5; i++) {
+            press(KeyEvent.KEYCODE_DPAD_UP);
+            sleep(300);
+        }
+        for (int i = 0; i < 4; i++) {
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+        }
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // search in the channel
+        sleep(1_500);
+        shot("68-channel-search");
+        mTest.sendStringSync("sintel");
+        sleep(500);
+        shot("68b-channel-search-typed");
+        StringBuilder log = new StringBuilder();
+        press(KeyEvent.KEYCODE_ENTER);
+        for (int i = 0; i < 12; i++) {
+            log.append(channelRows()).append("\n");
+            sleep(500);
+        }
+        shot("69-channel-search-results");
+        assertTrue("The results should be in focus\n" + log, ((FlexChannelFragment) ChannelPresenter.instance(mContext).getView()).getPosition() == 0);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        press(KeyEvent.KEYCODE_BACK); // the keyboard, then the field
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(700);
+        shot("69b-channel-after-search");
+
+        Video playlist = new Video();
+        playlist.playlistId = "PLa1F2ddGya_-UvuAqHAksYnB0qL9yWDO6"; // Blender Fundamentals
+        playlist.title = "Blender Fundamentals";
+        mTest.runOnMainSync(() -> ChannelUploadsPresenter.instance(mActivity).openChannel(playlist));
+        sleep(8_000);
+        shot("70-playlist");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(700);
+        shot("71-playlist-added");
+        assertTrue("The playlist should be on home", FlexOwnRows.isOnHome(mContext, playlist));
+
+        // Both rows on home, and Catch me up from a channel with new videos every day
+        mTest.runOnMainSync(() -> {
+            Video news = video(3);
+            news.channelId = "UC16niRr50-MSBwiO3YDb3RA";
+            VideoStateService.instance(mContext).save(new State(news, 60_000, 640_000));
+        });
+        launch();
+        fillHome();
+        sleep(4_000);
+        for (int i = 0; i < 3; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+            sleep(1_500);
+            shot("72-home-own-row-" + i);
+        }
+
+        // Customize: the rows and the picker, then one off
+        openSettings();
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        shot("73-customize-add-row");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("74-picker");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        for (int i = 0; i < 4; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+        }
+        sleep(300);
+        shot("75-customize-own-row");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(2_000);
+        assertEquals("Turning a row off should let go of it", 1, new FlexPrefs(mContext).getOwnItems().size());
+
+        // The ambient screen
+        launch();
+        fillHome();
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        GeneralData.instance(mContext).setScreensaverTimeoutMs(5_000);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(10_000);
+        shot("76-ambient");
+        sleep(10_000);
+        shot("77-ambient-later");
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(1_000);
+        shot("78-ambient-gone");
+        GeneralData.instance(mContext).setScreensaverTimeoutMs(60_000);
+    }
+
+    private String channelRows() {
+        StringBuilder result = new StringBuilder();
+        mTest.runOnMainSync(() -> {
+            FlexChannelFragment page = (FlexChannelFragment) ChannelPresenter.instance(mContext).getView();
+            result.append(page.getPosition()).append('/').append(page.getVerticalGridView().getSelectedPosition())
+                    .append(" focus ").append(page.requireActivity().getCurrentFocus()).append(':');
+            for (int i = 0; i < page.getAdapter().size(); i++) {
+                androidx.leanback.widget.ListRow row = (androidx.leanback.widget.ListRow) page.getAdapter().get(i);
+                result.append(' ').append(row.getHeaderItem().getName()).append('=').append(row.getAdapter().size());
+            }
+        });
+        return result.toString();
+    }
+
+    private static Video upload(String id, String channel, long published) {
+        com.liskovsoft.youtubeapi.service.data.YouTubeMediaItem item = new com.liskovsoft.youtubeapi.service.data.YouTubeMediaItem();
+        item.setVideoId(id);
+        item.setChannelId(channel);
+        item.setPublishedDate(published);
+        return Video.from(item);
     }
 
     private void backToMenuScreen() {

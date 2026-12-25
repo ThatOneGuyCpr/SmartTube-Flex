@@ -91,6 +91,7 @@ class FlexCustomizeView extends FrameLayout {
     private boolean mPlayerLabels;
     private boolean mPlayerSleep;
     private boolean mPlayerThin;
+    private boolean mAmbient;
 
     private static class MenuItem {
         final int id;
@@ -147,6 +148,7 @@ class FlexCustomizeView extends FrameLayout {
         mPlayerLabels = mPrefs.isPlayerLabels();
         mPlayerSleep = mPrefs.isPlayerSleepButton();
         mPlayerThin = mPrefs.isPlayerBarThin();
+        mAmbient = mPrefs.isAmbient();
 
         setBackgroundColor(mColors.background);
         setClickable(true); // touches don't fall through
@@ -313,6 +315,8 @@ class FlexCustomizeView extends FrameLayout {
                                         mCardPreview = MainUIData.CARD_PREVIEW_DISABLED;
                                     }
                                 });
+                        choice(getString(R.string.flex_add_row), () -> "+", () ->
+                                FlexRowPicker.show(getContext(), this::addRow));
                     }
                 }
                 break;
@@ -363,6 +367,7 @@ class FlexCustomizeView extends FrameLayout {
                 choice(getString(R.string.flex_player_bar),
                         () -> getString(mPlayerThin ? R.string.flex_player_bar_thin : R.string.flex_player_bar_thick),
                         () -> mPlayerThin = !mPlayerThin);
+                toggle(null, getString(R.string.flex_ambient), () -> mAmbient, () -> mAmbient = !mAmbient);
                 break;
         }
 
@@ -370,6 +375,21 @@ class FlexCustomizeView extends FrameLayout {
         mList.setSelectedPosition(0);
         updateHint();
         updatePreview(null);
+    }
+
+    private void addRow(Video item) {
+        String key = FlexOwnRows.keep(getContext(), item);
+        FlexOwnRows.remove(mRows, key);
+        FlexPrefs.Row row = new FlexPrefs.Row(key, true);
+        mRows.add(FlexOwnRows.indexForNew(mRows), row);
+        mTab = -1;
+        showTab(TAB_ROWS);
+        for (int i = 0; i < mEntries.size(); i++) {
+            if (mEntries.get(i).source == row) { // ready to be moved
+                mList.setSelectedPosition(i);
+            }
+        }
+        mList.requestFocus();
     }
 
     private interface Check {
@@ -418,7 +438,13 @@ class FlexCustomizeView extends FrameLayout {
     }
 
     private void updateHint() {
-        mHint.setText(mMoving != null ? R.string.flex_hint_moving :
+        updateHint(null);
+    }
+
+    private void updateHint(Entry focused) {
+        boolean own = focused != null && focused.source instanceof FlexPrefs.Row
+                && ((FlexPrefs.Row) focused.source).key.startsWith(FlexPrefs.ROW_OWN_PREFIX);
+        mHint.setText(mMoving != null ? R.string.flex_hint_moving : own ? R.string.flex_hint_own :
                 mTab == TAB_ROWS || mTab == TAB_MENU ? R.string.flex_hint_move :
                 mTab == TAB_PLAYER ? R.string.flex_hint_player : R.string.flex_hint_change);
     }
@@ -599,6 +625,7 @@ class FlexCustomizeView extends FrameLayout {
 
     void save() {
         mPrefs.setRows(mRows);
+        FlexOwnRows.tidy(getContext(), mRows);
         mPrefs.setSideMenu(mSide);
         mPrefs.setCardOutline(mOutline);
         mPrefs.setFont(mFont);
@@ -606,6 +633,7 @@ class FlexCustomizeView extends FrameLayout {
         mPrefs.setPlayerLabels(mPlayerLabels);
         mPrefs.setPlayerSleepButton(mPlayerSleep);
         mPrefs.setPlayerBarThin(mPlayerThin);
+        mPrefs.setAmbient(mAmbient);
         if (isMenuChanged()) {
             saveMenu();
         }
@@ -723,11 +751,15 @@ class FlexCustomizeView extends FrameLayout {
             mLabel.setEllipsize(TextUtils.TruncateAt.END);
             view.addView(mLabel, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             mValue = FlexUi.text(context, 12, false, mColors.text);
-            view.addView(mValue);
+            LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            valueParams.leftMargin = dp(8);
+            view.addView(mValue, valueParams);
 
             view.setOnFocusChangeListener((v, focused) -> {
                 paint();
                 if (focused && mEntry != null) {
+                    updateHint(mEntry);
                     updatePreview(mEntry);
                 }
             });

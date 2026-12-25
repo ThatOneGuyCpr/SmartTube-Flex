@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -33,10 +34,14 @@ public class FlexPrefs {
     public static final String ROW_MUSIC = "music";
     public static final String ROW_GAMING = "gaming";
     public static final String ROW_NEWS = "news";
+    /** New uploads from the channels watched most */
+    public static final String ROW_CATCH_UP = "catchup";
+    /** A channel, playlist or group added to home by hand. Its id follows. */
+    public static final String ROW_OWN_PREFIX = "own:";
     /** A pinned channel or playlist. The pinned item's id follows. */
     public static final String ROW_PIN_PREFIX = "pin:";
     private static final List<String> DEFAULT_ON = Arrays.asList(
-            ROW_BANNER, ROW_CONTINUE, ROW_SUBSCRIPTIONS, ROW_RECOMMENDED, ROW_SHORTS);
+            ROW_BANNER, ROW_CONTINUE, ROW_CATCH_UP, ROW_SUBSCRIPTIONS, ROW_RECOMMENDED, ROW_SHORTS);
     private static final List<String> DEFAULT_OFF = Arrays.asList(
             ROW_HISTORY, ROW_TRENDING, ROW_MUSIC, ROW_GAMING, ROW_NEWS);
     private static final String KEY_ROWS = "flex_home_rows";
@@ -45,6 +50,8 @@ public class FlexPrefs {
     private static final String KEY_CARD_OUTLINE = "flex_card_outline";
     private static final String KEY_FONT = "flex_font";
     private static final String KEY_BANNER_VIDEO = "flex_banner_video";
+    private static final String KEY_OWN_ROWS = "flex_own_rows";
+    private static final String KEY_AMBIENT = "flex_ambient";
     private static final String KEY_PLAYER_LABELS = "flex_player_labels";
     private static final String KEY_PLAYER_SLEEP = "flex_player_sleep";
     private static final String KEY_PLAYER_BAR_THIN = "flex_player_bar_thin";
@@ -94,8 +101,15 @@ public class FlexPrefs {
         }
 
         for (String key : DEFAULT_ON) {
-            if (!seen.contains(key)) {
-                rows.add(new Row(key, true));
+            if (!seen.contains(key)) { // new in this version: goes after the one it follows by default
+                int before = DEFAULT_ON.indexOf(key) - 1;
+                int index = rows.size();
+                for (int i = 0; before >= 0 && i < rows.size(); i++) {
+                    if (rows.get(i).key.equals(DEFAULT_ON.get(before))) {
+                        index = i + 1;
+                    }
+                }
+                rows.add(index, new Row(key, true));
             }
         }
         for (String key : DEFAULT_OFF) {
@@ -158,6 +172,36 @@ public class FlexPrefs {
 
     public void setBannerVideo(int mode) {
         mPrefs.edit().putInt(KEY_BANNER_VIDEO, mode).apply();
+    }
+
+    /**
+     * Channels, playlists and groups that have, or can have, a row of their own.
+     */
+    List<Video> getOwnItems() {
+        List<Video> result = new ArrayList<>();
+        for (String item : mPrefs.getString(KEY_OWN_ROWS, "").split("\n")) {
+            Video video = item.isEmpty() ? null : Video.fromString(item);
+            if (video != null) {
+                result.add(video);
+            }
+        }
+        return result;
+    }
+
+    void setOwnItems(List<Video> items) {
+        StringBuilder result = new StringBuilder();
+        for (Video item : items) {
+            result.append(item.toString().replace('\n', ' ')).append('\n');
+        }
+        mPrefs.edit().putString(KEY_OWN_ROWS, result.toString()).apply();
+    }
+
+    public boolean isAmbient() {
+        return mPrefs.getBoolean(KEY_AMBIENT, true);
+    }
+
+    public void setAmbient(boolean enabled) {
+        mPrefs.edit().putBoolean(KEY_AMBIENT, enabled).apply();
     }
 
     public boolean isPlayerLabels() {

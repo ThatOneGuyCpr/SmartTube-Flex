@@ -10,7 +10,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.preference.PreferenceManager;
 import android.view.KeyEvent;
 import android.widget.TextView;
@@ -335,10 +334,8 @@ public class FlexScreensTest {
         shell("input keyevent 4");
         sleep(4_000);
         shot("44c-import-back-with-access");
-        if (!hahasAccessScreen()) { // this TV has no such screen, so ask again
-            press(KeyEvent.KEYCODE_DPAD_CENTER);
-            sleep(2_500);
-        }
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // without such a screen it's asked for again. Otherwise this does nothing.
+        sleep(2_500);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_CENTER); // the backup
         sleep(2_000);
@@ -734,11 +731,6 @@ public class FlexScreensTest {
     private void press(int key) {
         mTest.sendKeyDownUpSync(key);
         sleep(180);
-    }
-
-    private boolean hasAccessScreen() {
-        return new android.content.Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                .resolveActivity(mTest.getContext().getPackageManager()) != null;
     }
 
     private void shell(String command) {

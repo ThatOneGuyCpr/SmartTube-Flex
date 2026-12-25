@@ -218,6 +218,46 @@ public class FlexScreensTest {
         assertFalse(mActivity.isFinishing());
     }
 
+    @Test
+    public void player() {
+        // Into the player and back, from a real section and from Continue watching
+        FlexBrowseFragment browse = browse();
+        mTest.runOnMainSync(() -> browse.selectSection(7, true)); // Music
+        sleep(6_000);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(800);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(12_000);
+        shot("30-player");
+        backToMenuScreen();
+        shot("31-back-from-player");
+        assertTrue("Focus should return to the row", contentHasFocus());
+
+        mTest.runOnMainSync(() -> browse.selectSection(0, true));
+        sleep(6_000);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(10_000);
+        shot("32-player-from-home");
+        backToMenuScreen();
+        shot("33-back-on-home");
+        assertTrue("Focus should return to home", contentHasFocus());
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("34-video-menu");
+    }
+
+    private void backToMenuScreen() {
+        for (int i = 0; i < 4; i++) { // the player's controls take the first press
+            boolean[] resumed = new boolean[1];
+            mTest.runOnMainSync(() -> resumed[0] = browse().isResumed());
+            if (resumed[0]) {
+                break;
+            }
+            press(KeyEvent.KEYCODE_BACK);
+            sleep(2_500);
+        }
+    }
+
     private static boolean i(int index) {
         return index % 2 == 0;
     }

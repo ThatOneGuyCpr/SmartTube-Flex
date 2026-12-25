@@ -27,7 +27,7 @@ sleep 10
 "$adb" install -r -g "$(ls $apks/stflex/debug/*_x86.apk)" || exit 1
 "$adb" install -r -g "$(ls $apks/androidTest/stflex/debug/*.apk)" || exit 1
 "$adb" logcat -c
-for test in screens menuEdits; do # apart, so that one crash doesn't hide the other
+for test in screens menuEdits player; do # apart, so that one crash doesn't hide the other
   "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
     "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"
 done
@@ -40,4 +40,4 @@ sleep 15
 "$adb" logcat -d > "$RUNNER_TEMP/full.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime|TestRunner|System.err|F DEBUG|Force finishing|Process $id|has died|am_crash|Forcing|Killing" "$RUNNER_TEMP/full.txt" | tail -n 500 > "$out/logcat.txt"
 "$adb" exec-out run-as "$id" tar c -C files shots | tar x -C "$out"
-[ "$(grep -c "^OK (" "$out/result.txt")" = 2 ]
+[ "$(grep -c "^OK (" "$out/result.txt")" = 3 ]

@@ -178,7 +178,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             }
         });
 
-        int margin = dp(8);
+        int margin = dp(4);
         if (side) {
             VerticalGridView grid = new VerticalGridView(requireContext());
             mMenuGrid = grid;
@@ -192,7 +192,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(34));
             button.topMargin = dp(10);
             panel.addView(mBar, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(36)));
             panel.addView(mBar.getBackgroundButton(), button);
             grid.setPadding(0, dp(12), 0, dp(24));
             mSideExpanded = true;
@@ -239,7 +239,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         }
         mSideExpanded = expand;
         int full = getResources().getDimensionPixelSize(R.dimen.flex_side_bar);
-        int strip = getResources().getDimensionPixelSize(R.dimen.flex_margin);
+        int strip = getResources().getDimensionPixelSize(R.dimen.flex_side_strip);
         mRoot.findViewById(R.id.flex_content).animate()
                 .translationX(expand ? full - strip : 0).setDuration(SIDE_MENU_MS).start();
         View panel = mRoot.findViewById(R.id.flex_bar);

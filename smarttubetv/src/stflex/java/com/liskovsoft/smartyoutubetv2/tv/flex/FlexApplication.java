@@ -32,6 +32,7 @@ public class FlexApplication extends MainApplication {
         @Override
         public void onActivityPaused(@NonNull Activity activity) {
             new FlexPrefs(activity).keepCopy();
+            FlexImport.onActivityPaused(activity);
         }
 
         @Override

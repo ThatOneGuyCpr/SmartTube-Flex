@@ -9,7 +9,6 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.format.DateUtils;
 
@@ -42,9 +41,9 @@ class FlexImport {
     private static final int MAX_DEPTH = 5;
     /** Set while the person is away in Android's settings, allowing Flex to use files */
     private static boolean sWaiting;
-    private static long sAskedAtMs;
     /** One of Flex's own screens may come back for a moment before Android's settings open */
-    private static final long TOO_SOON_MS = 1_000;
+    private static final long SETTLE_MS = 1_500;
+    private static Activity sFront;
 
     static void show(Context context) {
         new FlexPrefs(context).keepCopy(); // the import replaces Flex's choices too
@@ -61,7 +60,6 @@ class FlexImport {
             return;
         }
         sWaiting = true;
-        sAskedAtMs = SystemClock.elapsedRealtime();
         if (Build.VERSION.SDK_INT < 30) {
             PermissionHelpers.verifyStoragePermissions(context);
         } else if (!open(context, Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, "package:" + context.getPackageName())
@@ -86,21 +84,27 @@ class FlexImport {
      * Android doesn't tell when the access was given, so this is checked on the way back.
      */
     static void onActivityResumed(Activity activity) {
-        if (!sWaiting || (SystemClock.elapsedRealtime() - sAskedAtMs < TOO_SOON_MS
-                && !PermissionHelpers.hasStoragePermissions(activity))) {
+        sFront = activity;
+        if (!sWaiting) {
             return;
         }
-        sWaiting = false;
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (activity.isFinishing()) {
+            if (!sWaiting || sFront != activity || activity.isFinishing()) {
                 return;
             }
+            sWaiting = false;
             if (PermissionHelpers.hasStoragePermissions(activity)) {
                 showFound(activity);
-            } else {
+            } else { // it was left off, or this TV has nothing to show
                 showText(activity, R.string.flex_import_no_access);
             }
-        }, 500);
+        }, PermissionHelpers.hasStoragePermissions(activity) ? 300 : SETTLE_MS);
+    }
+
+    static void onActivityPaused(Activity activity) {
+        if (sFront == activity) {
+            sFront = null;
+        }
     }
 
     private static void showFound(Context context) {

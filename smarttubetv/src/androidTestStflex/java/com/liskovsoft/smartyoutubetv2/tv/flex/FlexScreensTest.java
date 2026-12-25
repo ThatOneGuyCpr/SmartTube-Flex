@@ -485,7 +485,11 @@ public class FlexScreensTest {
         // The new row takes its place in a list saved by an older version
         PreferenceManager.getDefaultSharedPreferences(mContext).edit()
                 .putString("flex_home_rows", "banner=1,recommended=1,continue=0,subscriptions=1").commit();
-        assertEquals(FlexPrefs.ROW_CATCH_UP, new FlexPrefs(mContext).getRows().get(3).key);
+        List<String> keys = new ArrayList<>();
+        for (FlexPrefs.Row row : new FlexPrefs(mContext).getRows()) {
+            keys.add(row.key);
+        }
+        assertEquals(keys.indexOf(FlexPrefs.ROW_CONTINUE) + 1, keys.indexOf(FlexPrefs.ROW_CATCH_UP));
         PreferenceManager.getDefaultSharedPreferences(mContext).edit().clear().commit();
 
         mTest.runOnMainSync(() -> SearchPresenter.instance(mActivity).startSearch(null));

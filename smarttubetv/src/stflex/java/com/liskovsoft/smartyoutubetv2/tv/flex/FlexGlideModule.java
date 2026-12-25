@@ -14,12 +14,14 @@ import com.bumptech.glide.RequestManager;
 import com.bumptech.glide.load.engine.cache.InternalCacheDiskCacheFactory;
 import com.bumptech.glide.load.engine.cache.MemorySizeCalculator;
 import com.bumptech.glide.manager.Lifecycle;
+import com.bumptech.glide.manager.RequestManagerRetriever.RequestManagerFactory;
 import com.bumptech.glide.manager.RequestManagerTreeNode;
 import com.bumptech.glide.module.GlideModule;
 import com.bumptech.glide.request.BaseRequestOptions;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
 /**
  * Keeps card pictures in memory. SmartTube reads them from the disk each time a card comes into view,
@@ -34,7 +36,13 @@ public class FlexGlideModule implements GlideModule {
     @Override
     public void applyOptions(@NonNull Context context, @NonNull GlideBuilder builder) {
         builder.setMemorySizeCalculator(new MemorySizeCalculator.Builder(context).setMemoryCacheScreens(MEMORY_SCREENS));
-        builder.setRequestManagerFactory(Manager::new);
+        try { // not open to modules
+            Method method = GlideBuilder.class.getDeclaredMethod("setRequestManagerFactory", RequestManagerFactory.class);
+            method.setAccessible(true);
+            method.invoke(builder, (RequestManagerFactory) Manager::new);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Log.e(TAG, "Pictures won't be kept in memory: %s", e.getMessage());
+        }
     }
 
     /**

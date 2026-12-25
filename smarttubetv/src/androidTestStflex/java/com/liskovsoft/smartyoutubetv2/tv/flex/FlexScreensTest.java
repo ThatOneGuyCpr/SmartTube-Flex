@@ -136,15 +136,29 @@ public class FlexScreensTest {
         sleep(500);
         assertFalse("Left from search should go back to the menu", barHasFocus());
         assertTrue(menuHasFocus());
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 20 && !barHasFocus(); i++) {
             press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(200);
         }
-        sleep(500);
         assertTrue("Right from Settings should reach search", barHasFocus());
         shot("05c-search-and-account");
-        for (int i = 0; i < 20; i++) {
-            press(KeyEvent.KEYCODE_DPAD_LEFT);
+
+        // The top line goes in circles
+        for (int i = 0; i < 4 && barHasFocus(); i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(500);
         }
+        String home = mContext.getString(R.string.header_home);
+        assertTrue("Right from the account should reach the menu", menuHasFocus());
+        assertTrue("and start at Home", focusSays(home));
+        shot("05d-around-to-home");
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(500);
+        assertTrue("Left from Home should reach the account", barHasFocus());
+        shot("05e-around-to-account");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(500);
+        assertTrue(focusSays(home));
         sleep(4_000);
         fillHome();
         press(KeyEvent.KEYCODE_BACK);
@@ -167,7 +181,7 @@ public class FlexScreensTest {
         // Turn off the banner, move Recommended up
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 9; i++) {
             press(KeyEvent.KEYCODE_DPAD_DOWN);
         }
         hold(KeyEvent.KEYCODE_DPAD_CENTER);
@@ -262,7 +276,7 @@ public class FlexScreensTest {
             }
         }
         press(KeyEvent.KEYCODE_BACK);
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 10; i++) {
             press(KeyEvent.KEYCODE_DPAD_LEFT);
         }
         press(KeyEvent.KEYCODE_DPAD_DOWN);
@@ -482,6 +496,30 @@ public class FlexScreensTest {
         assertEquals("one", FlexRowsLoader.topChannels(Arrays.asList(
                 upload("x", "two", 0), upload("y", "one", 0), upload("z", "one", 0)), 1).get(0));
 
+        // Continue watching: a week at most
+        long day = FlexWatched.DAY_MS;
+        List<Video> history = Arrays.asList(upload("phone", "one", 0), upload("fresh", "one", now - 3 * day),
+                upload("unsure", "one", 0), upload("old", "one", 0));
+        java.util.Map<String, Long> times = new java.util.HashMap<>();
+        java.util.Set<String> week = FlexWatched.since(history, times, now - 7 * day, now);
+        assertEquals("Above something that came out this week", new java.util.HashSet<>(Arrays.asList("phone", "fresh")), week);
+        times.put("old", now - 8 * day);
+        times.put("unsure", now - 2 * day);
+        week = FlexWatched.since(history, times, now - 7 * day, now);
+        assertTrue(week.contains("unsure"));
+        assertFalse(week.contains("old"));
+        Video ago = new Video();
+        ago.title = "A video";
+        ago.secondTitle = "Someone \u2022 12K views \u2022 5 days ago";
+        assertEquals(now - 6 * day, FlexWatched.published(ago, now));
+        ago.secondTitle = "Someone \u2022 12K views \u2022 5 months ago";
+        assertEquals(0, FlexWatched.published(ago, now));
+        FlexPrefs saved = new FlexPrefs(mContext);
+        FlexWatched.noteHistory(mContext, history.subList(1, 4), now - 2 * day);
+        FlexWatched.noteHistory(mContext, history, now); // "phone" is new on top
+        assertEquals(now / 1_000, saved.getWatched().get("phone") / 1_000);
+        assertFalse(saved.getWatched().containsKey("old"));
+
         // The new row takes its place in a list saved by an older version
         PreferenceManager.getDefaultSharedPreferences(mContext).edit()
                 .putString("flex_home_rows", "banner=1,recommended=1,continue=0,subscriptions=1").commit();
@@ -582,12 +620,33 @@ public class FlexScreensTest {
             shot("72-home-own-row-" + i);
         }
 
+        // Leave the channel out of Catch me up, from the menu of one of its videos
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(1_000);
+        shot("72b-catch-up");
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("72c-catch-up-menu");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(3_000);
+        shot("72d-catch-up-without-it");
+        assertTrue("The channel should be left out",
+                new FlexPrefs(mContext).getCatchUpOff().containsKey("UC16niRr50-MSBwiO3YDb3RA"));
+
         // Customize: the rows and the picker, then one off
         openSettings();
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(1_000);
-        press(KeyEvent.KEYCODE_DPAD_DOWN);
-        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        for (int i = 0; i < 5; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+        }
+        shot("73a-customize-choices");
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // channels in Catch me up
+        sleep(3_000);
+        shot("73b-catch-up-channels");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         shot("73-customize-add-row");
         press(KeyEvent.KEYCODE_DPAD_CENTER);
@@ -678,6 +737,53 @@ public class FlexScreensTest {
         assertTrue("Android's installer should be in front", front.matches("(?s).*mResumedActivity[^\n]*packageinstaller.*"));
         shell("input keyevent 4");
         sleep(1_500);
+    }
+
+    /** Cards that have scrolled into view should have their pictures right away. */
+    @Test
+    public void scrolling() {
+        FlexBrowseFragment browse = browse();
+        mTest.runOnMainSync(() -> browse.selectSection(7, true)); // Music: rows from YouTube, no sign-in
+        sleep(12_000);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        shellText("dumpsys gfxinfo " + mContext.getPackageName() + " reset");
+        for (int round = 0; round < 2; round++) {
+            for (int i = 0; i < 5; i++) {
+                press(round == 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
+                sleep(450);
+                android.util.Log.i("TestRunner", "scrolling: " + round + "." + i + " " + pictures());
+                sleep(700);
+            }
+        }
+        for (String line : shellText("dumpsys gfxinfo " + mContext.getPackageName()).split("\n")) {
+            if (line.contains("frames") || line.contains("percentile") || line.contains("Slow")) {
+                android.util.Log.i("TestRunner", "scrolling: " + line.trim());
+            }
+        }
+        shot("83-scrolled");
+    }
+
+    private String pictures() {
+        int[] count = new int[2];
+        mTest.runOnMainSync(() -> countPictures(mActivity.getWindow().getDecorView(), count));
+        return count[0] + " of " + count[1] + " cards have a picture";
+    }
+
+    private static void countPictures(View view, int[] count) {
+        if (view.getId() == R.id.main_image && view.getGlobalVisibleRect(new android.graphics.Rect())) {
+            count[1]++;
+            count[0] += ((android.widget.ImageView) view).getDrawable() != null ? 1 : 0;
+        } else if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                countPictures(((ViewGroup) view).getChildAt(i), count);
+            }
+        }
+    }
+
+    private boolean focusSays(String text) {
+        boolean[] result = new boolean[1];
+        mTest.runOnMainSync(() -> result[0] = says(mActivity.getCurrentFocus(), text));
+        return result[0];
     }
 
     private String shellText(String command) {

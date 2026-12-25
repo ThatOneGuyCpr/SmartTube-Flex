@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoSt
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -188,19 +189,34 @@ class FlexRowsLoader {
      */
     private VideoGroup toContinue(MediaGroup history, String title) {
         Map<String, Video> found = new LinkedHashMap<>();
+        List<Video> watched = history != null ? VideoGroup.from(history, mSection).getVideos() : null;
+        long now = System.currentTimeMillis();
+        FlexWatched.note(mContext);
+        FlexWatched.noteHistory(mContext, watched, now);
+        FlexPrefs prefs = new FlexPrefs(mContext);
+        int days = prefs.getContinueDays();
+        Set<String> recent = days > 0 ?
+                FlexWatched.since(watched != null ? watched : FlexCatchUp.seen(mContext, null), prefs.getWatched(), now - days * FlexWatched.DAY_MS, now) : null;
+        BlockedChannelData blocked = BlockedChannelData.instance(mContext);
         VideoStateService service = VideoStateService.instance(mContext);
         List<State> states = service != null ? new ArrayList<>(service.getStates()) : new ArrayList<>();
 
         for (int i = states.size() - 1; i >= 0; i--) { // newest last
-            Video video = states.get(i).video.copy();
+            Video video = states.get(i).video;
+            if ((recent != null && !recent.contains(video.videoId)) || blocked.containsChannel(video.channelId, video.getAuthor())) {
+                continue;
+            }
+            video = video.copy();
             video.badge = states.get(i).video.badge; // the length, which copy() leaves out
             video.sync(states.get(i));
             addUnfinished(found, video);
         }
 
-        if (history != null) {
-            for (Video video : VideoGroup.from(history, mSection).getVideos()) {
-                addUnfinished(found, video);
+        if (watched != null) {
+            for (Video video : watched) {
+                if (recent == null || recent.contains(video.videoId)) {
+                    addUnfinished(found, video);
+                }
             }
         }
 
@@ -274,6 +290,7 @@ class FlexRowsLoader {
                         done[0] = true;
                         for (Video channel : VideoGroup.from(group, mSection).getVideos()) {
                             if (channel.channelId != null && !channels.contains(channel.channelId)
+                                    && !new FlexPrefs(mContext).getCatchUpOff().containsKey(channel.channelId)
                                     && channels.size() < CATCH_UP_CHANNELS) {
                                 channels.add(channel.channelId);
                             }
@@ -345,17 +362,10 @@ class FlexRowsLoader {
     }
 
     private List<String> topChannels(List<Video> history) {
-        List<Video> seen = new ArrayList<>();
-        if (history != null) {
-            seen.addAll(history);
-        }
-        VideoStateService service = VideoStateService.instance(mContext);
-        if (service != null) {
-            for (State state : service.getStates()) {
-                seen.add(state.video);
-            }
-        }
-        return topChannels(seen, CATCH_UP_CHANNELS);
+        Set<String> off = new FlexPrefs(mContext).getCatchUpOff().keySet();
+        List<String> result = topChannels(FlexCatchUp.seen(mContext, history), CATCH_UP_CHANNELS + off.size());
+        result.removeAll(off);
+        return new ArrayList<>(result.subList(0, Math.min(CATCH_UP_CHANNELS, result.size())));
     }
 
     /** The most watched first */
@@ -372,6 +382,11 @@ class FlexRowsLoader {
         return new ArrayList<>(result.subList(0, Math.min(max, result.size())));
     }
 
+    /** A few seconds in the banner don't count */
+    static boolean isWatched(State state) {
+        return state.video != null && (state.durationMs <= 0 || state.positionMs * 100f / state.durationMs >= WATCHED_MIN);
+    }
+
     private Set<String> watched(List<Video> history) {
         Set<String> result = new HashSet<>();
         if (history != null) {
@@ -381,8 +396,10 @@ class FlexRowsLoader {
         }
         VideoStateService service = VideoStateService.instance(mContext);
         if (service != null) {
-            for (State state : service.getStates()) {
-                result.add(state.video.videoId);
+            for (State state : new ArrayList<>(service.getStates())) {
+                if (isWatched(state)) {
+                    result.add(state.video.videoId);
+                }
             }
         }
         return result;

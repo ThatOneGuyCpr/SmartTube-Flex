@@ -54,6 +54,15 @@ class FlexBarView extends LinearLayout implements OnDataChange, AccountChangeLis
         return null;
     }
 
+    View getLastButton() {
+        for (int i = getChildCount() - 1; i >= 0; i--) {
+            if (getChildAt(i).getVisibility() == VISIBLE && getChildAt(i).isFocusable()) {
+                return getChildAt(i);
+            }
+        }
+        return null;
+    }
+
     FlexBarView(Context context, FlexColors colors, boolean side) {
         super(context);
         mColors = colors;

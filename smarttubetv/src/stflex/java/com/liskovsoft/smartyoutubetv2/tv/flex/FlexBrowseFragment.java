@@ -298,7 +298,8 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
                 return leaveMenu(focused, side);
             }
             if (next == null || next == focused) {
-                return focused;
+                View around = side ? null : wrapAround(direction);
+                return around != null ? around : focused;
             }
             // Come back to the open section, not to whichever name is closest
             return isInside(next, mMenuGrid) && !mMenuGrid.hasFocus() ? mMenuGrid : next;
@@ -312,6 +313,22 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         }
         if (direction == toMenu) {
             return mMenuGrid;
+        }
+        return null;
+    }
+
+    /**
+     * The top line goes in circles: left of Home is the account, right of the account is Home.
+     */
+    private View wrapAround(int direction) {
+        if (direction == View.FOCUS_LEFT && mMenuGrid.hasFocus() && mMenuGrid.getSelectedPosition() == 0) {
+            return mBar.getLastButton();
+        }
+        boolean bar = mBar.hasFocus();
+        if (direction == View.FOCUS_RIGHT && mMenu.getItemCount() > 0
+                && (bar || (mBar.getLastButton() == null && mMenuGrid.getSelectedPosition() == mMenu.getItemCount() - 1))) {
+            mMenuGrid.setSelectedPosition(0);
+            return bar ? mMenuGrid : null;
         }
         return null;
     }

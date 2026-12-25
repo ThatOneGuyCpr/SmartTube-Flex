@@ -81,4 +81,12 @@
     <string name="flex_import_done">Done. Open Flex again to see your settings.</string>
     <string name="flex_import_look">Look on this TV</string>
     <string name="flex_import_drive">Look in Google Drive</string>
+    <string name="flex_banner_seconds">Stop the video after</string>
+    <string name="flex_banner_whole">The whole video</string>
+    <string name="flex_seconds">%d seconds</string>
+    <string name="flex_continue_days">Continue watching goes back</string>
+    <string name="flex_days">%d days</string>
+    <string name="flex_no_limit">No limit</string>
+    <string name="flex_catch_up_channels">Catch me up channels</string>
+    <string name="flex_catch_up_leave_out">Leave %s out of Catch me up</string>
 </resources>

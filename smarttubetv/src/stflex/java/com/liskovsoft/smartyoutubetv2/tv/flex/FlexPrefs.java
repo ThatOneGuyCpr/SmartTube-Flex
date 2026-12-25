@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 
@@ -13,6 +14,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -50,6 +52,11 @@ public class FlexPrefs {
     private static final String KEY_CARD_OUTLINE = "flex_card_outline";
     private static final String KEY_FONT = "flex_font";
     private static final String KEY_BANNER_VIDEO = "flex_banner_video";
+    private static final String KEY_BANNER_SECONDS = "flex_banner_seconds";
+    private static final String KEY_CONTINUE_DAYS = "flex_continue_days";
+    private static final String KEY_CATCH_UP_OFF = "flex_catch_up_off";
+    private static final String KEY_WATCHED = "flex_watched";
+    private static final String KEY_HISTORY_TOP = "flex_history_top";
     private static final String KEY_OWN_ROWS = "flex_own_rows";
     private static final String KEY_AMBIENT = "flex_ambient";
     private static final String KEY_PLAYER_LABELS = "flex_player_labels";
@@ -172,6 +179,80 @@ public class FlexPrefs {
 
     public void setBannerVideo(int mode) {
         mPrefs.edit().putInt(KEY_BANNER_VIDEO, mode).apply();
+    }
+
+    /** How long a video plays in the banner, 0 for as long as it stays there */
+    public int getBannerSeconds() {
+        return mPrefs.getInt(KEY_BANNER_SECONDS, 15);
+    }
+
+    public void setBannerSeconds(int seconds) {
+        mPrefs.edit().putInt(KEY_BANNER_SECONDS, seconds).apply();
+    }
+
+    /** How far back Continue watching goes, 0 for no limit */
+    public int getContinueDays() {
+        return mPrefs.getInt(KEY_CONTINUE_DAYS, 7);
+    }
+
+    public void setContinueDays(int days) {
+        mPrefs.edit().putInt(KEY_CONTINUE_DAYS, days).apply();
+    }
+
+    /** Channels left out of Catch me up: id to name */
+    Map<String, String> getCatchUpOff() {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (String item : mPrefs.getString(KEY_CATCH_UP_OFF, "").split("\n")) {
+            int end = item.indexOf(' ');
+            if (end > 0) {
+                result.put(item.substring(0, end), item.substring(end + 1));
+            }
+        }
+        return result;
+    }
+
+    void setCatchUpOff(Map<String, String> channels) {
+        StringBuilder result = new StringBuilder();
+        for (Map.Entry<String, String> entry : channels.entrySet()) {
+            result.append(entry.getKey()).append(' ').append(entry.getValue().replace('\n', ' ')).append('\n');
+        }
+        mPrefs.edit().putString(KEY_CATCH_UP_OFF, result.toString()).apply();
+    }
+
+    /** When videos were last watched, oldest first */
+    Map<String, Long> getWatched() {
+        Map<String, Long> result = new LinkedHashMap<>();
+        for (String item : mPrefs.getString(KEY_WATCHED, "").split(",")) {
+            int end = item.lastIndexOf('=');
+            if (end > 0) {
+                result.put(item.substring(0, end), Helpers.parseLong(item.substring(end + 1)) * 1_000);
+            }
+        }
+        return result;
+    }
+
+    void setWatched(Map<String, Long> times) {
+        StringBuilder result = new StringBuilder();
+        for (Map.Entry<String, Long> entry : times.entrySet()) {
+            result.append(result.length() > 0 ? "," : "").append(entry.getKey()).append('=').append(entry.getValue() / 1_000);
+        }
+        mPrefs.edit().putString(KEY_WATCHED, result.toString()).apply();
+    }
+
+    /** The first video of the history when Flex last saw it */
+    String getHistoryTop() {
+        String saved = mPrefs.getString(KEY_HISTORY_TOP, "");
+        int end = saved.lastIndexOf('=');
+        return end > 0 ? saved.substring(0, end) : null;
+    }
+
+    long getHistoryTopTime() {
+        String saved = mPrefs.getString(KEY_HISTORY_TOP, "");
+        return Helpers.parseLong(saved.substring(saved.lastIndexOf('=') + 1)) * 1_000;
+    }
+
+    void setHistoryTop(String videoId, long timeMs) {
+        mPrefs.edit().putString(KEY_HISTORY_TOP, videoId + "=" + timeMs / 1_000).apply();
     }
 
     /**

@@ -69,6 +69,7 @@ class FlexImport {
             return;
         }
         MessageHelpers.showLongMessage(context, context.getString(R.string.flex_import_access));
+        checkSoon(2 * SETTLE_MS); // some TVs accept the request and show nothing
     }
 
     private static boolean open(Context context, String action, String uri) {
@@ -85,20 +86,23 @@ class FlexImport {
      */
     static void onActivityResumed(Activity activity) {
         sFront = activity;
-        if (!sWaiting) {
-            return;
+        if (sWaiting) {
+            checkSoon(PermissionHelpers.hasStoragePermissions(activity) ? 300 : SETTLE_MS);
         }
+    }
+
+    private static void checkSoon(long delayMs) {
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (!sWaiting || sFront != activity || activity.isFinishing()) {
+            if (!sWaiting || sFront == null || sFront.isFinishing()) { // still in the settings
                 return;
             }
             sWaiting = false;
-            if (PermissionHelpers.hasStoragePermissions(activity)) {
-                showFound(activity);
+            if (PermissionHelpers.hasStoragePermissions(sFront)) {
+                showFound(sFront);
             } else { // it was left off, or this TV has nothing to show
-                showText(activity, R.string.flex_import_no_access);
+                showText(sFront, R.string.flex_import_no_access);
             }
-        }, PermissionHelpers.hasStoragePermissions(activity) ? 300 : SETTLE_MS);
+        }, delayMs);
     }
 
     static void onActivityPaused(Activity activity) {

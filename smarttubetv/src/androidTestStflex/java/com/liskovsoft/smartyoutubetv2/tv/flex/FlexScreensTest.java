@@ -539,10 +539,14 @@ public class FlexScreensTest {
         mTest.sendStringSync("sintel");
         sleep(500);
         shot("68b-channel-search-typed");
+        StringBuilder log = new StringBuilder();
         press(KeyEvent.KEYCODE_ENTER);
-        sleep(6_000);
+        for (int i = 0; i < 12; i++) {
+            log.append(channelRows()).append("\n");
+            sleep(500);
+        }
         shot("69-channel-search-results");
-        assertTrue("The results should be in focus", ((FlexChannelFragment) ChannelPresenter.instance(mContext).getView()).getPosition() == 0);
+        assertTrue("The results should be in focus\n" + log, ((FlexChannelFragment) ChannelPresenter.instance(mContext).getView()).getPosition() == 0);
         press(KeyEvent.KEYCODE_DPAD_UP);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(1_000);
@@ -615,6 +619,20 @@ public class FlexScreensTest {
         sleep(1_000);
         shot("78-ambient-gone");
         GeneralData.instance(mContext).setScreensaverTimeoutMs(60_000);
+    }
+
+    private String channelRows() {
+        StringBuilder result = new StringBuilder();
+        mTest.runOnMainSync(() -> {
+            FlexChannelFragment page = (FlexChannelFragment) ChannelPresenter.instance(mContext).getView();
+            result.append(page.getPosition()).append('/').append(page.getVerticalGridView().getSelectedPosition())
+                    .append(" focus ").append(page.requireActivity().getCurrentFocus()).append(':');
+            for (int i = 0; i < page.getAdapter().size(); i++) {
+                androidx.leanback.widget.ListRow row = (androidx.leanback.widget.ListRow) page.getAdapter().get(i);
+                result.append(' ').append(row.getHeaderItem().getName()).append('=').append(row.getAdapter().size());
+            }
+        });
+        return result.toString();
     }
 
     private static Video upload(String id, String channel, long published) {

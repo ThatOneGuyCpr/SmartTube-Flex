@@ -58,6 +58,7 @@ class FlexRowPicker {
     }
 
     private static void load(Context context, Observable<MediaGroup> source, int titleResId, OnPicked callback) {
+        MessageHelpers.showMessage(context, R.string.wait_data_loading);
         boolean[] done = new boolean[1];
         Disposable action = source.subscribe(
                 group -> {

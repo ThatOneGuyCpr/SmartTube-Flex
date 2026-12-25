@@ -146,6 +146,10 @@ public class FlexPlayerButton extends LinearLayout {
     }
 
     private void refresh() {
+        if (mType >= SPEED && isAttachedToWindow() && !isShown()) { // the controls are hidden most of the time
+            postDelayed(mRefresh, REFRESH_MS);
+            return;
+        }
         String text = mType >= SPEED && mLabels ? readText() : null;
         if (!TextUtils.equals(mText.getText(), text != null ? text : "")) {
             mText.setText(text);

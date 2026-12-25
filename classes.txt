@@ -1,0 +1,7 @@
+./SharedModules/appupdatechecker2/build/intermediates/javac/ststableDebug/classes
+./MediaServiceCore/youtubeapi/build/tmp/kotlin-classes/ststableDebug
+./MediaServiceCore/youtubeapi/build/intermediates/javac/ststableDebug/classes
+./common/build/tmp/kotlin-classes/ststableDebug
+./common/build/intermediates/javac/ststableDebug/classes
+./smarttubetv/build/intermediates/javac/stflexDebug/classes
+./leanbackassistant/build/intermediates/javac/ststableDebug/classes

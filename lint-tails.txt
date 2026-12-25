@@ -1,0 +1,151 @@
+==> /home/runner/work/_temp/code/lint-common-lintStstableDebug.log <==
+[org.chromium.net:cronet-embedded:105.5195.68] /home/runner/.gradle/caches/transforms-3/b26fe7872578b3465835cb7021285bac/transformed/jetified-cronet-embedded-105.5195.68/AndroidManifest.xml Warning:
+	Namespace 'org.chromium.net' used in: org.chromium.net:cronet-embedded:105.5195.68, org.chromium.net:cronet-common:105.5195.68, org.chromium.net:cronet-api:105.5195.68.
+/home/runner/work/SmartTube-Flex/SmartTube-Flex/common/build/intermediates/tmp/manifest/androidTest/ststable/debug/tempFile1ProcessTestManifest2307651183968331563.xml:33:9-39:36 Warning:
+	provider#com.liskovsoft.leanbackassistant.search.VideoContentProvider was tagged at tempFile1ProcessTestManifest2307651183968331563.xml:33 to replace another declaration but no other declaration present
+
+> Task :common:compileStstableDebugAndroidTestRenderscript NO-SOURCE
+> Task :common:extractProguardFiles
+> Task :common:generateStstableDebugAndroidTestResValues
+> Task :common:writeStstableDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-extension-cronet:writeStstableDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-extension-okhttp:writeDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-library:writeStstableDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-library-core:writeDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-library-dash:writeStstableDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-library-hls:writeDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-library-sabr:writeStstableDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-library-smoothstreaming:writeDebugLintModelMetadata UP-TO-DATE
+> Task :exoplayer-library-ui:writeDebugLintModelMetadata UP-TO-DATE
+> Task :filepicker-lib:writeDebugLintModelMetadata UP-TO-DATE
+> Task :fragment-1.1.0:writeDebugLintModelMetadata UP-TO-DATE
+> Task :leanbackassistant:writeStstableDebugLintModelMetadata UP-TO-DATE
+> Task :mediaserviceinterfaces:writeDebugLintModelMetadata UP-TO-DATE
+> Task :sharedutils:writeDebugLintModelMetadata UP-TO-DATE
+> Task :slidableactivity:bundleLibResDebug NO-SOURCE
+> Task :slidableactivity:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :slidableactivity:createFullJarDebug UP-TO-DATE
+> Task :slidableactivity:writeDebugLintModelMetadata UP-TO-DATE
+> Task :youtubeapi:writeStstableDebugLintModelMetadata UP-TO-DATE
+> Task :common:lintAnalyzeStstableDebug
+> Task :common:lintReportStstableDebug
+> Task :common:lintStstableDebug
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.5/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 16s
+590 actionable tasks: 6 executed, 584 up-to-date
+
+==> /home/runner/work/_temp/code/lint-sharedutils-lintDebug.log <==
+> Task :commons-io-2.8.0:prepareLintJarForPublish UP-TO-DATE
+> Task :commons-io-2.8.0:mergeDebugJavaResource UP-TO-DATE
+> Task :commons-io-2.8.0:syncDebugLibJars UP-TO-DATE
+> Task :commons-io-2.8.0:writeDebugAarMetadata UP-TO-DATE
+> Task :commons-io-2.8.0:bundleDebugLocalLintAar UP-TO-DATE
+> Task :commons-io-2.8.0:writeDebugLintModelMetadata UP-TO-DATE
+> Task :sharedtests:bundleLibResDebug NO-SOURCE
+> Task :sharedtests:writeDebugLintModelMetadata
+> Task :sharedutils:preDebugAndroidTestBuild UP-TO-DATE
+> Task :commons-io-2.8.0:extractDeepLinksDebug UP-TO-DATE
+> Task :sharedutils:extractDeepLinksDebug UP-TO-DATE
+> Task :sharedtests:bundleLibRuntimeToJarDebug
+
+> Task :sharedutils:processDebugAndroidTestManifest
+[org.chromium.net:cronet-embedded:105.5195.68] /home/runner/.gradle/caches/transforms-3/b26fe7872578b3465835cb7021285bac/transformed/jetified-cronet-embedded-105.5195.68/AndroidManifest.xml Warning:
+	Namespace 'org.chromium.net' used in: org.chromium.net:cronet-embedded:105.5195.68, org.chromium.net:cronet-common:105.5195.68, org.chromium.net:cronet-api:105.5195.68.
+
+> Task :sharedtests:createFullJarDebug
+> Task :sharedutils:compileDebugAndroidTestRenderscript NO-SOURCE
+> Task :sharedutils:bundleLibResDebug UP-TO-DATE
+> Task :sharedutils:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :sharedutils:createFullJarDebug UP-TO-DATE
+> Task :sharedutils:extractProguardFiles
+> Task :sharedutils:generateDebugAndroidTestResValues
+> Task :sharedutils:writeDebugLintModelMetadata UP-TO-DATE
+
+> Task :sharedutils:lintAnalyzeDebug
+Warning: Configuration file /home/runner/work/SmartTube-Flex/SmartTube-Flex/lint.xml does not exist
+
+> Task :sharedutils:lintReportDebug
+> Task :sharedutils:lintDebug
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.5/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 6s
+86 actionable tasks: 31 executed, 55 up-to-date
+
+==> /home/runner/work/_temp/code/lint-smarttubetv-lintStflexDebug.log <==
+> Task :leanbackassistant:extractDeepLinksStstableDebug UP-TO-DATE
+> Task :mediaserviceinterfaces:extractDeepLinksDebug UP-TO-DATE
+> Task :sharedutils:extractDeepLinksDebug UP-TO-DATE
+> Task :slidableactivity:extractDeepLinksDebug UP-TO-DATE
+> Task :smarttubetv:extractDeepLinksStflexDebug UP-TO-DATE
+> Task :youtubeapi:extractDeepLinksStstableDebug UP-TO-DATE
+> Task :smarttubetv:processStflexDebugMainManifest UP-TO-DATE
+> Task :smarttubetv:processStflexDebugManifest UP-TO-DATE
+> Task :smarttubetv:processStflexDebugManifestForPackage UP-TO-DATE
+> Task :youtubeapi:compileStstableDebugLibraryResources UP-TO-DATE
+> Task :smarttubetv:processStflexDebugResources UP-TO-DATE
+
+> Task :smarttubetv:compileStflexDebugJavaWithJavac
+Note: [1] Wrote GeneratedAppGlideModule with: [com.bumptech.glide.integration.webp.WebpGlideLibraryModule]
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :smarttubetv:preStflexDebugAndroidTestBuild SKIPPED
+> Task :smarttubetv:bundleStflexDebugClassesToCompileJar
+
+> Task :smarttubetv:processStflexDebugAndroidTestManifest
+[androidx.test.espresso:espresso-core:3.2.0] /home/runner/.gradle/caches/transforms-3/312b18ab945d39c4a87ff5859651b4a0/transformed/espresso-core-3.2.0/AndroidManifest.xml Warning:
+	Namespace 'androidx.test.espresso' used in: androidx.test.espresso:espresso-core:3.2.0, androidx.test.espresso:espresso-idling-resource:3.2.0.
+
+> Task :smarttubetv:compileStflexDebugAndroidTestRenderscript NO-SOURCE
+> Task :smarttubetv:extractProguardFiles
+> Task :smarttubetv:generateStflexDebugAndroidTestResValues
+> Task :youtubeapi:writeStstableDebugLintModelMetadata
+> Task :smarttubetv:lintAnalyzeStflexDebug
+> Task :smarttubetv:lintReportStflexDebug
+> Task :smarttubetv:lintStflexDebug
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.5/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 32s
+740 actionable tasks: 306 executed, 434 up-to-date
+
+==> /home/runner/work/_temp/code/lint-youtubeapi-lintDebug.log <==
+
+> Configure project :appupdatechecker2
+WARNING:The option setting 'android.jetifier.ignorelist=bcprov' is experimental.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Task 'lintDebug' is ambiguous in project ':youtubeapi'. Candidates are: 'lintAnalyzeStbetaDebug', 'lintAnalyzeStfdroidDebug', 'lintAnalyzeStstableDebug', 'lintFixStbetaDebug', 'lintFixStfdroidDebug', 'lintFixStstableDebug', 'lintReportStbetaDebug', 'lintReportStfdroidDebug', 'lintReportStstableDebug', 'lintStbetaDebug', 'lintStfdroidDebug', 'lintStstableDebug'.
+
+* Try:
+> Run gradlew tasks to get a list of available tasks.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+
+* Get more help at https://help.gradle.org
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.5/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD FAILED in 1s

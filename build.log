@@ -1,0 +1,60 @@
+
+> Task :youtubeapi:compileStstableDebugJavaWithJavac
+> Task :youtubeapi:bundleLibResStstableDebug
+> Task :youtubeapi:bundleLibCompileToJarStstableDebug
+> Task :youtubeapi:bundleLibRuntimeToJarStstableDebug
+
+> Task :exoplayer-library-dash:compileStstableDebugJavaWithJavac
+Note: /home/runner/work/SmartTube-Flex/SmartTube-Flex/exoplayer-amzn-2.10.6/library/dash/src/main/java/com/google/android/exoplayer2/source/dash/DashMediaSource.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :exoplayer-library-dash:bundleLibCompileToJarStstableDebug
+> Task :youtubeapi:createFullJarStstableDebug
+> Task :exoplayer-library-sabr:extractIncludeStstableDebugProto
+> Task :exoplayer-library-sabr:generateStstableDebugProto
+> Task :exoplayer-library-sabr:compileStstableDebugJavaWithJavac
+> Task :exoplayer-library-sabr:bundleLibCompileToJarStstableDebug
+
+> Task :leanbackassistant:compileStstableDebugJavaWithJavac
+Note: /home/runner/work/SmartTube-Flex/SmartTube-Flex/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/channels/UpdateChannelsJobService.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :exoplayer-library:compileStstableDebugJavaWithJavac
+> Task :exoplayer-library:bundleLibCompileToJarStstableDebug
+> Task :exoplayer-library:bundleLibRuntimeToJarStstableDebug
+> Task :leanbackassistant:bundleLibCompileToJarStstableDebug
+> Task :exoplayer-library-dash:bundleLibRuntimeToJarStstableDebug
+> Task :exoplayer-library-sabr:bundleLibRuntimeToJarStstableDebug
+> Task :leanbackassistant:bundleLibRuntimeToJarStstableDebug
+> Task :common:compileStstableDebugKotlin
+
+> Task :common:compileStstableDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :common:bundleLibResStstableDebug
+> Task :common:bundleLibRuntimeToJarStstableDebug
+> Task :common:bundleLibCompileToJarStstableDebug
+
+> Task :smarttubetv:compileStflexDebugJavaWithJavac
+Note: [1] Wrote GeneratedAppGlideModule with: [com.bumptech.glide.integration.webp.WebpGlideLibraryModule]
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :smarttubetv:dexBuilderStflexDebug
+> Task :smarttubetv:mergeStflexDebugJavaResource
+> Task :smarttubetv:mergeDexStflexDebug
+> Task :smarttubetv:packageStflexDebug
+> Task :smarttubetv:createStflexDebugApkListingFileRedirect
+> Task :smarttubetv:assembleStflexDebug
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.5/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 2m 16s
+477 actionable tasks: 477 executed

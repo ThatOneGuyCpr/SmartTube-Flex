@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Customize home: rows, menu, cards and colors, with a preview that follows along. Nothing is saved until it closes.
+ * Customize home: rows, menu, cards, colors and player, with a preview that follows along. Nothing is saved until it closes.
  */
 @SuppressLint("ViewConstructor")
 class FlexCustomizeView extends FrameLayout {
@@ -45,6 +45,7 @@ class FlexCustomizeView extends FrameLayout {
     private static final int TAB_MENU = 1;
     private static final int TAB_CARDS = 2;
     private static final int TAB_COLORS = 3;
+    private static final int TAB_PLAYER = 4;
     private static final float[] SCALES = {0.6f, 0.7f, 0.8f, 0.9f, 1.0f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f};
     private static final int[] THUMBS = {ClickbaitRemover.THUMB_QUALITY_DEFAULT, ClickbaitRemover.THUMB_QUALITY_START,
             ClickbaitRemover.THUMB_QUALITY_MIDDLE, ClickbaitRemover.THUMB_QUALITY_END};
@@ -60,7 +61,7 @@ class FlexCustomizeView extends FrameLayout {
     private final FlexColors mColors;
     private final FlexPrefs mPrefs;
     private final MainUIData mData;
-    private final TextView[] mTabs = new TextView[4];
+    private final TextView[] mTabs = new TextView[5];
     private VerticalGridView mList;
     private final ListAdapter mAdapter = new ListAdapter();
     private TextView mHint;
@@ -87,6 +88,9 @@ class FlexCustomizeView extends FrameLayout {
     private boolean mOutline;
     private String mFont;
     private int mBannerVideo;
+    private boolean mPlayerLabels;
+    private boolean mPlayerSleep;
+    private boolean mPlayerThin;
 
     private static class MenuItem {
         final int id;
@@ -140,6 +144,9 @@ class FlexCustomizeView extends FrameLayout {
         mOutline = mPrefs.isCardOutline();
         mFont = mPrefs.getFont();
         mBannerVideo = mPrefs.getBannerVideo();
+        mPlayerLabels = mPrefs.isPlayerLabels();
+        mPlayerSleep = mPrefs.isPlayerSleepButton();
+        mPlayerThin = mPrefs.isPlayerBarThin();
 
         setBackgroundColor(mColors.background);
         setClickable(true); // touches don't fall through
@@ -151,13 +158,14 @@ class FlexCustomizeView extends FrameLayout {
         left.addView(title);
 
         LinearLayout tabs = new LinearLayout(context);
-        int[] names = {R.string.flex_tab_rows, R.string.flex_tab_menu, R.string.flex_tab_cards, R.string.flex_tab_colors};
+        int[] names = {R.string.flex_tab_rows, R.string.flex_tab_menu, R.string.flex_tab_cards,
+                R.string.flex_tab_colors, R.string.flex_tab_player};
         for (int i = 0; i < names.length; i++) {
             int tab = i;
             TextView view = FlexUi.button(context, mColors, 13);
             view.setBackground(FlexUi.states(FlexUi.shape(mColors.accent, dp(20)),
                     FlexUi.shape(mColors.text, dp(20)), FlexUi.shape(0, dp(20))));
-            view.setPadding(dp(14), 0, dp(14), 0);
+            view.setPadding(dp(11), 0, dp(11), 0);
             view.setText(names[i]);
             view.setOnFocusChangeListener((v, focused) -> {
                 if (focused) {
@@ -166,7 +174,7 @@ class FlexCustomizeView extends FrameLayout {
             });
             view.setOnClickListener(v -> mList.requestFocus());
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34));
-            params.rightMargin = dp(4);
+            params.rightMargin = dp(2);
             tabs.addView(view, params);
             mTabs[i] = view;
         }
@@ -349,6 +357,13 @@ class FlexCustomizeView extends FrameLayout {
                     mEntries.add(entry);
                 }
                 break;
+            case TAB_PLAYER:
+                toggle(null, getString(R.string.flex_player_labels), () -> mPlayerLabels, () -> mPlayerLabels = !mPlayerLabels);
+                toggle(null, getString(R.string.flex_player_sleep), () -> mPlayerSleep, () -> mPlayerSleep = !mPlayerSleep);
+                choice(getString(R.string.flex_player_bar),
+                        () -> getString(mPlayerThin ? R.string.flex_player_bar_thin : R.string.flex_player_bar_thick),
+                        () -> mPlayerThin = !mPlayerThin);
+                break;
         }
 
         mAdapter.notifyDataSetChanged();
@@ -404,7 +419,8 @@ class FlexCustomizeView extends FrameLayout {
 
     private void updateHint() {
         mHint.setText(mMoving != null ? R.string.flex_hint_moving :
-                mTab == TAB_ROWS || mTab == TAB_MENU ? R.string.flex_hint_move : R.string.flex_hint_change);
+                mTab == TAB_ROWS || mTab == TAB_MENU ? R.string.flex_hint_move :
+                mTab == TAB_PLAYER ? R.string.flex_hint_player : R.string.flex_hint_change);
     }
 
     private void updatePreview(Entry focused) {
@@ -422,6 +438,10 @@ class FlexCustomizeView extends FrameLayout {
         state.twoLines = mSubtitleLines;
         state.cardScale = mScale;
         state.outline = mOutline;
+        state.player = mTab == TAB_PLAYER;
+        state.playerLabels = mPlayerLabels;
+        state.playerSleep = mPlayerSleep;
+        state.playerThin = mPlayerThin;
         state.typeface = FlexColors.font(getContext(), mFont, true);
         state.marked = focused != null && focused.source != null ? focused.label : null;
 
@@ -583,6 +603,9 @@ class FlexCustomizeView extends FrameLayout {
         mPrefs.setCardOutline(mOutline);
         mPrefs.setFont(mFont);
         mPrefs.setBannerVideo(mBannerVideo);
+        mPrefs.setPlayerLabels(mPlayerLabels);
+        mPrefs.setPlayerSleepButton(mPlayerSleep);
+        mPrefs.setPlayerBarThin(mPlayerThin);
         if (isMenuChanged()) {
             saveMenu();
         }

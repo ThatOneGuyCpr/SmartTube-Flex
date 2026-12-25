@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.flex;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
@@ -16,6 +17,7 @@ import android.view.ViewGroup;
 import android.view.View;
 
 import androidx.fragment.app.FragmentActivity;
+import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.test.runner.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
@@ -27,6 +29,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoSt
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ErrorFixerController;
+import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
 
@@ -37,6 +45,7 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -55,6 +64,7 @@ public class FlexScreensTest {
             {"_cMxraX_5RE", "Sprite Fright", "Night Reels", "10:30"},
             {"UXqq0ZvbOnk", "Charge", "Night Reels", "4:19"},
     };
+    private static final String SAMPLE = "https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4";
     private Instrumentation mTest;
     private Context mContext;
     private FragmentActivity mActivity;
@@ -161,6 +171,9 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         sleep(300);
         shot("12-customize-colors");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(300);
+        shot("12b-customize-player");
 
         press(KeyEvent.KEYCODE_BACK); // saves, and builds the screen anew
         sleep(5_000);
@@ -308,6 +321,26 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(12_000);
         shot("30-player");
+        // Around the buttons: down to both rows, along them, and back up to the seek bar
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(700);
+        shot("30b-player-play");
+        for (int i = 0; i < 4; i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        sleep(700);
+        shot("30c-player-speed");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(700);
+        shot("30d-player-second-row");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(1_500);
+        shot("30e-player-suggestions");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(700);
+        shot("30f-player-seek-bar");
         backToMenuScreen();
         shot("31-back-from-player");
         assertTrue("Focus should return to the row", contentHasFocus());
@@ -323,6 +356,76 @@ public class FlexScreensTest {
         hold(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(2_000);
         shot("34-video-menu");
+    }
+
+    /** YouTube doesn't play on test machines, so a sample video stands in for one. */
+    @Test
+    public void playing() {
+        FlexBrowseFragment browse = browse();
+        mTest.runOnMainSync(() -> browse.selectSection(7, true)); // Music
+        sleep(6_000);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(800);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(5_000);
+        PlaybackPresenter presenter = PlaybackPresenter.instance(mContext);
+        long[] duration = new long[1];
+        List<?> controllers = (List<?>) Helpers.getField(presenter, "mEventListeners");
+        assertNotNull(controllers);
+        mTest.runOnMainSync(() -> { // or SmartTube would skip to the next video
+            for (Object controller : controllers) {
+                if (controller instanceof VideoLoaderController) {
+                    ((VideoLoaderController) controller).onEngineReleased();
+                }
+            }
+            controllers.removeIf(item -> item instanceof VideoLoaderController || item instanceof ErrorFixerController);
+        });
+        for (int i = 0; i < 4 && duration[0] <= 0; i++) {
+            mTest.runOnMainSync(() -> presenter.getView().openUrlList(Collections.singletonList(SAMPLE)));
+            sleep(6_000);
+            mTest.runOnMainSync(() -> duration[0] = presenter.getView().getDurationMs());
+        }
+        assertTrue("The sample should play", duration[0] > 0);
+        mTest.runOnMainSync(() -> {
+            presenter.getView().setPositionMs(duration[0] * 2 / 5);
+            presenter.getView().setSpeed(1.25f);
+            Object glue = Helpers.getField(presenter.getView(), "mPlayerGlue");
+            PlaybackControlsRow row = ((VideoPlayerGlue) glue).getControlsRow();
+            row.setDuration(duration[0]); // in case the test machine can't decode it
+            row.setCurrentPosition(duration[0] * 2 / 5);
+            row.setBufferedPosition(duration[0] / 2);
+            presenter.getView().setTitle("Big Buck Bunny: the whole short film in one sitting, with every scene in order");
+            presenter.getView().setSeekPreviewTitle("The butterfly");
+            presenter.getView().showControls(true);
+        });
+        sleep(2_500);
+        shot("50-playing");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(300);
+        shot("51-seeking");
+        press(KeyEvent.KEYCODE_DPAD_UP); // brings back the rest instead of hiding it all
+        sleep(700);
+        shot("52-after-seeking");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        for (int i = 0; i < 9; i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        sleep(700);
+        shot("53-sleep-timer");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("54-sleep-timer-choices");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(700);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_500);
+        mTest.runOnMainSync(() -> presenter.getView().showControls(true));
+        sleep(1_000);
+        shot("55-sleep-timer-set");
+        assertTrue(PlayerData.instance(mContext).getSleepTimerHours() > 0);
+        PlayerData.instance(mContext).setSleepTimerHours(0);
     }
 
     private void backToMenuScreen() {

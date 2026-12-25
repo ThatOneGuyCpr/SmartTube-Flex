@@ -10,6 +10,8 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.view.View;
 
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,6 +40,11 @@ class FlexPreviewView extends View {
         String marked;
         boolean outline;
         Typeface typeface;
+        /** Draws the player instead */
+        boolean player;
+        boolean playerLabels;
+        boolean playerSleep;
+        boolean playerThin;
     }
 
     FlexPreviewView(Context context) {
@@ -66,6 +73,68 @@ class FlexPreviewView extends View {
         canvas.clipPath(mFrame);
         canvas.drawColor(mState.background);
 
+        if (mState.player) {
+            drawPlayer(canvas, width, height);
+        } else {
+            drawHome(canvas, width, height);
+        }
+
+        canvas.restoreToCount(saved);
+        mPaint.setStyle(Paint.Style.STROKE);
+        mPaint.setStrokeWidth(dp(1));
+        mPaint.setColor(0x33FFFFFF);
+        canvas.drawPath(mFrame, mPaint);
+        mPaint.setStyle(Paint.Style.FILL);
+    }
+
+    private void drawPlayer(Canvas canvas, float width, float height) {
+        mPaint.setShader(new LinearGradient(0, 0, 0, height, 0xFF2F5A57, 0xFF0B0A0D, Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, width, height, mPaint);
+        mPaint.setShader(null);
+
+        float x = dp(20);
+        float y = height - dp(142);
+        bar(canvas, x, y, dp(210), dp(13), mState.text);
+        bar(canvas, x, y + dp(22), dp(130), dp(7), 0x99FFFFFF);
+        bar(canvas, width - x - dp(62), y + dp(22), dp(62), dp(7), 0x99FFFFFF);
+
+        float thick = dp(mState.playerThin ? 3 : 7);
+        y += dp(46);
+        bar(canvas, x, y - thick / 2, width - 2 * x, thick, 0x4DFFFFFF);
+        bar(canvas, x, y - thick / 2, (width - 2 * x) * 0.4f, thick, mState.accent);
+        mPaint.setColor(0xFFFFFFFF);
+        canvas.drawCircle(x + (width - 2 * x) * 0.4f, y, thick * 0.8f, mPaint);
+
+        y += dp(18);
+        float next = x;
+        bar(canvas, next, y, dp(24), dp(24), mState.accent);
+        next += dp(31);
+        next = button(canvas, next, y, "1x");
+        next = button(canvas, next, y, "1080p60");
+        next = button(canvas, next, y, getContext().getString(R.string.flex_off));
+        if (mState.playerSleep) {
+            button(canvas, next, y, "1.5h");
+        }
+        next = x;
+        y += dp(33);
+        for (int i = 0; i < 8; i++) {
+            bar(canvas, next + dp(5), y + dp(5), dp(14), dp(14), 0xCCFFFFFF);
+            next += dp(31);
+        }
+    }
+
+    private float button(Canvas canvas, float x, float y, String text) {
+        mPaint.setTextSize(dp(10));
+        float width = dp(28) + (mState.playerLabels ? mPaint.measureText(text) + dp(5) : 0);
+        bar(canvas, x, y, width, dp(24), 0x2EFFFFFF);
+        bar(canvas, x + dp(8), y + dp(6), dp(12), dp(12), 0xCCFFFFFF);
+        if (mState.playerLabels) {
+            label(canvas, text, x + dp(25), y + dp(16), 10, mState.text);
+        }
+        return x + width + dp(7);
+    }
+
+    private void drawHome(Canvas canvas, float width, float height) {
         float left = mState.side ? width * 0.22f : 0;
         float margin = left + dp(18);
         float top = mState.side ? dp(14) : dp(34);
@@ -124,13 +193,6 @@ class FlexPreviewView extends View {
             top += cardHeight + textHeight + dp(8);
             row++;
         }
-
-        canvas.restoreToCount(saved);
-        mPaint.setStyle(Paint.Style.STROKE);
-        mPaint.setStrokeWidth(dp(1));
-        mPaint.setColor(0x33FFFFFF);
-        canvas.drawPath(mFrame, mPaint);
-        mPaint.setStyle(Paint.Style.FILL);
     }
 
     private void drawMenu(Canvas canvas, float left, float width, float height) {

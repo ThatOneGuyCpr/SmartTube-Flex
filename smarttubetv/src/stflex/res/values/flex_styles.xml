@@ -14,6 +14,10 @@
     <dimen name="flex_banner_two_lines">250dp</dimen>
     <dimen name="flex_no_banner_side">24dp</dimen>
 
+    <dimen name="lb_details_description_title_text_size">28sp</dimen>
+    <dimen name="lb_details_description_title_resized_text_size">24sp</dimen>
+    <dimen name="lb_details_description_title_line_spacing">34dp</dimen>
+
     <!-- Row titles are dimmed to half by default -->
     <item name="lb_browse_header_unselect_alpha" type="fraction">85%</item>
 
@@ -30,6 +34,7 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
     </style>
     <style name="App.Theme.Flex.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="brandAccentColor">@color/flex_accent</item>
         <item name="playbackProgressPrimaryColor">@color/flex_accent</item>
         <item name="playbackProgressSecondaryColor">@color/flex_accent_soft</item>
         <item name="playbackControlsIconHighlightColor">@color/flex_accent</item>
@@ -42,6 +47,18 @@
     <style name="App.Theme.Flex.Preferences" parent="App.Theme.DarkGrey.Preferences">
         <item name="android:colorPrimary" tools:targetApi="21">@color/flex_panel</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
+    </style>
+    <style name="FlexPlayerInfo">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">#C3BDB5</item>
+    </style>
+    <style name="FlexPlayerInfo.Strong">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#F7F4EF</item>
     </style>
     <style name="FlexRowHeader" parent="Widget.Leanback.Row.Header">
         <item name="android:textStyle">bold</item>

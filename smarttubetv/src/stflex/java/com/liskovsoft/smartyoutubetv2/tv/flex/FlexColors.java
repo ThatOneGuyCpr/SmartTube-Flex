@@ -37,6 +37,11 @@ public class FlexColors {
         return new FlexColors(themeColor(context, R.attr.shelfBackground), themeColor(context, R.attr.brandAccentColor));
     }
 
+    /** The player's themes name their accent color differently. */
+    static FlexColors fromPlayer(Context context) {
+        return new FlexColors(Color.BLACK, themeColor(context, R.attr.playbackProgressPrimaryColor));
+    }
+
     /**
      * Adds Flex to SmartTube's color schemes. SmartTube saves the choice as a position in a list
      * that doesn't include Flex yet when it's read, so Flex remembers its own choice.

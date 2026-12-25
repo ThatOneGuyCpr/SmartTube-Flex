@@ -17,6 +17,8 @@ case "${1:-apply}" in
       fi
     done ;;
   undo)
-    git checkout -- common smarttubetv leanbackassistant exoplayer-amzn-2.10.6
-    git submodule foreach --quiet 'git checkout -- .' ;;
+    for fix in .github/flex/fixes/*.patch; do
+      git apply -R --check "$fix" 2>/dev/null && git apply -R --whitespace=nowarn "$fix"
+    done
+    true ;;
 esac

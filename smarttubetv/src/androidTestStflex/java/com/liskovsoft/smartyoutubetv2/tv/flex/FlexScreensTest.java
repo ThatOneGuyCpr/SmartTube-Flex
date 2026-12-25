@@ -759,7 +759,7 @@ public class FlexScreensTest {
             }
         }
         for (String line : shellText("dumpsys gfxinfo " + mContext.getPackageName()).split("\n")) {
-            if (line.contains("frames") || line.contains("percentile") || line.contains("Slow")) {
+            if (line.contains("frames") || line.contains("percentile") || line.contains("Slow") || line.startsWith("HISTOGRAM")) {
                 report.append(line.trim()).append('\n');
             }
         }

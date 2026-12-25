@@ -58,6 +58,8 @@ class FlexCustomizeView extends FrameLayout {
             R.string.flex_font_nunito, R.string.flex_font_system};
     private static final int[] VIDEOS = {FlexPrefs.VIDEO_OFF, FlexPrefs.VIDEO_MUTED, FlexPrefs.VIDEO_SOUND};
     private static final int[] VIDEO_NAMES = {R.string.flex_off, R.string.flex_preview_muted, R.string.flex_preview_sound};
+    private static final int[] SECONDS = {15, 30, 60, 0};
+    private static final int[] DAYS = {3, 7, 14, 30, 0};
     private final FlexColors mColors;
     private final FlexPrefs mPrefs;
     private final MainUIData mData;
@@ -88,6 +90,9 @@ class FlexCustomizeView extends FrameLayout {
     private boolean mOutline;
     private String mFont;
     private int mBannerVideo;
+    private int mBannerSeconds;
+    private int mContinueDays;
+    private boolean mCatchUpChanged;
     private boolean mPlayerLabels;
     private boolean mPlayerSleep;
     private boolean mPlayerThin;
@@ -145,6 +150,11 @@ class FlexCustomizeView extends FrameLayout {
         mOutline = mPrefs.isCardOutline();
         mFont = mPrefs.getFont();
         mBannerVideo = mPrefs.getBannerVideo();
+        if (mCardPreview != MainUIData.CARD_PREVIEW_DISABLED) { // set in SmartTube's own settings since
+            mBannerVideo = FlexPrefs.VIDEO_OFF;
+        }
+        mBannerSeconds = mPrefs.getBannerSeconds();
+        mContinueDays = mPrefs.getContinueDays();
         mPlayerLabels = mPrefs.isPlayerLabels();
         mPlayerSleep = mPrefs.isPlayerSleepButton();
         mPlayerThin = mPrefs.isPlayerBarThin();
@@ -315,6 +325,14 @@ class FlexCustomizeView extends FrameLayout {
                                         mCardPreview = MainUIData.CARD_PREVIEW_DISABLED;
                                     }
                                 });
+                        choice(getString(R.string.flex_banner_seconds), () -> mBannerSeconds == 0 ?
+                                        getString(R.string.flex_banner_whole) : getContext().getString(R.string.flex_seconds, mBannerSeconds),
+                                () -> mBannerSeconds = next(SECONDS, mBannerSeconds));
+                        choice(getString(R.string.flex_continue_days), () -> mContinueDays == 0 ?
+                                        getString(R.string.flex_no_limit) : getContext().getString(R.string.flex_days, mContinueDays),
+                                () -> mContinueDays = next(DAYS, mContinueDays));
+                        choice(getString(R.string.flex_catch_up_channels), () -> "\u203A", () ->
+                                FlexCatchUp.show(getContext(), () -> mCatchUpChanged = true));
                         choice(getString(R.string.flex_add_row), () -> "+", () ->
                                 FlexRowPicker.show(getContext(), this::addRow));
                     }
@@ -445,7 +463,7 @@ class FlexCustomizeView extends FrameLayout {
         boolean own = focused != null && focused.source instanceof FlexPrefs.Row
                 && ((FlexPrefs.Row) focused.source).key.startsWith(FlexPrefs.ROW_OWN_PREFIX);
         mHint.setText(mMoving != null ? R.string.flex_hint_moving : own ? R.string.flex_hint_own :
-                mTab == TAB_ROWS || mTab == TAB_MENU ? R.string.flex_hint_move :
+                (mTab == TAB_ROWS || mTab == TAB_MENU) && (focused == null || focused.source != null) ? R.string.flex_hint_move :
                 mTab == TAB_PLAYER ? R.string.flex_hint_player : R.string.flex_hint_change);
     }
 
@@ -609,7 +627,8 @@ class FlexCustomizeView extends FrameLayout {
 
     boolean needsRecreate() {
         return mOutline != mPrefs.isCardOutline() || !mFont.equals(mPrefs.getFont())
-                || mBannerVideo != mPrefs.getBannerVideo() || isDataChanged();
+                || mBannerVideo != mPrefs.getBannerVideo() || mBannerSeconds != mPrefs.getBannerSeconds()
+                || mContinueDays != mPrefs.getContinueDays() || mCatchUpChanged || isDataChanged();
     }
 
     private boolean isDataChanged() {
@@ -630,6 +649,8 @@ class FlexCustomizeView extends FrameLayout {
         mPrefs.setCardOutline(mOutline);
         mPrefs.setFont(mFont);
         mPrefs.setBannerVideo(mBannerVideo);
+        mPrefs.setBannerSeconds(mBannerSeconds);
+        mPrefs.setContinueDays(mContinueDays);
         mPrefs.setPlayerLabels(mPlayerLabels);
         mPrefs.setPlayerSleepButton(mPlayerSleep);
         mPrefs.setPlayerBarThin(mPlayerThin);

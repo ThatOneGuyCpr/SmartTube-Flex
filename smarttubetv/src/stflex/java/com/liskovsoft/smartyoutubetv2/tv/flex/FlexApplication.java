@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.flex;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -19,6 +20,13 @@ public class FlexApplication extends MainApplication {
         registerActivityLifecycleCallbacks(new Screens());
     }
 
+    /** SmartTube opens Android's installer from here */
+    @Override
+    public void startActivity(Intent intent) {
+        FlexInstall.onStartActivity(intent);
+        super.startActivity(intent);
+    }
+
     private static class Screens implements Application.ActivityLifecycleCallbacks {
         @Override
         public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle state) {
@@ -31,7 +39,9 @@ public class FlexApplication extends MainApplication {
 
         @Override
         public void onActivityPaused(@NonNull Activity activity) {
+            FlexWatched.note(activity);
             new FlexPrefs(activity).keepCopy();
+            FlexInstall.onActivityPaused(activity);
             FlexImport.onActivityPaused(activity);
         }
 
@@ -42,10 +52,12 @@ public class FlexApplication extends MainApplication {
         @Override
         public void onActivityResumed(@NonNull Activity activity) {
             FlexImport.onActivityResumed(activity);
+            FlexInstall.onActivityResumed(activity);
         }
 
         @Override
         public void onActivityStopped(@NonNull Activity activity) {
+            FlexWatched.note(activity); // the player saves its position while it stops
         }
 
         @Override

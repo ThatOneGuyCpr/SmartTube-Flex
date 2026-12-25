@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.Gravity;
@@ -40,6 +41,8 @@ public class FlexBannerView extends FrameLayout {
     private static final int LOAD_DELAY_MS = 250;
     private static final int FADE_MS = 200;
     private static final int VIDEO_DELAY_MS = 2_000;
+    /** Quicker than that, the text waits until the scrolling is over */
+    private static final int FAST_MS = 220;
     private static final float ART_WIDTH = 0.62f;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final FlexColors mColors;
@@ -60,8 +63,13 @@ public class FlexBannerView extends FrameLayout {
     private String mArtUrl;
     private final FrameLayout mPlayerFrame;
     private final Runnable mStartVideo = this::startVideo;
+    private final Runnable mEndVideo = this::endVideo;
+    private final Runnable mShowText = this::showText;
     private final int mVideoMode;
+    private final int mVideoSeconds;
     private EmbedPlayerView mPlayer;
+    private String mPlayedId;
+    private long mShownAtMs;
     private boolean mActive = true;
     private Video mVideo;
     private OnVideo mOnPlay;
@@ -83,7 +91,11 @@ public class FlexBannerView extends FrameLayout {
             addView(mArt[i]);
         }
 
-        mVideoMode = new FlexPrefs(context).getBannerVideo();
+        FlexPrefs prefs = new FlexPrefs(context);
+        // One preview at a time. SmartTube's own settings let both be on.
+        mVideoMode = MainUIData.instance(context).getCardPreviewType() == MainUIData.CARD_PREVIEW_DISABLED ?
+                prefs.getBannerVideo() : FlexPrefs.VIDEO_OFF;
+        mVideoSeconds = prefs.getBannerSeconds();
         mPlayerFrame = new FrameLayout(context); // covers the artwork, under the shades
         addView(mPlayerFrame);
 
@@ -192,8 +204,10 @@ public class FlexBannerView extends FrameLayout {
     void show(Video video) {
         if (video == null || mVideo == null || !Helpers.equals(video.videoId, mVideo.videoId)) {
             stopVideo();
+            mPlayedId = null;
         }
         mVideo = video;
+        mHandler.removeCallbacks(mShowText);
         mInfo.setVisibility(video != null ? VISIBLE : INVISIBLE);
         mHandler.removeCallbacks(mLoadArt);
 
@@ -201,6 +215,26 @@ public class FlexBannerView extends FrameLayout {
             return;
         }
 
+        // New text makes the whole screen lay itself out, which is too much for every step of a fast scroll
+        long now = SystemClock.uptimeMillis();
+        if (now - mShownAtMs < FAST_MS) {
+            mHandler.postDelayed(mShowText, FAST_MS);
+        } else {
+            showText();
+        }
+        mShownAtMs = now;
+
+        mHandler.postDelayed(mLoadArt, LOAD_DELAY_MS);
+        if (mPlayer == null) {
+            startVideoSoon();
+        }
+    }
+
+    private void showText() {
+        Video video = mVideo;
+        if (video == null) {
+            return;
+        }
         String author = video.getAuthor();
         mAuthor.setText(author);
         mAuthor.setVisibility(TextUtils.isEmpty(author) ? GONE : VISIBLE);
@@ -210,11 +244,6 @@ public class FlexBannerView extends FrameLayout {
         mDetails.setVisibility(details.isEmpty() ? GONE : VISIBLE);
         mPlay.setText(video.percentWatched > 0 && video.percentWatched < 95 ? R.string.flex_resume : R.string.flex_play);
         mWatchLater.setVisibility(video.hasVideo() ? VISIBLE : GONE);
-
-        mHandler.postDelayed(mLoadArt, LOAD_DELAY_MS);
-        if (mPlayer == null) {
-            startVideoSoon();
-        }
     }
 
     // region Video
@@ -233,7 +262,8 @@ public class FlexBannerView extends FrameLayout {
 
     private void startVideoSoon() {
         mHandler.removeCallbacks(mStartVideo);
-        if (mVideoMode != FlexPrefs.VIDEO_OFF && mActive && mVideo != null && mVideo.hasVideo() && !mVideo.isUpcoming) {
+        if (mVideoMode != FlexPrefs.VIDEO_OFF && mActive && mVideo != null && mVideo.hasVideo() && !mVideo.isUpcoming
+                && !Helpers.equals(mVideo.videoId, mPlayedId)) {
             mHandler.postDelayed(mStartVideo, VIDEO_DELAY_MS);
         }
     }
@@ -243,7 +273,12 @@ public class FlexBannerView extends FrameLayout {
         if (mVideo == null || !mActive || !isShown() || !hasWindowFocus() || mPlayer != null) {
             return;
         }
-        mPlayer = new EmbedPlayerView(getContext());
+        FlexWatched.note(getContext());
+        mPlayer = new FlexBannerPlayer(getContext(), () -> {
+            if (mVideoSeconds > 0) {
+                mHandler.postDelayed(mEndVideo, mVideoSeconds * 1_000L);
+            }
+        });
         mPlayer.setQuality(EmbedPlayerView.QUALITY_NORMAL);
         mPlayer.setUseController(false);
         mPlayer.setMute(mVideoMode == FlexPrefs.VIDEO_MUTED);
@@ -252,14 +287,33 @@ public class FlexBannerView extends FrameLayout {
         mPlayer.openVideo(mVideo);
     }
 
+    /** Long enough. Back to the picture, until another video is in focus. */
+    private void endVideo() {
+        EmbedPlayerView player = mPlayer;
+        if (player == null) {
+            return;
+        }
+        mPlayedId = mVideo != null ? mVideo.videoId : null;
+        player.setMute(true);
+        mPlayerFrame.animate().alpha(0).setDuration(FADE_MS * 2).withEndAction(() -> {
+            if (mPlayer == player) {
+                stopVideo();
+            }
+        }).start();
+    }
+
     void stopVideo() {
         mHandler.removeCallbacks(mStartVideo);
+        mHandler.removeCallbacks(mEndVideo);
         if (mPlayer != null) {
             EmbedPlayerView player = mPlayer;
             mPlayer = null;
             player.setMute(true);
             player.finish();
             mPlayerFrame.removeView(player);
+            mPlayerFrame.animate().cancel();
+            mPlayerFrame.setAlpha(1);
+            FlexWatched.skip();
         }
     }
 
@@ -317,7 +371,7 @@ public class FlexBannerView extends FrameLayout {
     private RequestBuilder<Drawable> request(String url) {
         return Glide.with(getContext()).load(url)
                 .format(DecodeFormat.PREFER_RGB_565) // half the memory
-                .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                .diskCacheStrategy(DiskCacheStrategy.DATA)
                 .centerCrop();
     }
 
@@ -383,6 +437,7 @@ public class FlexBannerView extends FrameLayout {
         super.onDetachedFromWindow();
         stopVideo();
         mHandler.removeCallbacks(mLoadArt);
+        mHandler.removeCallbacks(mShowText);
         Context context = getContext();
         if (!(context instanceof Activity) || Utils.checkActivity((Activity) context)) {
             for (ArtTarget target : mTargets) {

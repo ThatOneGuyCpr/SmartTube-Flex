@@ -19,6 +19,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
@@ -89,7 +91,7 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
 
         mBanner = view.findViewById(R.id.flex_banner);
         mBanner.setOnPlay(video -> getBrowsePresenter().onVideoItemClicked(video));
-        mBanner.setOnMore(video -> getBrowsePresenter().onVideoItemLongClicked(video));
+        mBanner.setOnMore(this::showMenu);
         mBanner.setSideMenu(new FlexPrefs(requireContext()).isSideMenu());
 
         mRows = new FlexRowsFragment();
@@ -408,6 +410,43 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
         }
     }
 
+    /**
+     * SmartTube's menu for a video. In Catch me up it also offers to leave the channel out.
+     */
+    private void showMenu(Video item) {
+        VideoGroup row = item.getGroup();
+        String name = item.getAuthor();
+        for (Slot slot : mSlots) {
+            if (FlexPrefs.ROW_CATCH_UP.equals(slot.key) && row != null && slot.shown > 0 && slot.lastId == row.getId()
+                    && item.channelId != null && name != null) {
+                AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+                dialog.appendSingleButton(UiOptionItem.from(getString(R.string.flex_catch_up_leave_out, name), option -> {
+                    FlexCatchUp.set(getContext(), item.channelId, name, false);
+                    dialog.closeDialog();
+                    removeChannel(row, item.channelId);
+                }));
+            }
+        }
+        getBrowsePresenter().onVideoItemLongClicked(item);
+    }
+
+    private void removeChannel(VideoGroup row, String channelId) {
+        List<Video> videos = new ArrayList<>();
+        for (Video video : row.getVideos()) {
+            if (channelId.equals(video.channelId)) {
+                videos.add(video);
+            }
+        }
+        if (videos.size() == row.getVideos().size()) { // nothing left
+            getBrowsePresenter().refresh();
+        } else if (hasRows()) {
+            VideoGroup removed = VideoGroup.from(videos);
+            removed.setId(row.getId());
+            removed.setAction(VideoGroup.ACTION_REMOVE);
+            mRows.update(removed);
+        }
+    }
+
     private void removeRow(Slot slot, int index) {
         int before = mRows.getRowCount();
         VideoGroup removed = VideoGroup.from(mSection, index); // empty, so it only clears the old row
@@ -493,7 +532,7 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
 
         @Override
         public void onVideoItemLongClicked(Video item) {
-            getBrowsePresenter().onVideoItemLongClicked(item);
+            showMenu(item);
         }
 
         @Override

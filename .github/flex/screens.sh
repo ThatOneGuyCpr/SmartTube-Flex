@@ -33,7 +33,7 @@ sleep 10
 # A stand-in for a backup made by a regular SmartTube
 "$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE allow
 "$adb" shell mkdir -p /sdcard/data/org.smarttube.stable/Backup/shared_prefs
-"$adb" shell "echo '<map><string name=\"flex_test_marker\">came-over</string></map>' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
+"$adb" shell "echo '<map><string name=\"marker_from_smarttube\">came-over</string></map>' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
 
 tests="${TESTS:-screens menuEdits extras player}"
 for test in $tests; do # apart, so that one crash doesn't hide the other

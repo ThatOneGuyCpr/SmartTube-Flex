@@ -115,7 +115,15 @@ jobs:
             "$signer" verify --print-certs "$apk" | grep 'SHA-256 digest'
           done
 
-      # Only after a good build, so a broken SmartTube update never lands here.
+      - name: Try the update on an emulator
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          TESTS: screens menuEdits # the player test depends on YouTube letting GitHub in
+        run: |
+          ./gradlew assembleStflexDebug assembleStflexDebugAndroidTest
+          bash .github/flex/screens.sh "$RUNNER_TEMP/screens"
+
+      # Only after all of that, so a broken SmartTube update never lands here.
       - name: Save the SmartTube update
         if: steps.sync.outputs.changed == 'true'
         run: git push origin "HEAD:$GITHUB_REF"

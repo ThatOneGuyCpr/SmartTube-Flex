@@ -159,6 +159,14 @@ public class FlexBannerView extends FrameLayout {
         mTopShade.setVisibility(side ? GONE : VISIBLE);
     }
 
+    void setHeight(int height, boolean oneLine) {
+        mTitle.setMaxLines(oneLine ? 1 : 2);
+        if (getLayoutParams().height != height) {
+            getLayoutParams().height = height;
+            requestLayout();
+        }
+    }
+
     private void call(OnVideo listener) {
         if (mVideo != null && listener != null) {
             listener.onVideo(mVideo);

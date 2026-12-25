@@ -22,8 +22,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.VideoSection;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.util.ArrayList;
@@ -100,13 +102,27 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
         }
 
         mBanner.setVisibility(mBannerEnabled ? View.VISIBLE : View.GONE);
+        int bannerHeight = getBannerHeight();
+        mBanner.setHeight(bannerHeight, bannerHeight < getResources().getDimensionPixelSize(R.dimen.flex_banner_two_lines));
 
         View rows = requireView().findViewById(R.id.flex_rows);
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) rows.getLayoutParams();
         boolean side = new FlexPrefs(requireContext()).isSideMenu();
-        params.topMargin = getResources().getDimensionPixelSize(
-                mBannerEnabled ? R.dimen.flex_banner : side ? R.dimen.flex_no_banner_side : R.dimen.flex_top_bar);
+        params.topMargin = mBannerEnabled ? bannerHeight :
+                getResources().getDimensionPixelSize(side ? R.dimen.flex_no_banner_side : R.dimen.flex_top_bar);
         rows.setLayoutParams(params);
+    }
+
+    /**
+     * Bigger cards get their room from the banner.
+     */
+    private int getBannerHeight() {
+        int cardHeight = GridFragmentHelper.getCardDimensPx(requireContext(), R.dimen.card_width, R.dimen.card_height,
+                MainUIData.instance(getContext()).getVideoGridScale()).second;
+        float row = cardHeight * 1.1f + FlexUi.dp(getContext(), 136); // grown by focus, plus its title and text
+        int height = (int) (getResources().getDisplayMetrics().heightPixels - row);
+        return Math.max(getResources().getDimensionPixelSize(R.dimen.flex_banner_min),
+                Math.min(getResources().getDimensionPixelSize(R.dimen.flex_banner), height));
     }
 
     VideoGroupPresenter getRowsPresenter() {

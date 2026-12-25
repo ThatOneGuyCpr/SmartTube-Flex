@@ -10,6 +10,8 @@
     <dimen name="flex_side_strip">48dp</dimen>
     <dimen name="flex_margin">56dp</dimen>
     <dimen name="flex_banner">264dp</dimen>
+    <dimen name="flex_banner_min">216dp</dimen>
+    <dimen name="flex_banner_two_lines">250dp</dimen>
     <dimen name="flex_no_banner_side">24dp</dimen>
 
     <!-- Row titles are dimmed to half by default -->

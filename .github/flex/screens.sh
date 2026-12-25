@@ -5,12 +5,13 @@ out="$1"; mkdir -p "$out"
 apks=smarttubetv/build/outputs/apk
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 image="system-images;android-30;android-tv;x86"
+export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
 id=io.github.thatoneguycpr.smarttubeflex
 
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 yes | "$bin/sdkmanager" "$image" "emulator" "platform-tools" > /dev/null
-echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force
+echo no | "$bin/avdmanager" create avd -n tv -k "$image" -d tv_1080p --force 2>&1 | tee "$out/avd.txt"
 "$ANDROID_HOME/emulator/emulator" -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$out/emulator.txt" 2>&1 &
 adb="$ANDROID_HOME/platform-tools/adb"
 timeout 400 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { echo "::error::The emulator did not start"; exit 1; }

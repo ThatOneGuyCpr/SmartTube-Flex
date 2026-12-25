@@ -34,6 +34,7 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
     </style>
     <style name="App.Theme.Flex.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="brandAccentColor">@color/flex_accent</item>
         <item name="playbackProgressPrimaryColor">@color/flex_accent</item>
         <item name="playbackProgressSecondaryColor">@color/flex_accent_soft</item>
         <item name="playbackControlsIconHighlightColor">@color/flex_accent</item>

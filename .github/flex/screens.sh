@@ -35,7 +35,7 @@ sleep 10
 "$adb" shell mkdir -p /sdcard/data/org.smarttube.stable/Backup/shared_prefs
 "$adb" shell "echo '<map><string name=\"marker_from_smarttube\">came-over</string></map>' > /sdcard/data/org.smarttube.stable/Backup/shared_prefs/org.smarttube.stable_preferences.xml"
 
-tests="${TESTS:-screens menuEdits extras player}"
+tests="${TESTS:-screens menuEdits extras player playing}"
 for test in $tests; do # apart, so that one crash doesn't hide the other
   "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
     "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"

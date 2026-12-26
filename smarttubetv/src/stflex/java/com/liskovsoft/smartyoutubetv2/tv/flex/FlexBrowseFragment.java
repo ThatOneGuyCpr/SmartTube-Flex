@@ -376,7 +376,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         }
         if (mMenuGrid != null && !mRoot.findViewById(R.id.flex_bar).hasFocus()) {
             mFocusOnContent = false;
-            return mMenuGrid.requestFocus();
+            return true;
         }
         return false;
     }

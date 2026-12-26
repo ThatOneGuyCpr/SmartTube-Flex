@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The light look. See FlexDay for how a screen gets to use this. Close to YouTube's own: white, near-black text. -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<!-- The light look. See FlexDay for how a screen gets to use this. Close to YouTube's own: white, near-black text.
+     The check that's ignored doesn't see the dark versions that are in Leanback's libraries. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingDefaultResource">
     <color name="flex_background">#FFFFFF</color>
     <color name="flex_panel">#F2F2F2</color>
     <color name="flex_accent">#E0152D</color>

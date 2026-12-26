@@ -1,0 +1,550 @@
+  bash arg: -p
+  bash arg: io.github.thatoneguycpr.smarttubeflex
+  bash arg: -c
+  bash arg: android.intent.category.LEANBACK_LAUNCHER
+  bash arg: -s
+  bash arg: 112
+  bash arg: --throttle
+  bash arg: 130
+  bash arg: --pct-touch
+  bash arg: 0
+  bash arg: --pct-motion
+  bash arg: 0
+  bash arg: --pct-trackball
+  bash arg: 0
+  bash arg: --pct-rotation
+  bash arg: 0
+  bash arg: --pct-pinchzoom
+  bash arg: 0
+  bash arg: --pct-flip
+  bash arg: 0
+  bash arg: --pct-permission
+  bash arg: 0
+  bash arg: --pct-nav
+  bash arg: 62
+  bash arg: --pct-majornav
+  bash arg: 30
+  bash arg: --pct-syskeys
+  bash arg: 3
+  bash arg: --pct-appswitch
+  bash arg: 5
+  bash arg: --pct-anyevent
+  bash arg: 0
+  bash arg: --ignore-crashes
+  bash arg: --ignore-timeouts
+  bash arg: --ignore-security-exceptions
+  bash arg: --monitor-native-crashes
+  bash arg: -v
+  bash arg: 3500
+args: [-p, io.github.thatoneguycpr.smarttubeflex, -c, android.intent.category.LEANBACK_LAUNCHER, -s, 112, --throttle, 130, --pct-touch, 0, --pct-motion, 0, --pct-trackball, 0, --pct-rotation, 0, --pct-pinchzoom, 0, --pct-flip, 0, --pct-permission, 0, --pct-nav, 62, --pct-majornav, 30, --pct-syskeys, 3, --pct-appswitch, 5, --pct-anyevent, 0, --ignore-crashes, --ignore-timeouts, --ignore-security-exceptions, --monitor-native-crashes, -v, 3500]
+ arg: "-p"
+ arg: "io.github.thatoneguycpr.smarttubeflex"
+ arg: "-c"
+ arg: "android.intent.category.LEANBACK_LAUNCHER"
+ arg: "-s"
+ arg: "112"
+ arg: "--throttle"
+ arg: "130"
+ arg: "--pct-touch"
+ arg: "0"
+ arg: "--pct-motion"
+ arg: "0"
+ arg: "--pct-trackball"
+ arg: "0"
+ arg: "--pct-rotation"
+ arg: "0"
+ arg: "--pct-pinchzoom"
+ arg: "0"
+ arg: "--pct-flip"
+ arg: "0"
+ arg: "--pct-permission"
+ arg: "0"
+ arg: "--pct-nav"
+ arg: "62"
+ arg: "--pct-majornav"
+ arg: "30"
+ arg: "--pct-syskeys"
+ arg: "3"
+ arg: "--pct-appswitch"
+ arg: "5"
+ arg: "--pct-anyevent"
+ arg: "0"
+ arg: "--ignore-crashes"
+ arg: "--ignore-timeouts"
+ arg: "--ignore-security-exceptions"
+ arg: "--monitor-native-crashes"
+ arg: "-v"
+ arg: "3500"
+data="io.github.thatoneguycpr.smarttubeflex"
+data="android.intent.category.LEANBACK_LAUNCHER"
+data="112"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="130"
+data="130"
+arg="--pct-touch" mCurArgData="null" mNextArg=9 argwas="--pct-touch" nextarg="0"
+data="0"
+arg="--pct-motion" mCurArgData="null" mNextArg=11 argwas="--pct-motion" nextarg="0"
+data="0"
+arg="--pct-trackball" mCurArgData="null" mNextArg=13 argwas="--pct-trackball" nextarg="0"
+data="0"
+arg="--pct-rotation" mCurArgData="null" mNextArg=15 argwas="--pct-rotation" nextarg="0"
+data="0"
+arg="--pct-pinchzoom" mCurArgData="null" mNextArg=17 argwas="--pct-pinchzoom" nextarg="0"
+data="0"
+arg="--pct-flip" mCurArgData="null" mNextArg=19 argwas="--pct-flip" nextarg="0"
+data="0"
+arg="--pct-permission" mCurArgData="null" mNextArg=21 argwas="--pct-permission" nextarg="0"
+data="0"
+arg="--pct-nav" mCurArgData="null" mNextArg=23 argwas="--pct-nav" nextarg="62"
+data="62"
+arg="--pct-majornav" mCurArgData="null" mNextArg=25 argwas="--pct-majornav" nextarg="30"
+data="30"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=27 argwas="--pct-syskeys" nextarg="3"
+data="3"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=29 argwas="--pct-appswitch" nextarg="5"
+data="5"
+arg="--pct-anyevent" mCurArgData="null" mNextArg=31 argwas="--pct-anyevent" nextarg="0"
+data="0"
+arg="--ignore-crashes" mCurArgData="null" mNextArg=33 argwas="--ignore-crashes" nextarg="--ignore-timeouts"
+arg="--ignore-timeouts" mCurArgData="null" mNextArg=34 argwas="--ignore-timeouts" nextarg="--ignore-security-exceptions"
+arg="--ignore-security-exceptions" mCurArgData="null" mNextArg=35 argwas="--ignore-security-exceptions" nextarg="--monitor-native-crashes"
+arg="--monitor-native-crashes" mCurArgData="null" mNextArg=36 argwas="--monitor-native-crashes" nextarg="-v"
+:Monkey: seed=112 count=3500
+:AllowPackage: io.github.thatoneguycpr.smarttubeflex
+:IncludeCategory: android.intent.category.LEANBACK_LAUNCHER
+// Event percentages:
+//   0: -0.0%
+//   1: -0.0%
+//   2: -0.0%
+//   3: -0.0%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 62.0%
+//   7: 30.0%
+//   8: 3.0%
+//   9: 5.0%
+//   10: -0.0%
+//   11: -0.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:53:51.222  system_uptime:461668]
+    // Sending event #100
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:53:59.018  system_uptime:469458]
+    // Sending event #200
+    //[calendar_time:2026-12-25 23:53:59.149  system_uptime:469589]
+    // Sending event #200
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:54:07.731  system_uptime:478171]
+    // Sending event #300
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+    //[calendar_time:2026-12-25 23:54:07.862  system_uptime:478302]
+    // Sending event #300
+    // Injection Failed
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://www.youtube.com/... pkg=com.google.android.youtube.tv cmp=com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.ShellActivity } in package com.google.android.youtube.tv
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Injection Failed
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:54:16.884  system_uptime:487324]
+    // Sending event #400
+    //[calendar_time:2026-12-25 23:54:17.014  system_uptime:487454]
+    // Sending event #400
+    //[calendar_time:2026-12-25 23:54:25.270  system_uptime:495710]
+    // Sending event #500
+    //[calendar_time:2026-12-25 23:54:25.400  system_uptime:495841]
+    // Sending event #500
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:54:33.828  system_uptime:504268]
+    // Sending event #600
+    //[calendar_time:2026-12-25 23:54:33.958  system_uptime:504399]
+    // Sending event #600
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:54:42.422  system_uptime:512862]
+    // Sending event #700
+    //[calendar_time:2026-12-25 23:54:42.553  system_uptime:512993]
+    // Sending event #700
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:54:50.389  system_uptime:520830]
+    // Sending event #800
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://www.youtube.com/... pkg=com.google.android.youtube.tv cmp=com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.ShellActivity } in package com.google.android.youtube.tv
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://www.youtube.com/... pkg=com.google.android.youtube.tv cmp=com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.ShellActivity } in package com.google.android.youtube.tv
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:54:59.212  system_uptime:529652]
+    // Sending event #900
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:55:09.222  system_uptime:539663]
+    // Sending event #1000
+    //[calendar_time:2026-12-25 23:55:09.354  system_uptime:539794]
+    // Sending event #1000
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:55:18.664  system_uptime:549104]
+    // Sending event #1100
+    //[calendar_time:2026-12-25 23:55:18.795  system_uptime:549235]
+    // Sending event #1100
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:55:27.034  system_uptime:557474]
+    // Sending event #1200
+    //[calendar_time:2026-12-25 23:55:27.168  system_uptime:557608]
+    // Sending event #1200
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:55:35.883  system_uptime:566324]
+    // Sending event #1300
+    //[calendar_time:2026-12-25 23:55:43.690  system_uptime:574130]
+    // Sending event #1400
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:55:52.168  system_uptime:582608]
+    // Sending event #1500
+    //[calendar_time:2026-12-25 23:55:52.326  system_uptime:582766]
+    // Sending event #1500
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:56:01.741  system_uptime:592181]
+    // Sending event #1600
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:56:11.180  system_uptime:601620]
+    // Sending event #1700
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:56:21.026  system_uptime:611466]
+    // Sending event #1800
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:56:32.300  system_uptime:622741]
+    // Sending event #1900
+    //[calendar_time:2026-12-25 23:56:32.432  system_uptime:622872]
+    // Sending event #1900
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:56:41.588  system_uptime:632028]
+    // Sending event #2000
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+    // Injection Failed
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:56:53.609  system_uptime:644049]
+    // Sending event #2100
+    //[calendar_time:2026-12-25 23:56:53.740  system_uptime:644180]
+    // Sending event #2100
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:57:02.892  system_uptime:653333]
+    // Sending event #2200
+    //[calendar_time:2026-12-25 23:57:03.023  system_uptime:653463]
+    // Sending event #2200
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:57:11.992  system_uptime:662432]
+    // Sending event #2300
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:57:22.308  system_uptime:672748]
+    // Sending event #2400
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:57:30.980  system_uptime:681420]
+    // Sending event #2500
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:57:39.835  system_uptime:690275]
+    // Sending event #2600
+    //[calendar_time:2026-12-25 23:57:39.965  system_uptime:690405]
+    // Sending event #2600
+    //[calendar_time:2026-12-25 23:57:49.443  system_uptime:699883]
+    // Sending event #2700
+    //[calendar_time:2026-12-25 23:57:49.574  system_uptime:700014]
+    // Sending event #2700
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:57:58.797  system_uptime:709238]
+    // Sending event #2800
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:58:07.814  system_uptime:718254]
+    // Sending event #2900
+    //[calendar_time:2026-12-25 23:58:07.944  system_uptime:718384]
+    // Sending event #2900
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:58:16.775  system_uptime:727215]
+    // Sending event #3000
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:58:30.265  system_uptime:740705]
+    // Sending event #3100
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:58:39.160  system_uptime:749601]
+    // Sending event #3200
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.tvlauncher/.MainActivity } in package com.google.android.tvlauncher
+    // Injection Failed
+    //[calendar_time:2026-12-25 23:58:47.500  system_uptime:757940]
+    // Sending event #3300
+    //[calendar_time:2026-12-25 23:58:47.637  system_uptime:758077]
+    // Sending event #3300
+    // Rejecting start of Intent { cmp=com.google.android.tvlauncher/.settings.FavoriteLaunchItemsActivity } in package com.google.android.tvlauncher
+    // Rejecting start of Intent { act=com.android.tv.action.OPEN_NOTIFICATIONS_PANEL pkg=com.google.android.tvrecommendations cmp=com.google.android.tvrecommendations/.NotificationsSidePanelActivity } in package com.google.android.tvrecommendations
+    // Rejecting start of Intent { act=com.android.tv.action.OPEN_NOTIFICATIONS_PANEL pkg=com.google.android.tvrecommendations cmp=com.google.android.tvrecommendations/.NotificationsSidePanelActivity } in package com.google.android.tvrecommendations
+    // Rejecting start of Intent { act=com.android.tv.action.OPEN_NOTIFICATIONS_PANEL pkg=com.google.android.tvrecommendations cmp=com.google.android.tvrecommendations/.NotificationsSidePanelActivity } in package com.google.android.tvrecommendations
+    // Rejecting start of Intent { act=com.android.tv.action.OPEN_NOTIFICATIONS_PANEL pkg=com.google.android.tvrecommendations cmp=com.google.android.tvrecommendations/.NotificationsSidePanelActivity } in package com.google.android.tvrecommendations
+    // Rejecting start of Intent { act=com.android.tv.action.OPEN_NOTIFICATIONS_PANEL pkg=com.google.android.tvrecommendations cmp=com.google.android.tvrecommendations/.NotificationsSidePanelActivity } in package com.google.android.tvrecommendations
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=market://details?id=com.peacocktv.peacockandroid cmp=com.android.vending/com.google.android.finsky.inlinedetails.activities.tv.TvMarketDeepLinkHandlerActivity } in package com.android.vending
+    // Rejecting start of Intent { act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline } in package com.google.android.katniss
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+    //[calendar_time:2026-12-25 23:58:57.103  system_uptime:767543]
+    // Sending event #3400
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity } in package io.github.thatoneguycpr.smarttubeflex
+    // Allowing start of Intent { cmp=io.github.thatoneguycpr.smarttubeflex/com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity } in package io.github.thatoneguycpr.smarttubeflex
+Events injected: 3500
+:Sending rotation degree=0, persist=false
+:Dropped: keys=4 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=322931ms (0ms mobile, 0ms wifi, 322931ms not connected)
+// Monkey finished

@@ -1,0 +1,8 @@
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 52.032
+
+OK (1 test)
+
+

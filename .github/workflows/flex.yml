@@ -3,7 +3,8 @@ name: Flex
 on:
   push:
     branches: [ "master" ]
-    paths-ignore: [ "**.md" ]
+    # Of .github, only the fixes for SmartTube's code end up in the app
+    paths: [ "**", "!**.md", "!.github/**", ".github/flex/fixes/**" ]
   schedule:
     - cron: "17 9 * * *" # daily: pick up new SmartTube releases
   workflow_dispatch:

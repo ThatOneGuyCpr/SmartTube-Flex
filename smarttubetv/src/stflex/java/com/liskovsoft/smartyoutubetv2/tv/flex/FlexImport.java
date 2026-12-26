@@ -167,7 +167,7 @@ class FlexImport {
 
     private static void addZips(List<File> result, File dir) {
         for (File file : list(dir)) {
-            String name = file.getName().toLowerCase();
+            String name = file.getName().toLowerCase(java.util.Locale.ROOT);
             if (file.isFile() && name.endsWith(".zip") && name.contains("smarttube")) {
                 result.add(file);
             }

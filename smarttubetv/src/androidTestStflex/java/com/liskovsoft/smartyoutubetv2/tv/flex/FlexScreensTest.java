@@ -679,6 +679,8 @@ public class FlexScreensTest {
         sleep(1_000);
         shot("78-ambient-gone");
         GeneralData.instance(mContext).setScreensaverTimeoutMs(60_000);
+        GeneralData.instance(mContext).persistNow(); // otherwise saved 10 seconds later, when the test is over
+        sleep(1_000);
     }
 
     private String channelRows() {

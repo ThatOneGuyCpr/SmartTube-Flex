@@ -1,0 +1,15 @@
+name: Feed check
+on: { push: { branches: [ "try-feed" ] } }
+permissions: {}
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for c in UC16niRr50-MSBwiO3YDb3RA UCSMOQeBJ2RAnuFungnQOxLg UCBR8-60-B28hp2BmDPdntcQ UCupvZG-5ko_eiXAupbDfxWw; do
+            for i in 1 2; do
+              s=$(curl -sS -o f.xml -w '%{http_code}' "https://www.youtube.com/feeds/videos.xml?channel_id=$c" || true)
+              echo "::notice::$c try $i: HTTP $s, $(wc -c < f.xml) bytes, entries $(grep -c '<entry>' f.xml), shorts $(grep -c 'youtube.com/shorts/' f.xml), newest $(grep -o '<published>[^<]*' f.xml | sed -n '2,4p' | cut -c12- | tr '\n' ' ')"
+              sleep 5
+            done
+          done

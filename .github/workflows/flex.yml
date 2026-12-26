@@ -62,9 +62,8 @@ jobs:
 
       - name: Get SmartTube updates
         id: sync
-        if: github.event_name != 'push'
         env:
-          MODE: ${{ inputs.latest && 'latest' || 'release' }}
+          MODE: latest
         run: bash .github/flex/sync.sh "$MODE"
 
       - name: Decide whether to build

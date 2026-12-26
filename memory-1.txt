@@ -1,0 +1,5 @@
+        TOTAL   329449   221544    93248       46   329449   125829    79978    34123
+           TOTAL PSS:   329449            TOTAL RSS:   448672       TOTAL SWAP PSS:       46
+               Views:      348         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+            WebViews:        0

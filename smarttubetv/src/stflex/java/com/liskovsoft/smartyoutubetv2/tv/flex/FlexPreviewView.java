@@ -27,13 +27,15 @@ class FlexPreviewView extends View {
 
     static class State {
         boolean banner;
-        boolean side;
+        boolean sideMenu;
         boolean rounded;
         boolean twoLines;
         float cardScale = 1;
         int background;
         int accent;
-        int text = 0xFFF7F4EF;
+        int text = FlexColors.LIGHT;
+        int dimText;
+        int side;
         final List<String> rows = new ArrayList<>();
         final List<String> menu = new ArrayList<>();
         /** Drawn in the accent color */
@@ -82,7 +84,7 @@ class FlexPreviewView extends View {
         canvas.restoreToCount(saved);
         mPaint.setStyle(Paint.Style.STROKE);
         mPaint.setStrokeWidth(dp(1));
-        mPaint.setColor(0x33FFFFFF);
+        mPaint.setColor(faint(0x33));
         canvas.drawPath(mFrame, mPaint);
         mPaint.setStyle(Paint.Style.FILL);
     }
@@ -94,7 +96,7 @@ class FlexPreviewView extends View {
 
         float x = dp(20);
         float y = height - dp(142);
-        bar(canvas, x, y, dp(210), dp(13), mState.text);
+        bar(canvas, x, y, dp(210), dp(13), FlexColors.LIGHT); // the player is always dark
         bar(canvas, x, y + dp(22), dp(130), dp(7), 0x99FFFFFF);
         bar(canvas, width - x - dp(62), y + dp(22), dp(62), dp(7), 0x99FFFFFF);
 
@@ -129,15 +131,15 @@ class FlexPreviewView extends View {
         bar(canvas, x, y, width, dp(24), 0x2EFFFFFF);
         bar(canvas, x + dp(8), y + dp(6), dp(12), dp(12), 0xCCFFFFFF);
         if (mState.playerLabels) {
-            label(canvas, text, x + dp(25), y + dp(16), 10, mState.text);
+            label(canvas, text, x + dp(25), y + dp(16), 10, FlexColors.LIGHT);
         }
         return x + width + dp(7);
     }
 
     private void drawHome(Canvas canvas, float width, float height) {
-        float left = mState.side ? width * 0.22f : 0;
+        float left = mState.sideMenu ? width * 0.22f : 0;
         float margin = left + dp(18);
-        float top = mState.side ? dp(14) : dp(34);
+        float top = mState.sideMenu ? dp(14) : dp(34);
 
         if (mState.banner) {
             float bottom = height * 0.46f;
@@ -184,9 +186,9 @@ class FlexPreviewView extends View {
                         canvas.drawRect(x, top + cardHeight, x + cardWidth, top + cardHeight + textHeight + dp(3), mPaint);
                     }
                 }
-                bar(canvas, x, top + cardHeight + dp(4), cardWidth * 0.8f, dp(3), 0x99FFFFFF);
+                bar(canvas, x, top + cardHeight + dp(4), cardWidth * 0.8f, dp(3), faint(0x99));
                 if (mState.twoLines) {
-                    bar(canvas, x, top + cardHeight + dp(10), cardWidth * 0.5f, dp(3), 0x99FFFFFF);
+                    bar(canvas, x, top + cardHeight + dp(10), cardWidth * 0.5f, dp(3), faint(0x99));
                 }
                 x += cardWidth + dp(8);
             }
@@ -199,15 +201,15 @@ class FlexPreviewView extends View {
         float x = dp(18);
         float y = dp(20);
 
-        if (mState.side) {
-            mPaint.setColor(0x14FFFFFF);
+        if (mState.sideMenu) {
+            mPaint.setColor(mState.side);
             canvas.drawRect(0, 0, left, height, mPaint);
             x = dp(12);
             y = dp(26);
         }
 
         int saved = canvas.save();
-        canvas.clipRect(0, 0, mState.side ? left - dp(4) : width - dp(12), height);
+        canvas.clipRect(0, 0, mState.sideMenu ? left - dp(4) : width - dp(12), height);
         for (int i = 0; i < mState.menu.size(); i++) {
             String name = mState.menu.get(i);
             mPaint.setTextSize(dp(9));
@@ -218,9 +220,9 @@ class FlexPreviewView extends View {
                 mRect.set(x - dp(6), y - dp(11), x + textWidth + dp(6), y + dp(5));
                 canvas.drawRoundRect(mRect, dp(8), dp(8), mPaint);
             }
-            int color = name.equals(mState.marked) && !first ? mState.accent : first ? mState.background : 0xFFC3BDB5;
+            int color = name.equals(mState.marked) && !first ? mState.accent : first ? mState.background : mState.dimText;
             label(canvas, name, x, y, 9, color);
-            if (mState.side) {
+            if (mState.sideMenu) {
                 y += dp(19);
             } else {
                 x += textWidth + dp(16);
@@ -239,6 +241,10 @@ class FlexPreviewView extends View {
         mPaint.setColor(color);
         mPaint.setTextSize(dp(size));
         canvas.drawText(text, x, y, mPaint);
+    }
+
+    private int faint(int alpha) {
+        return mState.text & 0x00FFFFFF | alpha << 24;
     }
 
     private float dp(float value) {

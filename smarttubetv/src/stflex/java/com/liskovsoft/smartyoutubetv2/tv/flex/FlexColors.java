@@ -16,20 +16,39 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  * The colors Flex draws with, taken from whichever color scheme is active.
  */
 public class FlexColors {
-    private static final int LIGHT = 0xFFF7F4EF;
+    static final int LIGHT = 0xFFF7F4EF;
     private static final int DARK = 0xFF14110D;
     private static ColorScheme sScheme;
     public final int background;
     public final int accent;
     public final int onAccent;
-    public final int text = LIGHT;
-    public final int dimText = 0xFFC3BDB5;
-    public final int chip = 0xFF25222A;
+    public final int text;
+    public final int dimText;
+    /** The smaller text on cards */
+    public final int details;
+    /** Something turned off */
+    public final int offText;
+    public final int chip;
+    /** Lines in Customize home */
+    public final int panel;
+    /** A touch different from the background, whatever that is */
+    public final int tile;
+    public final int side;
+    public final boolean light;
 
     private FlexColors(int background, int accent) {
         this.background = background;
+        this.light = brightness(background) > 0.5f;
+        this.text = light ? 0xFF0F0F0F : LIGHT;
+        this.dimText = light ? 0xFF606060 : 0xFFC3BDB5;
+        this.details = light ? 0xFF606060 : 0xFFB3ADA5;
+        this.offText = light ? 0xFF767676 : 0xFFA09A92;
+        this.chip = light ? 0xFFEBEBEB : 0xFF25222A;
+        this.panel = light ? 0xFFF2F2F2 : 0xFF1C1A20;
+        this.tile = light ? 0x0D000000 : 0x0FFFFFFF;
+        this.side = light ? 0x0D000000 : 0x14FFFFFF;
         // The OLED schemes use a see-through accent that can't be read as text
-        this.accent = Color.alpha(accent) == 255 && brightness(accent) > 0.2f ? accent : LIGHT;
+        this.accent = Color.alpha(accent) == 255 && brightness(accent) > 0.2f ? accent : text;
         this.onAccent = brightness(this.accent) > 0.45f ? DARK : Color.WHITE;
     }
 

@@ -4,6 +4,9 @@
     <color name="flex_panel">#1C1A20</color>
     <color name="flex_accent">#FF3344</color>
     <color name="flex_accent_soft">#80FF3344</color>
+    <color name="flex_text">#F7F4EF</color>
+    <color name="flex_field">#1C1A20</color>
+    <color name="flex_field_focused">#25222A</color>
 
     <dimen name="flex_top_bar">68dp</dimen>
     <dimen name="flex_side_bar">216dp</dimen>
@@ -36,7 +39,11 @@
     <!-- Row titles are dimmed to half by default -->
     <item name="lb_browse_header_unselect_alpha" type="fraction">85%</item>
 
-    <style name="App.Theme.Flex.Browse" parent="App.Theme.DarkGrey.Browse">
+    <!-- values-mcc999 has the light versions of these two -->
+    <style name="App.Theme.Flex.Browse" parent="App.Theme.Flex.Browse.Base" />
+    <style name="App.Theme.Flex.Preferences" parent="App.Theme.Flex.Preferences.Base" />
+
+    <style name="App.Theme.Flex.Browse.Base" parent="App.Theme.DarkGrey.Browse">
         <item name="android:windowBackground">@color/flex_background</item>
         <item name="brandColor">@color/flex_panel</item>
         <item name="brandAccentColor">@color/flex_accent</item>
@@ -59,7 +66,7 @@
         <item name="cardSelectedBackground">@color/flex_accent</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
     </style>
-    <style name="App.Theme.Flex.Preferences" parent="App.Theme.DarkGrey.Preferences">
+    <style name="App.Theme.Flex.Preferences.Base" parent="App.Theme.DarkGrey.Preferences">
         <item name="android:colorPrimary" tools:targetApi="21">@color/flex_panel</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/flex_accent</item>
     </style>
@@ -78,7 +85,7 @@
     <style name="FlexRowHeader" parent="Widget.Leanback.Row.Header">
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">15sp</item>
-        <item name="android:textColor">#F7F4EF</item>
+        <item name="android:textColor">@color/flex_text</item>
     </style>
     <style name="ProgressBarHorizontal.Flex" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/flex_progress</item>

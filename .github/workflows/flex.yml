@@ -142,7 +142,7 @@ jobs:
       - name: Try the update on an emulator
         if: needs.plan.outputs.changed == 'true'
         env:
-          TESTS: screens menuEdits extras player # playing is left out: it needs a sample video from the web
+          TESTS: screens menuEdits extras player dayNight # playing is left out: it needs a sample video from the web
         run: |
           ./gradlew $LIBRARIES assembleStflexDebug assembleStflexDebugAndroidTest
           bash .github/flex/screens.sh "$RUNNER_TEMP/screens"

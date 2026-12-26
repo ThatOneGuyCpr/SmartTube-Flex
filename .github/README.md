@@ -18,3 +18,6 @@ Don't use GitHub's **Sync fork** button: its "discard commits" option would eras
 - `smarttubetv/src/stflex/`: everything Flex adds: the home screen, Customize home, colors, name and icons
 - `smarttubetv/src/androidTestStflex/`: the emulator test. On `flex-*` branches it leaves its pictures on the `flex-screens` branch.
 - `.github/flex/`: sync, check, test and release scripts. `upstream` records the SmartTube commit Flex contains.
+- `smarttubetv/src/stflex/res/values-mcc999/`: the colors of the light look. `FlexDay` decides when it's on.
+
+City positions, used for sunrise and sunset, come from [GeoNames](https://www.geonames.org), CC BY 4.0. The times are worked out on the TV; nothing is sent anywhere.

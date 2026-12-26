@@ -5,7 +5,9 @@
 
     <application
         android:name="com.liskovsoft.smartyoutubetv2.tv.flex.FlexApplication"
-        tools:replace="android:name">
+        android:appComponentFactory="com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreens"
+        tools:replace="android:name,android:appComponentFactory"
+        tools:targetApi="28">
         <!-- Keeps card pictures in memory -->
         <meta-data
             android:name="com.liskovsoft.smartyoutubetv2.tv.flex.FlexGlideModule"

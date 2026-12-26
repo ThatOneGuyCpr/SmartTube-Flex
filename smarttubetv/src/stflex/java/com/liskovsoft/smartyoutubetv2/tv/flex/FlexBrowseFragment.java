@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.flex;
 
+import android.app.Activity;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
@@ -17,6 +18,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.leanback.widget.BaseGridView;
@@ -103,6 +105,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         mRoot = (BrowseFrameLayout) inflater.inflate(R.layout.flex_browse, container, false);
         mProgressBar.setRootView(mRoot);
         setupMenu(new FlexPrefs(requireContext()).isSideMenu());
+        mRoot.getViewTreeObserver().addOnGlobalFocusChangeListener((before, after) -> FlexDay.onTouched());
         mRoot.setOnFocusSearchListener(this::searchFocus);
         mRoot.setOnChildFocusListener(new BrowseFrameLayout.OnChildFocusListener() {
             @Override
@@ -188,7 +191,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             mMenuGrid = grid;
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setGravity(Gravity.TOP);
-            panel.setBackgroundColor(0x14FFFFFF);
+            panel.setBackgroundColor(colors.side);
             panel.setPadding(margin, dp(20), margin, 0);
             panelParams.width = getResources().getDimensionPixelSize(R.dimen.flex_side_bar);
             panelParams.height = FrameLayout.LayoutParams.MATCH_PARENT;
@@ -662,6 +665,16 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     // endregion
 
     // region Customize home
+
+    static FlexBrowseFragment find(Activity activity) {
+        Fragment fragment = activity instanceof FragmentActivity ?
+                ((FragmentActivity) activity).getSupportFragmentManager().findFragmentById(R.id.main_frame) : null;
+        return fragment instanceof FlexBrowseFragment ? (FlexBrowseFragment) fragment : null;
+    }
+
+    boolean isCustomizing() {
+        return mCustomize != null;
+    }
 
     private void openCustomize() {
         if (mCustomize != null || mRoot == null) {

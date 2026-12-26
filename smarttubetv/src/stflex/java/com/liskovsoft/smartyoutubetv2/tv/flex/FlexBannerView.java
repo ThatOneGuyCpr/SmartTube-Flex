@@ -111,7 +111,8 @@ public class FlexBannerView extends FrameLayout {
         addView(mBottomShade);
         mTopShade = new View(context); // keeps the menu readable on bright artwork
         mTopShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{clear | 0xF2000000, clear | 0xB3000000, clear}));
+                mColors.light ? new int[]{clear | 0xFA000000, clear | 0xE0000000, clear}
+                        : new int[]{clear | 0xF2000000, clear | 0xB3000000, clear}));
         addView(mTopShade);
 
         mInfo = new LinearLayout(context);

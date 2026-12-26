@@ -25,6 +25,9 @@ public class FlexCardImageView extends ComplexImageView {
     @Override
     public void setBadgeColor(int color) {
         TextView badge = findViewById(R.id.extra_text_badge);
+        if (badge != null) {
+            badge.setTextColor(0xFFF1F1F1); // it's on black in the light look too
+        }
         if (mRing == null || badge == null) {
             super.setBadgeColor(color);
             return;

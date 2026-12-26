@@ -12,9 +12,17 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.smartyoutubetv2.tv.ui.main.MainApplication;
 
 public class FlexApplication extends MainApplication {
+    private static FlexApplication sInstance;
+
+    /** @return null until it has started */
+    static FlexApplication get() {
+        return sInstance;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
+        sInstance = this;
         new FlexPrefs(this).restoreCopy();
         FlexColors.install(this);
         registerActivityLifecycleCallbacks(new Screens());
@@ -43,6 +51,7 @@ public class FlexApplication extends MainApplication {
             new FlexPrefs(activity).keepCopy();
             FlexInstall.onActivityPaused(activity);
             FlexImport.onActivityPaused(activity);
+            FlexDay.onActivityPaused(activity);
         }
 
         @Override
@@ -53,6 +62,7 @@ public class FlexApplication extends MainApplication {
         public void onActivityResumed(@NonNull Activity activity) {
             FlexImport.onActivityResumed(activity);
             FlexInstall.onActivityResumed(activity);
+            FlexDay.onActivityResumed(activity);
         }
 
         @Override

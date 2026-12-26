@@ -4,7 +4,9 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.os.Build;
 import android.text.TextUtils;
+import android.text.format.DateFormat;
 import android.view.ContextThemeWrapper;
 import android.view.FocusFinder;
 import android.view.Gravity;
@@ -33,6 +35,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -60,6 +63,8 @@ class FlexCustomizeView extends FrameLayout {
     private static final int[] VIDEO_NAMES = {R.string.flex_off, R.string.flex_preview_muted, R.string.flex_preview_sound};
     private static final int[] SECONDS = {15, 30, 60, 0};
     private static final int[] DAYS = {3, 7, 14, 30, 0};
+    private static final int[] DAY_MODES = {FlexDay.SUN, FlexDay.TIMES, FlexDay.LIGHT, FlexDay.DARK};
+    private static final int[] DAY_NAMES = {R.string.flex_day_sun, R.string.flex_day_times, R.string.flex_day_light, R.string.flex_day_dark};
     private final FlexColors mColors;
     private final FlexPrefs mPrefs;
     private final MainUIData mData;
@@ -97,6 +102,12 @@ class FlexCustomizeView extends FrameLayout {
     private boolean mPlayerSleep;
     private boolean mPlayerThin;
     private boolean mAmbient;
+    private int mDayMode;
+    private int mDayStart;
+    private int mDayEnd;
+    private FlexDay.Place mPlace;
+    private String mGuess; // the city that the time zone suggests
+    private final String mDayBefore;
 
     private static class MenuItem {
         final int id;
@@ -159,6 +170,11 @@ class FlexCustomizeView extends FrameLayout {
         mPlayerSleep = mPrefs.isPlayerSleepButton();
         mPlayerThin = mPrefs.isPlayerBarThin();
         mAmbient = mPrefs.isAmbient();
+        mDayMode = mPrefs.getDayMode();
+        mDayStart = mPrefs.getDayStart();
+        mDayEnd = mPrefs.getDayEnd();
+        mPlace = mPrefs.getPlace();
+        mDayBefore = dayKey();
 
         setBackgroundColor(mColors.background);
         setClickable(true); // touches don't fall through
@@ -372,6 +388,7 @@ class FlexCustomizeView extends FrameLayout {
                         });
                 break;
             case TAB_COLORS:
+                addDay();
                 for (ColorScheme scheme : mData.getColorSchemes()) {
                     Entry entry = new Entry(scheme, getString(scheme.nameResId));
                     entry.value = () -> scheme == mScheme ? getString(R.string.flex_on) : "";
@@ -393,6 +410,61 @@ class FlexCustomizeView extends FrameLayout {
         mList.setSelectedPosition(0);
         updateHint();
         updatePreview(null);
+    }
+
+    /** Day and night, which only Flex's own colors have */
+    private void addDay() {
+        if (Build.VERSION.SDK_INT < 28) {
+            return;
+        }
+        choice(getString(R.string.flex_day), () -> getString(DAY_NAMES[indexOf(DAY_MODES, mDayMode)]), () -> {
+            mDayMode = next(DAY_MODES, mDayMode);
+            refreshTab(0);
+        });
+        if (mDayMode == FlexDay.TIMES) {
+            choice(getString(R.string.flex_day_start), () -> FlexDay.format(getContext(), mDayStart), () ->
+                    FlexDay.pickTime(getContext(), getString(R.string.flex_day_start), mDayStart, minutes -> {
+                        mDayStart = minutes;
+                        refreshTab(1);
+                    }));
+            choice(getString(R.string.flex_day_end), () -> FlexDay.format(getContext(), mDayEnd), () ->
+                    FlexDay.pickTime(getContext(), getString(R.string.flex_day_end), mDayEnd, minutes -> {
+                        mDayEnd = minutes;
+                        refreshTab(2);
+                    }));
+        } else if (mDayMode == FlexDay.SUN) {
+            choice(getString(R.string.flex_day_place), this::placeName, () ->
+                    FlexDay.pickPlace(getContext(), placeName(), place -> {
+                        mPlace = place;
+                        refreshTab(1);
+                    }));
+        }
+    }
+
+    private String placeName() {
+        if (mPlace != null) {
+            return mPlace.name;
+        }
+        if (mGuess == null) {
+            FlexDay.Place guess = FlexDay.guessPlace(getContext());
+            mGuess = guess != null ? guess.name : getString(R.string.flex_day_place_none);
+        }
+        return mGuess;
+    }
+
+    /** Lines come and go with the choice above them */
+    private void refreshTab(int position) {
+        boolean focused = mList.hasFocus();
+        mTab = -1;
+        showTab(TAB_COLORS);
+        mList.setSelectedPosition(position);
+        if (focused) {
+            mList.requestFocus();
+        }
+    }
+
+    private String dayKey() {
+        return mDayMode + " " + mDayStart + " " + mDayEnd + " " + mPlace;
     }
 
     private void addRow(Video item) {
@@ -462,22 +534,41 @@ class FlexCustomizeView extends FrameLayout {
     private void updateHint(Entry focused) {
         boolean own = focused != null && focused.source instanceof FlexPrefs.Row
                 && ((FlexPrefs.Row) focused.source).key.startsWith(FlexPrefs.ROW_OWN_PREFIX);
+        if (mTab == TAB_COLORS && Build.VERSION.SDK_INT >= 28 && (focused == null || focused.source == null)) {
+            mHint.setText(dayHint());
+            return;
+        }
         mHint.setText(mMoving != null ? R.string.flex_hint_moving : own ? R.string.flex_hint_own :
                 (mTab == TAB_ROWS || mTab == TAB_MENU) && (focused == null || focused.source != null) ? R.string.flex_hint_move :
                 mTab == TAB_PLAYER ? R.string.flex_hint_player : R.string.flex_hint_change);
     }
 
+    private String dayHint() {
+        if (mDayMode != FlexDay.SUN && mDayMode != FlexDay.TIMES) {
+            return getString(R.string.flex_hint_day);
+        }
+        FlexDay.Place place = mPlace != null ? mPlace : FlexDay.guessPlace(getContext());
+        Date[] times = mDayMode == FlexDay.SUN && place != null ? FlexDay.sunTimes(place, System.currentTimeMillis()) : null;
+        java.text.DateFormat format = DateFormat.getTimeFormat(getContext());
+        return mDayMode == FlexDay.TIMES || times == null ? getString(R.string.flex_hint_day)
+                : getContext().getString(R.string.flex_hint_sun, format.format(times[0]), format.format(times[1]));
+    }
+
     private void updatePreview(Entry focused) {
         FlexPreviewView.State state = new FlexPreviewView.State();
         ColorScheme scheme = mScheme;
-        if (mTab == TAB_COLORS && focused != null) {
+        if (mTab == TAB_COLORS && focused != null && focused.source != null) {
             scheme = (ColorScheme) focused.source; // try it on while it's in focus
         }
-        FlexColors colors = FlexColors.from(new ContextThemeWrapper(getContext(),
+        boolean light = FlexDay.isLight(getContext(), mDayMode, mDayStart, mDayEnd, mPlace, System.currentTimeMillis());
+        FlexColors colors = FlexColors.from(new ContextThemeWrapper(FlexDay.context(getContext(), light),
                 scheme.browseThemeResId > 0 ? scheme.browseThemeResId : R.style.App_Theme_Leanback_Browse));
         state.background = colors.background;
         state.accent = colors.accent;
-        state.side = mSide;
+        state.text = colors.text;
+        state.dimText = colors.dimText;
+        state.side = colors.side;
+        state.sideMenu = mSide;
         state.rounded = mCorners;
         state.twoLines = mSubtitleLines;
         state.cardScale = mScale;
@@ -628,7 +719,8 @@ class FlexCustomizeView extends FrameLayout {
     boolean needsRecreate() {
         return mOutline != mPrefs.isCardOutline() || !mFont.equals(mPrefs.getFont())
                 || mBannerVideo != mPrefs.getBannerVideo() || mBannerSeconds != mPrefs.getBannerSeconds()
-                || mContinueDays != mPrefs.getContinueDays() || mCatchUpChanged || isDataChanged();
+                || mContinueDays != mPrefs.getContinueDays() || mCatchUpChanged
+                || !mDayBefore.equals(dayKey()) || isDataChanged();
     }
 
     private boolean isDataChanged() {
@@ -655,6 +747,9 @@ class FlexCustomizeView extends FrameLayout {
         mPrefs.setPlayerSleepButton(mPlayerSleep);
         mPrefs.setPlayerBarThin(mPlayerThin);
         mPrefs.setAmbient(mAmbient);
+        if (!mDayBefore.equals(dayKey())) {
+            mPrefs.setDay(mDayMode, mDayStart, mDayEnd, mPlace);
+        }
         if (isMenuChanged()) {
             saveMenu();
         }
@@ -758,7 +853,7 @@ class FlexCustomizeView extends FrameLayout {
             view.setGravity(Gravity.CENTER_VERTICAL);
             view.setPadding(dp(14), 0, dp(14), 0);
             view.setBackground(FlexUi.states(FlexUi.shape(mColors.accent, dp(9)),
-                    FlexUi.shape(0xFF1C1A20, dp(9)), FlexUi.shape(0xFF1C1A20, dp(9))));
+                    FlexUi.shape(mColors.panel, dp(9)), FlexUi.shape(mColors.panel, dp(9))));
             view.setFocusable(true);
             view.setFocusableInTouchMode(true);
             view.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
@@ -810,7 +905,7 @@ class FlexCustomizeView extends FrameLayout {
 
         private void paint() {
             boolean off = mEntry != null && getString(R.string.flex_off).contentEquals(mValue.getText());
-            int color = itemView.isFocused() ? mColors.onAccent : off ? 0xFFA09A92 : mColors.text;
+            int color = itemView.isFocused() ? mColors.onAccent : off ? mColors.offText : mColors.text;
             mLabel.setTextColor(color);
             mValue.setTextColor(color);
             mGrip.setColor(color);

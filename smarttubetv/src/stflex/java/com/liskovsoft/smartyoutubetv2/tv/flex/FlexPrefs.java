@@ -62,6 +62,10 @@ public class FlexPrefs {
     private static final String KEY_PLAYER_LABELS = "flex_player_labels";
     private static final String KEY_PLAYER_SLEEP = "flex_player_sleep";
     private static final String KEY_PLAYER_BAR_THIN = "flex_player_bar_thin";
+    private static final String KEY_DAY_MODE = "flex_day_mode";
+    private static final String KEY_DAY_START = "flex_day_start";
+    private static final String KEY_DAY_END = "flex_day_end";
+    private static final String KEY_DAY_PLACE = "flex_day_place";
     private static final String PREFIX = "flex_";
     public static final String FONT_SORA = "sora";
     public static final String FONT_FIGTREE = "figtree";
@@ -275,6 +279,30 @@ public class FlexPrefs {
             result.append(item.toString().replace('\n', ' ')).append('\n');
         }
         mPrefs.edit().putString(KEY_OWN_ROWS, result.toString()).apply();
+    }
+
+    /** One of the FlexDay constants */
+    int getDayMode() {
+        return mPrefs.getInt(KEY_DAY_MODE, FlexDay.SUN);
+    }
+
+    /** Minutes since midnight */
+    int getDayStart() {
+        return mPrefs.getInt(KEY_DAY_START, 7 * 60);
+    }
+
+    int getDayEnd() {
+        return mPrefs.getInt(KEY_DAY_END, 19 * 60);
+    }
+
+    /** @return null to go by the time zone */
+    FlexDay.Place getPlace() {
+        return FlexDay.Place.from(mPrefs.getString(KEY_DAY_PLACE, null));
+    }
+
+    void setDay(int mode, int start, int end, FlexDay.Place place) {
+        mPrefs.edit().putInt(KEY_DAY_MODE, mode).putInt(KEY_DAY_START, start).putInt(KEY_DAY_END, end)
+                .putString(KEY_DAY_PLACE, place != null ? place.toString() : null).apply();
     }
 
     public boolean isAmbient() {

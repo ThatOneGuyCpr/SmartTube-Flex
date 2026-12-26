@@ -80,6 +80,7 @@ public class FlexScreensTest {
         mTest = InstrumentationRegistry.getInstrumentation();
         mContext = mTest.getTargetContext();
         PreferenceManager.getDefaultSharedPreferences(mContext).edit().clear().commit();
+        new FlexPrefs(mContext).setDay(FlexDay.DARK, 7 * 60, 19 * 60, null); // the same at any hour
         mTest.runOnMainSync(() -> {
             VideoStateService states = VideoStateService.instance(mContext);
             states.clear();
@@ -413,13 +414,17 @@ public class FlexScreensTest {
     @Test
     public void playing() {
         FlexBrowseFragment browse = browse();
-        mTest.runOnMainSync(() -> browse.selectSection(7, true)); // Music
-        sleep(6_000);
-        press(KeyEvent.KEYCODE_DPAD_RIGHT);
-        sleep(800);
-        press(KeyEvent.KEYCODE_DPAD_CENTER);
-        sleep(5_000);
         PlaybackPresenter presenter = PlaybackPresenter.instance(mContext);
+        mTest.runOnMainSync(() -> browse.selectSection(7, true)); // Music
+        for (int i = 0; i < 4 && presenter.getView() == null; i++) { // YouTube can take its time with the section
+            sleep(6_000);
+            shot("50-section-" + i);
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(800);
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(5_000);
+        }
+        assertNotNull("The player should have opened", presenter.getView());
         long[] duration = new long[1];
         List<?> controllers = (List<?>) Helpers.getField(presenter, "mEventListeners");
         assertNotNull(controllers);
@@ -540,6 +545,7 @@ public class FlexScreensTest {
         }
         assertEquals(keys.indexOf(FlexPrefs.ROW_CONTINUE) + 1, keys.indexOf(FlexPrefs.ROW_CATCH_UP));
         PreferenceManager.getDefaultSharedPreferences(mContext).edit().clear().commit();
+        new FlexPrefs(mContext).setDay(FlexDay.DARK, 7 * 60, 19 * 60, null);
 
         mTest.runOnMainSync(() -> SearchPresenter.instance(mActivity).startSearch(null));
         sleep(4_000);
@@ -800,6 +806,177 @@ public class FlexScreensTest {
         shot("84-second-channel");
         press(KeyEvent.KEYCODE_BACK);
         sleep(1_500);
+    }
+
+    /** The light look, and when it's on */
+    @Test
+    public void dayNight() {
+        // Sunrise and sunset in Miami on December 26, 2026: 7:05 AM and 5:37 PM
+        java.util.TimeZone zone = java.util.TimeZone.getDefault();
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/New_York"));
+            List<FlexDay.Place> places = FlexDay.places(mContext);
+            FlexDay.Place miami = null;
+            for (FlexDay.Place place : places) {
+                miami = place.name.equals("Miami, FL") ? place : miami;
+            }
+            assertNotNull(miami);
+            assertEquals("New York, NY", places.get(0).name);
+            assertEquals(miami.toString(), FlexDay.Place.from(miami.toString()).toString());
+            long day = 1_798_300_800_000L; // 11 AM there
+            java.util.Date[] times = FlexDay.sunTimes(miami, day);
+            java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
+            assertEquals("07:06 17:38", format.format(times[0]) + " " + format.format(times[1]));
+            assertTrue(FlexDay.isLight(mContext, FlexDay.SUN, 0, 0, miami, day));
+            assertFalse(FlexDay.isLight(mContext, FlexDay.SUN, 0, 0, miami, day + 7 * 3_600_000L));
+            assertTrue(FlexDay.isLight(mContext, FlexDay.TIMES, 9 * 60, 13 * 60, null, day));
+            assertFalse(FlexDay.isLight(mContext, FlexDay.TIMES, 13 * 60, 9 * 60, null, day));
+            assertTrue("Past midnight", FlexDay.isBetween(30, 20 * 60, 60));
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("US/Eastern")); // the same under an old name
+            assertFalse(FlexDay.places(mContext).isEmpty());
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("GMT"));
+            assertFalse(FlexDay.places(mContext).isEmpty());
+            for (FlexDay.Place place : FlexDay.places(mContext)) {
+                assertTrue(place.name, Math.abs(place.longitude) < 35);
+            }
+        } finally {
+            java.util.TimeZone.setDefault(zone);
+        }
+        assertFalse(FlexDay.isLightScreen(mActivity));
+
+        // Every screen
+        new FlexPrefs(mContext).setDay(FlexDay.LIGHT, 7 * 60, 19 * 60, null);
+        launch();
+        assertTrue(FlexDay.isLightScreen(mActivity));
+        fillHome();
+        shot("100-light-home");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(1_500);
+        shot("101-light-second-row");
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("102-light-video-menu");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(800);
+        shot("103-light-banner");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(800);
+        shot("104-light-menu");
+        openSettings();
+        shot("105-light-settings");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        shot("106-light-customize");
+        for (int i = 0; i < 3; i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(400);
+        }
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // always light, always dark
+        sleep(500);
+        shot("107-light-colors-dark");
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // the sun
+        sleep(500);
+        shot("108-light-colors-sun");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("109-light-cities");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("110-light-city-picked");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // times
+        sleep(500);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("111-light-times");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("112-light-time-picked");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(4_000);
+        FlexPrefs prefs = new FlexPrefs(mContext);
+        assertEquals(FlexDay.TIMES, prefs.getDayMode());
+        assertEquals(7 * 60 + 15, prefs.getDayStart());
+        assertNotNull(prefs.getPlace());
+
+        // SmartTube's own screens
+        prefs.setDay(FlexDay.LIGHT, 7 * 60, 19 * 60, null);
+        prefs.setSideMenu(true);
+        launch();
+        fillHome();
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(1_000);
+        shot("113-light-side-menu");
+        prefs.setSideMenu(false);
+        prefs.setCardOutline(false);
+        launch();
+        fillHome();
+        shot("113b-light-filled");
+        openSettings();
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        shot("113c-light-filled-settings");
+        prefs.setCardOutline(true);
+        launch();
+        mTest.runOnMainSync(() -> SearchPresenter.instance(mActivity).startSearch("blender"));
+        sleep(9_000);
+        shot("114-light-search");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_500);
+        mTest.runOnMainSync(() -> ChannelPresenter.instance(mActivity).openChannel("UCSMOQeBJ2RAnuFungnQOxLg"));
+        sleep(9_000);
+        shot("115-light-channel");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_500);
+        mTest.runOnMainSync(() -> com.liskovsoft.smartyoutubetv2.common.app.presenters.SignInPresenter.instance(mActivity).start());
+        sleep(6_000);
+        shot("116-light-sign-in");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_500);
+        mTest.runOnMainSync(() -> com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.PlayerSettingsPresenter.instance(mActivity).show());
+        sleep(2_000);
+        shot("117-light-settings-dialog");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        shot("118-light-settings-dialog-in");
+        press(KeyEvent.KEYCODE_BACK);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+
+        // The player and what opens over it stay dark
+        mTest.runOnMainSync(() -> PlaybackPresenter.instance(mActivity).openVideo(video(0)));
+        sleep(6_000);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        shot("119-light-player");
+        mTest.runOnMainSync(() -> com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.PlayerSettingsPresenter.instance(mContext).show());
+        sleep(2_000);
+        shot("120-light-player-dialog");
+
+        // It changes over by itself, once nobody has touched anything for a while
+        launch();
+        fillHome();
+        assertTrue(FlexDay.isLightScreen(mActivity));
+        Instrumentation.ActivityMonitor next = mTest.addMonitor(BrowseActivity.class.getName(), null, false);
+        prefs.setDay(FlexDay.DARK, 7 * 60, 19 * 60, null);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(10_000);
+        assertEquals("Not while it's in use", 0, next.getHits());
+        android.app.Activity dark = next.waitForActivityWithTimeout(70_000);
+        assertNotNull("It should have changed over", dark);
+        assertFalse(FlexDay.isLightScreen(dark));
+        mActivity = (FragmentActivity) dark;
+        sleep(5_000);
+        fillHome();
+        assertTrue(contentHasFocus());
+        shot("121-back-to-dark");
     }
 
     /** Cards that have scrolled into view should have their pictures right away. */

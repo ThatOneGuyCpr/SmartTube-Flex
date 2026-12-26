@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The light look. See FlexDay for how a screen gets to use this. Close to YouTube's own: white, near-black text. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="flex_background">#FFFFFF</color>
+    <color name="flex_panel">#F2F2F2</color>
+    <color name="flex_accent">#E0152D</color>
+    <color name="flex_accent_soft">#80E0152D</color>
+    <color name="flex_text">#0F0F0F</color>
+    <color name="flex_field">#F2F2F2</color>
+    <color name="flex_field_focused">#FFFFFF</color>
+
+    <!-- SmartTube's -->
+    <color name="card_default_text">#0F0F0F</color>
+    <color name="card_selected_text_grey">#FFFFFF</color>
+    <color name="card_selected_background_white">#E0152D</color>
+    <color name="orb_color">#EBEBEB</color>
+    <color name="orb_bright_color">#D5D5D5</color>
+    <color name="orb_icon_color">#0F0F0F</color>
+
+    <!-- Leanback's -->
+    <color name="lb_search_bar_text">#0F0F0F</color>
+    <color name="lb_search_bar_text_speech_mode">#0F0F0F</color>
+    <color name="lb_search_bar_hint">#606060</color>
+    <color name="lb_search_bar_hint_speech_mode">#606060</color>
+    <color name="lb_browse_title_color">#0F0F0F</color>
+    <color name="lb_browse_header_color">#0F0F0F</color>
+    <color name="lb_browse_header_description_color">#606060</color>
+    <color name="lb_basic_card_title_text_color">#0F0F0F</color>
+    <color name="lb_basic_card_content_text_color">#606060</color>
+    <color name="lb_error_background_color_opaque">#FFFFFF</color>
+    <color name="lb_error_background_color_translucent">#E6FFFFFF</color>
+    <color name="lb_error_message">#606060</color>
+    <color name="lb_guidedactions_background">#F2F2F2</color>
+    <color name="lb_guidedactions_background_dark">#E5E5E5</color>
+    <color name="lb_guidedactions_item_unselected_text_color">#0F0F0F</color>
+    <color name="lb_list_item_unselected_text_color">#0F0F0F</color>
+    <color name="lb_view_dim_mask_color">#FFFFFF</color>
+    <color name="lb_preference_decor_list_background">#FFFFFF</color>
+    <color name="lb_preference_item_category_text_color">#C00F24</color>
+    <color name="lb_preference_item_primary_text_color_default">#0F0F0F</color>
+    <color name="lb_preference_item_primary_text_color_disabled">#610F0F0F</color>
+    <color name="lb_preference_item_secondary_text_color_default">#606060</color>
+    <color name="lb_preference_item_secondary_text_color_disabled">#61606060</color>
+
+    <style name="App.Theme.Flex.Browse" parent="App.Theme.Flex.Browse.Base">
+        <item name="android:textColorPrimary">@color/flex_light_primary</item>
+        <item name="android:textColorSecondary">@color/flex_light_secondary</item>
+        <item name="android:textColorTertiary">@color/flex_light_secondary</item>
+        <item name="android:textColorHint">#606060</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:colorForeground">#0F0F0F</item>
+        <item name="android:colorControlNormal" tools:targetApi="21">#606060</item>
+        <item name="android:colorControlHighlight" tools:targetApi="21">#1F000000</item>
+        <!-- Views read these from the theme too. Cards are see-through, so a shadow would show as a gray box. -->
+        <item name="android:outlineAmbientShadowColor" tools:targetApi="28">#00000000</item>
+        <item name="android:outlineSpotShadowColor" tools:targetApi="28">#00000000</item>
+    </style>
+    <style name="App.Theme.Flex.Preferences" parent="App.Theme.Flex.Preferences.Base">
+        <item name="android:textColorPrimary">@color/flex_light_primary</item>
+        <item name="android:textColorSecondary">@color/flex_light_secondary</item>
+        <item name="android:textColorTertiary">@color/flex_light_secondary</item>
+        <item name="android:textColorHint">#606060</item>
+        <item name="android:colorForeground">#0F0F0F</item>
+        <item name="android:colorControlNormal" tools:targetApi="21">#606060</item>
+        <item name="android:colorControlHighlight" tools:targetApi="21">#1F000000</item>
+    </style>
+
+    <!-- Leanback's own, with dark text -->
+    <style name="Widget.Leanback.GuidanceBreadcrumbStyle">
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_toEndOf">@id/guidance_icon</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">#606060</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:gravity">start</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+    <style name="Widget.Leanback.GuidanceDescriptionStyle">
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:layout_below">@id/guidance_title</item>
+        <item name="android:layout_toEndOf">@id/guidance_icon</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_alignWithParentIfMissing">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:gravity">start</item>
+        <item name="android:maxLines">6</item>
+        <item name="android:textColor">#606060</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+    <style name="Widget.Leanback.GuidanceTitleStyle">
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:layout_below">@id/guidance_breadcrumb</item>
+        <item name="android:layout_toEndOf">@id/guidance_icon</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_centerVertical">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:gravity">start</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textColor">#0F0F0F</item>
+        <item name="android:textSize">36sp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:paddingTop">2dp</item>
+    </style>
+</resources>

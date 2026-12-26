@@ -89,4 +89,15 @@
     <string name="flex_no_limit">No limit</string>
     <string name="flex_catch_up_channels">Catch me up channels</string>
     <string name="flex_catch_up_leave_out">Leave %s out of Catch me up</string>
+    <string name="flex_day">Day and night</string>
+    <string name="flex_day_sun">Sunrise to sunset</string>
+    <string name="flex_day_times">At set times</string>
+    <string name="flex_day_light">Always light</string>
+    <string name="flex_day_dark">Always dark</string>
+    <string name="flex_day_start">Light from</string>
+    <string name="flex_day_end">Dark from</string>
+    <string name="flex_day_place">Nearest city</string>
+    <string name="flex_day_place_none">Choose</string>
+    <string name="flex_hint_day">Light and dark belong to the Flex colors. Videos always play on black.</string>
+    <string name="flex_hint_sun">Today: light from %1$s, dark from %2$s. Goes with the Flex colors.</string>
 </resources>

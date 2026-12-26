@@ -1,6 +1,11 @@
 name: Flex screens
 
-# Tries the interface on an emulator and keeps the pictures on the flex-screens branch.
+# Tries the interface on emulators and keeps the pictures on the flex-screens branch.
+#
+# In the commit message:
+#   [tests: dayNight screens]  only these, while working on something
+#   [libraries]                writes the list of approved libraries anew. It ends up next to the pictures.
+# Without the first, everything runs. Code that passes that may be released (see tested.txt on flex-screens).
 on:
   push:
     branches: [ "flex-**", "!flex-screens" ]
@@ -14,17 +19,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Runs SmartTube's code, so it can't change anything here
-  screens:
+  # The jobs up to the last one run SmartTube's code, so they can't change anything here
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
     permissions:
       contents: read
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+      full: ${{ steps.groups.outputs.full }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           submodules: recursive
           persist-credentials: false
+
+      - name: Pick the tests
+        id: groups
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          tests="$(grep -oP '\[tests:\K[A-Za-z ]+(?=\])' <<< "$MESSAGE" | head -n 1 || true)"
+          echo "groups=$(python3 .github/flex/groups.py $tests)" >> "$GITHUB_OUTPUT"
+          [ -n "$tests" ] && full=false || full=true
+          echo "full=$full" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
         with:
@@ -32,53 +50,132 @@ jobs:
           distribution: temurin
           cache: gradle
 
-      # With [libraries] in the commit message, the list of approved libraries is written anew
-      # and ends up next to the pictures.
       - name: Build
         env:
           LIBRARIES: ${{ contains(github.event.head_commit.message, '[libraries]') && '--write-verification-metadata sha256 assembleStflexRelease' || '' }}
         run: |
-          mkdir -p "$RUNNER_TEMP/screens"
+          mkdir -p "$RUNNER_TEMP/build" "$RUNNER_TEMP/apps"
           set -o pipefail
           chmod +x gradlew
-          bash .github/flex/fixes.sh apply | tee "$RUNNER_TEMP/screens/fixes.txt"
-          ./gradlew $LIBRARIES lintVitalStflexRelease assembleStflexDebug assembleStflexDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/screens/build.txt"
-          if [ -n "$LIBRARIES" ]; then cp gradle/verification-metadata.xml "$RUNNER_TEMP/screens/"; fi
-
-      - name: Try it on an emulator
-        run: bash .github/flex/screens.sh "$RUNNER_TEMP/screens"
+          bash .github/flex/fixes.sh apply | tee "$RUNNER_TEMP/build/fixes.txt"
+          ./gradlew $LIBRARIES assembleStflexDebug assembleStflexDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/build.txt"
+          if [ -n "$LIBRARIES" ]; then cp gradle/verification-metadata.xml "$RUNNER_TEMP/build/"; fi
+          bash .github/flex/test-apps.sh "$RUNNER_TEMP/apps"
 
       - name: Sum up
         if: always()
         run: |
-          cd "$RUNNER_TEMP/screens"
-          grep -v "Multiple substitutions" build.txt | grep -E "[Ee]rror:|^e: |FAILED|What went wrong|verification" -A4 | tail -n 300 > build-problems.txt || true
-          rm -f build.txt
-          echo "$GITHUB_SHA" > commit.txt
+          grep -v "Multiple substitutions" "$RUNNER_TEMP/build.txt" | grep -E "[Ee]rror:|^e: |FAILED|What went wrong|verification" -A4 | tail -n 300 > "$RUNNER_TEMP/build/build-problems.txt" || true
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: screens
+          name: results-build
+          path: ${{ runner.temp }}/build
+          retention-days: 3
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: apps
+          path: ${{ runner.temp }}/apps
+          retention-days: 1
+
+  # What only a release goes through. Next to the tests, so that nobody waits for it.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: gradle
+      - name: Check it like a release
+        run: |
+          mkdir -p "$RUNNER_TEMP/check"
+          set -o pipefail
+          chmod +x gradlew
+          bash .github/flex/fixes.sh apply
+          ./gradlew lintVitalStflexRelease 2>&1 | tee "$RUNNER_TEMP/check.txt"
+      - name: Sum up
+        if: failure()
+        run: grep -E "[Ee]rror:|FAILED|What went wrong|verification" -A4 "$RUNNER_TEMP/check.txt" | tail -n 300 > "$RUNNER_TEMP/check/release-problems.txt" || true
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: results-check
+          path: ${{ runner.temp }}/check
+          retention-days: 3
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: ${{ fromJSON(needs.build.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apps
+          path: ${{ runner.temp }}/apps
+      - name: Try it on an emulator
+        env:
+          TESTS: ${{ matrix.tests }}
+        run: bash .github/flex/screens.sh "$RUNNER_TEMP/apps" "$RUNNER_TEMP/screens"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: results-test-${{ strategy.job-index }}
           path: ${{ runner.temp }}/screens
           retention-days: 3
 
   keep:
-    needs: screens
-    if: always() && needs.screens.result != 'cancelled'
+    needs: [ build, check, test ]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PASSED: ${{ needs.build.outputs.full == 'true' && needs.build.result == 'success' && needs.check.result == 'success' && needs.test.result == 'success' }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: screens
-          path: ${{ runner.temp }}/screens
+          pattern: results-*
+          path: ${{ runner.temp }}/results
       - name: Keep the pictures
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          cd "$RUNNER_TEMP/screens"
-          rm -rf .github .git
+          mkdir -p "$RUNNER_TEMP/screens/shots"; cd "$RUNNER_TEMP/screens"
+          for from in "$RUNNER_TEMP"/results/results-*/; do
+            name="$(basename "$from")"; name="${name#results-}"
+            if [ -d "$from/shots" ]; then cp "$from"/shots/* shots/; fi
+            for file in "$from"/*; do
+              [ -f "$file" ] || continue
+              case "$name/$(basename "$file")" in
+                test-*/result.txt) cat "$file" >> result.txt ;;
+                test-*/logcat.txt|test-*/emulator.txt|test-*/avd.txt|test-*/size.txt) cp "$file" "$name-$(basename "$file")" ;;
+                *) cp "$file" . ;;
+              esac
+            done
+          done
+          echo "$GITHUB_SHA" > commit.txt
+          # The last versions of the code that passed everything
+          gh api "repos/$GITHUB_REPOSITORY/contents/tested.txt?ref=flex-screens" -H "Accept: application/vnd.github.raw" > tested.txt 2>/dev/null || : > tested.txt
+          if [ "$PASSED" = true ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha >> tested.txt
+            tail -n 30 tested.txt > tested.new; mv tested.new tested.txt
+          fi
           git init -q -b flex-screens
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

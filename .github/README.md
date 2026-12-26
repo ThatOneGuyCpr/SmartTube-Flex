@@ -1,4 +1,4 @@
-# SmartTube-Flex
+# SmartTube+
 
 An unofficial fork of [SmartTube](https://github.com/yuliskov/SmartTube) for Android TV with a redesigned interface. The player engine, YouTube support and settings come from SmartTube, by Yuriy Liskov and contributors, under the [MIT license](../LICENSE). Please report Flex problems here, not to SmartTube.
 
@@ -7,6 +7,8 @@ It installs next to the official app and updates itself from this repo's [releas
 ## How it stays current
 
 The [Flex workflow](workflows/flex.yml) checks for a new SmartTube version every day, merges it, builds it, tries it on an emulator and publishes a release. If any of that fails, nothing is published and the last good release stays up.
+
+SmartTube's code is built apart from the signing key. An update that brings new libraries, permissions or build changes waits until it's approved: a comment on the latest commit says what's new and gives a code, which goes into **Run workflow** on the Actions tab.
 
 Don't use GitHub's **Sync fork** button: its "discard commits" option would erase the Flex changes. To check for an update right away, run the workflow by hand from the Actions tab.
 

@@ -232,7 +232,7 @@ jobs:
         run: |
           python3 .github/flex/release.py "$RUNNER_TEMP/signed" "$VERSION" "$CODE" "v$VERSION"
           gh release create "v$VERSION" "$RUNNER_TEMP"/signed/*.apk flex.json \
-            --target "$(git rev-parse HEAD)" --title "SmartTube-Flex $VERSION" --notes-file notes.md --latest
+            --target "$(git rev-parse HEAD)" --title "SmartTube+ $VERSION" --notes-file notes.md --latest
 
   # Otherwise a daily update that keeps failing could go unnoticed
   trouble:

@@ -26,7 +26,8 @@ class FlexWatched {
     private static final long HOUR_MS = 60 * 60 * 1_000L;
     static final long DAY_MS = 24 * HOUR_MS;
     // Weeks and longer are too vague
-    private static final Pattern AGO = Pattern.compile("(\\d+) (second|minute|hour|day)s? ago");
+    private static final Pattern AGO = Pattern.compile( // both "2 days ago" and "2d ago"
+            "(\\d+) ?(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|wks?|w) ago");
     private static long sLastLookMs;
 
     /**
@@ -133,14 +134,39 @@ class FlexWatched {
         if (video.mediaItem != null && video.mediaItem.getPublishedDate() > 0) {
             return video.mediaItem.getPublishedDate();
         }
+        long age = age(video, 1); // rounded down
+        return age == -1 ? 0 : nowMs - age;
+    }
+
+    /**
+     * @param more is added to the number that's shown
+     * @return how long ago it came out, or -1 if that's unknown or more than a few weeks
+     */
+    static long age(Video video, int more) {
         CharSequence details = video.getSecondTitle();
         Matcher matcher = AGO.matcher(details != null ? details : "");
         if (!matcher.find() || matcher.group(1).length() > 3) {
-            return 0;
+            return -1;
         }
-        int count = Integer.parseInt(matcher.group(1)) + 1; // rounded down
-        String unit = matcher.group(2);
-        return nowMs - count * ("day".equals(unit) ? DAY_MS : HOUR_MS);
+        long unit;
+        switch (matcher.group(2).charAt(0)) {
+            case 's':
+                unit = 1_000L;
+                break;
+            case 'm':
+                unit = 60_000L;
+                break;
+            case 'h':
+                unit = HOUR_MS;
+                break;
+            case 'd':
+                unit = DAY_MS;
+                break;
+            default:
+                unit = 7 * DAY_MS;
+                break;
+        }
+        return (Integer.parseInt(matcher.group(1)) + more) * unit;
     }
 
     private static int indexOf(List<Video> videos, String id) {

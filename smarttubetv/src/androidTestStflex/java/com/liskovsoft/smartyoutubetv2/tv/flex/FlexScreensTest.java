@@ -497,6 +497,16 @@ public class FlexScreensTest {
         assertEquals("one", FlexRowsLoader.topChannels(Arrays.asList(
                 upload("x", "two", 0), upload("y", "one", 0), upload("z", "one", 0)), 1).get(0));
 
+        // How old a video is, the way channel pages write it
+        Video aged = new Video();
+        String[] texts = {"373K views • 2 days ago", "12K 3h ago", "5m ago", "1w ago", "1mo ago", "2 months ago", "1 year ago"};
+        long[] hours = {48, 3, 0, 7 * 24, -1, -1, -1};
+        for (int i = 0; i < texts.length; i++) {
+            aged.secondTitle = texts[i];
+            long age = FlexWatched.age(aged, 0);
+            assertEquals(texts[i], hours[i], age == -1 ? -1 : age / 3_600_000L);
+        }
+
         // Continue watching: a week at most
         long day = FlexWatched.DAY_MS;
         List<Video> history = Arrays.asList(upload("phone", "one", 0), upload("fresh", "one", now - 3 * day),
@@ -614,7 +624,7 @@ public class FlexScreensTest {
         });
         launch();
         fillHome();
-        sleep(4_000);
+        sleep(10_000); // longer if YouTube's feeds are down
         for (int i = 0; i < 3; i++) {
             press(KeyEvent.KEYCODE_DPAD_DOWN);
             sleep(1_500);

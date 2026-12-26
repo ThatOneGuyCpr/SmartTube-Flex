@@ -75,10 +75,10 @@
     <string name="flex_import_tile">Import settings</string>
     <string name="flex_import_from">Bring over your settings, menu and accounts from a backup. They replace what\'s set up here, except for Customize home. The app closes when it\'s done, so open it again.</string>
     <string name="flex_import_none">No SmartTube backup found on this TV yet.\n\n1. Open your regular SmartTube.\n2. Go to Settings, then Backup/Restore, then Local backup, and choose Backup app data.\n3. Come back here and open this again.</string>
-    <string name="flex_import_access">Turn on file access for SmartTube Flex, then press Back.</string>
-    <string name="flex_import_no_access">Flex can\'t see SmartTube\'s backup without access to files.\n\nOpen the TV\'s Settings, then Apps, Special app access, All files access, and turn on SmartTube Flex. Then come back and choose Look on this TV again. You can turn the access off afterwards.</string>
+    <string name="flex_import_access">Turn on file access for SmartTube+, then press Back.</string>
+    <string name="flex_import_no_access">SmartTube+ can\'t see SmartTube\'s backup without access to files.\n\nOpen the TV\'s Settings, then Apps, Special app access, All files access, and turn on SmartTube+. Then come back and choose Look on this TV again. You can turn the access off afterwards.</string>
     <string name="flex_import_broken">There are no settings in that backup. Try making a new one in SmartTube.</string>
-    <string name="flex_import_done">Done. Open Flex again to see your settings.</string>
+    <string name="flex_import_done">Done. Open SmartTube+ again to see your settings.</string>
     <string name="flex_import_look">Look on this TV</string>
     <string name="flex_import_drive">Look in Google Drive</string>
     <string name="flex_banner_seconds">Stop the video after</string>

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Runs FlexScreensTest on an Android TV emulator. Pictures and logs end up in $1.
+# Runs tests from FlexScreensTest on an Android TV emulator.
+#
+# Usage: TESTS="<names>" screens.sh <folder with both test apps> <folder for pictures and logs>
 set -uo pipefail
-out="$1"; mkdir -p "$out"
-apks=smarttubetv/build/outputs/apk
+apks="$1"; out="$2"; mkdir -p "$out"
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 image="system-images;android-30;android-tv;x86"
 export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
@@ -30,8 +31,8 @@ sleep 10
 "$adb" shell settings put global window_animation_scale 0
 "$adb" shell wm size | tee "$out/size.txt"; "$adb" shell wm density | tee -a "$out/size.txt"
 
-"$adb" install -r -g "$(ls $apks/stflex/debug/*_x86.apk)" || exit 1
-"$adb" install -r -g "$(ls $apks/androidTest/stflex/debug/*.apk)" || exit 1
+"$adb" install -r -g "$apks/app.apk" || exit 1
+"$adb" install -r -g "$apks/tests.apk" || exit 1
 "$adb" logcat -c
 # A stand-in for a backup made by a regular SmartTube
 "$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE allow
@@ -42,28 +43,52 @@ echo '<map><string name="marker_from_smarttube">came-over</string></map>' > "$ba
 "$adb" shell mkdir -p /sdcard/Documents/SmartTubeBackup
 "$adb" push "$backup/org.smarttube.stable_20261225-133514.zip" /sdcard/Documents/SmartTubeBackup/
 
-tests="${TESTS:-screens menuEdits extras player playing pages update scrolling regressions dayNight}"
-for test in $tests; do # apart, so that one crash doesn't hide the other
-  "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$test" \
-    "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$out/result.txt"
+failed=
+run() {
+  "$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#$1" \
+    "$id.test/androidx.test.runner.AndroidJUnitRunner" 2>&1
+}
+
+for test in $TESTS; do # apart, so that one crash doesn't hide the other
+  [ "$test" = importBackup ] && continue
+  echo "=== $test" | tee -a "$out/result.txt"
+  run "$test" | tee "$RUNNER_TEMP/one.txt"; cat "$RUNNER_TEMP/one.txt" >> "$out/result.txt"
+  grep -q "^OK (" "$RUNNER_TEMP/one.txt" && continue
+  # YouTube can be slow to answer. A real bug fails twice, and the first try stays in the results.
+  echo "=== $test, second try" | tee -a "$out/result.txt"
+  run "$test" | tee "$RUNNER_TEMP/one.txt"; cat "$RUNNER_TEMP/one.txt" >> "$out/result.txt"
+  if grep -q "^OK (" "$RUNNER_TEMP/one.txt"; then
+    echo "::warning::$test only passed on its second try"
+  else
+    echo "::error::$test failed"
+    failed=1
+  fi
 done
 
 # The import ends the app, so what it did is checked from here
-prefs="shared_prefs/${id}_preferences.xml"
-"$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE deny # it's asked for on the way
-"$adb" shell am instrument -w -e class "com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest#importBackup" \
-  "$id.test/androidx.test.runner.AndroidJUnitRunner" > "$out/import.txt" 2>&1
-"$adb" shell run-as "$id" cat "$prefs" > "$out/import-prefs.txt"
+if [[ " $TESTS " = *" importBackup "* ]]; then
+  prefs="shared_prefs/${id}_preferences.xml"
+  "$adb" shell appops set "$id" MANAGE_EXTERNAL_STORAGE deny # it's asked for on the way
+  run importBackup > "$out/import.txt"
+  "$adb" shell run-as "$id" cat "$prefs" > "$out/import-prefs.txt"
 
-# Then once the way a person starts it
-"$adb" shell am force-stop "$id"
-"$adb" shell monkey -p "$id" -c android.intent.category.LEANBACK_LAUNCHER 1
-sleep 15
-echo "--- after opening it again" >> "$out/import-prefs.txt"
-"$adb" shell run-as "$id" cat "$prefs" >> "$out/import-prefs.txt"
-"$adb" exec-out screencap -p > "$out/90-cold-start.png"
+  # Then once the way a person starts it
+  "$adb" shell am force-stop "$id"
+  "$adb" shell monkey -p "$id" -c android.intent.category.LEANBACK_LAUNCHER 1
+  sleep 15
+  echo "--- after opening it again" >> "$out/import-prefs.txt"
+  "$adb" shell run-as "$id" cat "$prefs" >> "$out/import-prefs.txt"
+  "$adb" exec-out screencap -p > "$out/90-cold-start.png"
+  echo "=== importBackup" | tee -a "$out/result.txt"
+  if [ "$(grep -c came-over "$out/import-prefs.txt")" = 2 ] && grep -q '"flex_font"' "$out/import-prefs.txt"; then
+    echo "OK (import)" | tee -a "$out/result.txt"
+  else
+    echo "FAILED (import)" | tee -a "$out/result.txt"
+    echo "::error::importBackup failed"
+    failed=1
+  fi
+fi
 "$adb" logcat -d > "$RUNNER_TEMP/full.txt"
 grep -E "FATAL EXCEPTION|onPlayerError|ExoPlaybackException|HttpDataSource|Decoder init|AndroidRuntime|TestRunner|System.err|F DEBUG|Force finishing|Process $id|has died|am_crash|Forcing|Killing" "$RUNNER_TEMP/full.txt" | tail -n 500 > "$out/logcat.txt"
 "$adb" exec-out run-as "$id" tar c -C files shots | tar x -C "$out"
-[ "$(grep -c "^OK (" "$out/result.txt")" = "$(wc -w <<< "$tests")" ] || exit 1
-[ "$(grep -c came-over "$out/import-prefs.txt")" = 2 ] && grep -q '"flex_font"' "$out/import-prefs.txt" || { echo "::error::The import did not go through"; exit 1; }
+[ -z "$failed" ]

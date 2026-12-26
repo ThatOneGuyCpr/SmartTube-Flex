@@ -2,7 +2,7 @@ name: Flex
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "try-pipeline" ]
     paths-ignore: [ "**.md" ]
   schedule:
     - cron: "17 9 * * *" # daily: pick up new SmartTube releases
@@ -60,10 +60,23 @@ jobs:
 
       - name: Get SmartTube updates
         id: sync
-        if: github.event_name != 'push'
         env:
-          MODE: ${{ inputs.latest && 'latest' || 'release' }}
+          MODE: latest
         run: bash .github/flex/sync.sh "$MODE"
+
+      - name: Trial of a held update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed -i 's/echo "@$GITHUB_REPOSITORY_OWNER"/echo "(just a test)"/' .github/flex/tell.sh
+          printf '%s\n' '- `New library lib/test.so`' > t.md
+          bash .github/flex/hold.sh 0123456789 99.99 t.md | tee url.txt
+          bash .github/flex/hold.sh 0123456789 99.99 t.md | grep -q "Already said"
+          id="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" --jq '.[0].id')"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" --jq '.[0].body' > body.md
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/comments/$id"
+          echo "::notice::$(base64 -w0 body.md)"
+          rm t.md url.txt body.md; git checkout -- .github
 
       - name: Decide whether to build
         id: plan

@@ -42,7 +42,7 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           bash .github/flex/fixes.sh apply | tee "$RUNNER_TEMP/screens/fixes.txt"
-          ./gradlew $LIBRARIES assembleStflexDebug assembleStflexDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/screens/build.txt"
+          ./gradlew $LIBRARIES lintVitalStflexRelease assembleStflexDebug assembleStflexDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/screens/build.txt"
           if [ -n "$LIBRARIES" ]; then cp gradle/verification-metadata.xml "$RUNNER_TEMP/screens/"; fi
 
       - name: Try it on an emulator

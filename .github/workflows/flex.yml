@@ -2,7 +2,7 @@ name: Flex
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "try-**" ]
     # Of .github, only the fixes for SmartTube's code end up in the app
     paths: [ "**", "!**.md", "!.github/**", ".github/flex/fixes/**" ]
   schedule:

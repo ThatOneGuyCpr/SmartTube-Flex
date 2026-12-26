@@ -1,0 +1,29 @@
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/GDriveBackupManager.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/GDriveBackupManager.java
+index 63a2104e..44325704 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/GDriveBackupManager.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/GDriveBackupManager.java
+@@ -170,6 +170,11 @@ public class GDriveBackupManager {
+                     if (names == null)
+                         return;
+ 
++                    if (names.contains(BACKUP_NAME)) { // not the old format, it just couldn't be downloaded
++                        MessageHelpers.showLongMessage(mContext, "The backup didn't download completely. Nothing was changed.");
++                        return;
++                    }
++
+                     // remove old data
+                     for (String dataDir : mDataDirs) {
+                         FileHelpers.delete(dataDir);
+@@ -204,6 +209,12 @@ public class GDriveBackupManager {
+                     File zipFile = new File(mContext.getCacheDir(), BACKUP_NAME);
+                     FileHelpers.copy(inputStream, zipFile);
+ 
++                    try { // a download that was cut off would leave no settings at all
++                        new java.util.zip.ZipFile(zipFile).close();
++                    } catch (java.io.IOException e) {
++                        throw new IllegalStateException("The backup didn't download completely. Nothing was changed.", e);
++                    }
++
+                     File sharedPrefs = new File(mSharedPrefs);
+ 
+                     // remove old data

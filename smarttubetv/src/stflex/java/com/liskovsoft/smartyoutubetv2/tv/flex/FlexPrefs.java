@@ -321,10 +321,15 @@ public class FlexPrefs {
                 copy.setProperty(entry.getKey(), type + value);
             }
         }
-        try (FileOutputStream out = new FileOutputStream(mCopy)) {
+        File next = new File(mCopy.getPath() + ".new"); // half a copy is worse than an old one
+        try (FileOutputStream out = new FileOutputStream(next)) {
             copy.store(out, null);
         } catch (IOException e) {
             Log.e(TAG, "Can't keep a copy: %s", e.getMessage());
+            return;
+        }
+        if (!next.renameTo(mCopy)) {
+            Log.e(TAG, "Can't replace the copy");
         }
     }
 

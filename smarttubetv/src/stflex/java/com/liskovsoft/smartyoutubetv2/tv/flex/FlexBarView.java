@@ -160,6 +160,9 @@ class FlexBarView extends LinearLayout implements OnDataChange, AccountChangeLis
             String name = account.getName() != null ? account.getName() : account.getEmail();
             mAccount.setContentDescription(name);
         } else {
+            if (!(getContext() instanceof Activity) || Utils.checkActivity((Activity) getContext())) {
+                Glide.with(getContext()).clear(mAccount); // the last account's picture may still be on its way
+            }
             mAccount.setImageResource(R.drawable.browse_title_account);
             mAccount.setColorFilter(mAccount.isFocused() ? mColors.onAccent : mColors.text);
             mAccount.setPadding(padding(8), padding(8), padding(8), padding(8));

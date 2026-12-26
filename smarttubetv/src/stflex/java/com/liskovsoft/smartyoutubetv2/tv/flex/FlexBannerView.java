@@ -26,6 +26,7 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -33,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 /**
  * Title, details and artwork of the video in focus. The artwork is a still, faded in once focus settles.
@@ -143,7 +145,11 @@ public class FlexBannerView extends FrameLayout {
         mPlay.setOnClickListener(v -> call(mOnPlay));
         mWatchLater.setOnClickListener(v -> {
             if (mVideo != null) {
+                boolean signed = YouTubeServiceManager.instance().getSignInService().isSigned();
                 MediaServiceManager.instance().addToWatchLaterPlaylist(mVideo);
+                MessageHelpers.showMessage(getContext(), signed ?
+                        getContext().getString(R.string.added_to, getContext().getString(R.string.flex_watch_later)) :
+                        getContext().getString(R.string.msg_signed_users_only));
             }
         });
         more.setOnClickListener(v -> call(mOnMore));
@@ -313,7 +319,6 @@ public class FlexBannerView extends FrameLayout {
             mPlayerFrame.removeView(player);
             mPlayerFrame.animate().cancel();
             mPlayerFrame.setAlpha(1);
-            FlexWatched.skip();
         }
     }
 

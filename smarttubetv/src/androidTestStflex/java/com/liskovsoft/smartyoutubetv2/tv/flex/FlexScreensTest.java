@@ -23,6 +23,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
@@ -678,6 +679,8 @@ public class FlexScreensTest {
         sleep(1_000);
         shot("78-ambient-gone");
         GeneralData.instance(mContext).setScreensaverTimeoutMs(60_000);
+        GeneralData.instance(mContext).persistNow(); // otherwise saved 10 seconds later, when the test is over
+        sleep(1_000);
     }
 
     private String channelRows() {
@@ -736,6 +739,56 @@ public class FlexScreensTest {
         }
         assertTrue("Android's installer should be in front", front.matches("(?s).*mResumedActivity[^\n]*packageinstaller.*"));
         shell("input keyevent 4");
+        sleep(1_500);
+    }
+
+    /** What used to go wrong */
+    @Test
+    public void regressions() {
+        Playlist queue = Playlist.instance();
+        VideoStateService states = VideoStateService.instance(mContext);
+        Video half = video(0);
+        List<State> before = new ArrayList<>();
+        boolean[] played = new boolean[1];
+        mTest.runOnMainSync(() -> {
+            // The queue is at its first video, and a short one is half watched
+            queue.clear();
+            for (int i = 4; i < 7; i++) {
+                queue.add(video(i));
+            }
+            queue.setCurrent(video(4));
+            states.clear();
+            states.save(new State(half, 150_000, 300_000));
+            states.save(new State(video(1), 200_000, 640_000));
+            half.percentWatched = 50;
+            before.addAll(states.getStates());
+
+            FlexBannerPlayer player = new FlexBannerPlayer(mActivity, null);
+            player.setMute(true);
+            player.openVideo(half);
+            played[0] = player.isEngineInitialized();
+            player.finish();
+        });
+        assertTrue("The preview should have started", played[0]);
+        assertEquals("A preview shouldn't get into the queue", 3, queue.getAll().size());
+        assertEquals(video(4), queue.getCurrent());
+        assertEquals(video(5), queue.getNext());
+        assertEquals("A preview shouldn't touch what was watched", before, new ArrayList<>(states.getStates()));
+        assertEquals(150_000, states.getByVideoId(half.videoId).positionMs);
+        assertEquals(50, half.percentWatched, 0.1);
+
+        // Two channels in a row
+        Video first = new Video();
+        first.channelId = "UCSMOQeBJ2RAnuFungnQOxLg";
+        first.title = "Blender";
+        mTest.runOnMainSync(() -> {
+            ChannelPresenter.instance(mActivity).openChannel(first);
+            ChannelPresenter.instance(mActivity).openChannel("UC16niRr50-MSBwiO3YDb3RA");
+        });
+        assertEquals("UC16niRr50-MSBwiO3YDb3RA", ChannelPresenter.instance(mActivity).getChannelId());
+        sleep(9_000);
+        shot("84-second-channel");
+        press(KeyEvent.KEYCODE_BACK);
         sleep(1_500);
     }
 

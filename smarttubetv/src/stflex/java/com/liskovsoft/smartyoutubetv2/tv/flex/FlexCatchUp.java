@@ -44,6 +44,7 @@ class FlexCatchUp {
             choose(context, null, null, onChange);
             return;
         }
+        MessageHelpers.showMessage(context, R.string.wait_data_loading);
         load(service.getHistoryObserve(), history ->
                 load(service.getSubscribedChannelsByLastViewedObserve(), channels ->
                         choose(context, history, channels, onChange)));

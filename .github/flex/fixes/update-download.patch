@@ -1,0 +1,12 @@
+diff --git a/SharedModules/appupdatechecker2/src/main/java/com/liskovsoft/appupdatechecker2/AppUpdateChecker.java b/SharedModules/appupdatechecker2/src/main/java/com/liskovsoft/appupdatechecker2/AppUpdateChecker.java
+index 8b3af6c..2ae9088 100644
+--- a/SharedModules/appupdatechecker2/src/main/java/com/liskovsoft/appupdatechecker2/AppUpdateChecker.java
++++ b/SharedModules/appupdatechecker2/src/main/java/com/liskovsoft/appupdatechecker2/AppUpdateChecker.java
+@@ -134,6 +134,7 @@ public class AppUpdateChecker implements AppVersionCheckerListener, AppDownloade
+     @Override
+     public void onApkDownloaded(String path) {
+         if (!checkApk(path)) {
++            mListener.onUpdateError(new IllegalStateException("The update didn't download completely"));
+             return;
+         }
+ 

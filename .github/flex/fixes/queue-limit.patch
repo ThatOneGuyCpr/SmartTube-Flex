@@ -1,0 +1,13 @@
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java
+index 31073271..490ef5b3 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java
+@@ -288,7 +288,7 @@ public class Playlist {
+         if (playlistTooBig) {
+             int toIndex = size - mPlaylistMaxSize;
+             mPlaylist.subList(0, toIndex).clear();
+-            mCurrentIndex -= toIndex;
++            mCurrentIndex = Math.max(-1, mCurrentIndex - toIndex);
+         }
+     }
+ 

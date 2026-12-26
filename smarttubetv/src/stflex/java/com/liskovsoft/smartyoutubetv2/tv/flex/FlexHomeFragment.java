@@ -275,8 +275,7 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
             if (browse != null) {
                 browse.showProgressBar(false);
             }
-            if (mFocusWanted) {
-                mFocusWanted = false;
+            if (mFocusWanted) { // until it worked: a reload can come first
                 mHandler.post(this::focusRows);
             }
         } else if (!pending) {
@@ -395,12 +394,15 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
                 if (slot.resolved && !inFocus && mLoader != null && hasRows()) {
                     int index = position;
                     mLoader.load(slot.key, row -> {
-                        if (row != null && mSlots.contains(slot) && slot.waiting.isEmpty()) {
+                        boolean reached = slot.shown > 0 && hasRows() && mRows.getSelectedPosition() == index;
+                        if (mSlots.contains(slot) && slot.waiting.isEmpty() && !reached) {
                             if (slot.shown > 0) {
                                 removeRow(slot, index);
                             }
-                            slot.waiting.add(row);
-                            flush();
+                            if (row != null) { // everything may be finished by now
+                                slot.waiting.add(row);
+                                flush();
+                            }
                         }
                     });
                 }
@@ -469,6 +471,7 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
             mFocusWanted = true;
             return false;
         }
+        mFocusWanted = false;
         return mRows.getVerticalGridView().requestFocus();
     }
 

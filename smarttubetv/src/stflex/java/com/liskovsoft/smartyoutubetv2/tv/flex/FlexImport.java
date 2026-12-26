@@ -167,7 +167,7 @@ class FlexImport {
 
     private static void addZips(List<File> result, File dir) {
         for (File file : list(dir)) {
-            String name = file.getName().toLowerCase();
+            String name = file.getName().toLowerCase(java.util.Locale.ROOT);
             if (file.isFile() && name.endsWith(".zip") && name.contains("smarttube")) {
                 result.add(file);
             }
@@ -225,7 +225,21 @@ class FlexImport {
             return;
         }
 
-        // The same steps as SmartTube's own restore
+        MessageHelpers.showLongMessage(context, context.getString(R.string.flex_import_done));
+        // What's in memory would overwrite the new files, so they come last and the app ends right there
+        File from = source;
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            replace(context, from);
+            FileHelpers.delete(unpacked);
+            Runtime.getRuntime().halt(0);
+        }, 2_000);
+    }
+
+    /**
+     * The same steps as SmartTube's own restore
+     */
+    private static void replace(Context context, File source) {
+        File prefs = new File(source, PREFS_DIR);
         File target = new File(context.getApplicationInfo().dataDir, PREFS_DIR);
         FileHelpers.delete(target);
         FileHelpers.copy(prefs, target);
@@ -240,11 +254,6 @@ class FlexImport {
                 FileHelpers.delete(file);
             }
         }
-        FileHelpers.delete(unpacked);
-
-        MessageHelpers.showLongMessage(context, context.getString(R.string.flex_import_done));
-        // What's in memory would overwrite the new files, so the app has to end here
-        new Handler(Looper.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 2_000);
     }
 
     private static File findBackup(File dir, int depth) {

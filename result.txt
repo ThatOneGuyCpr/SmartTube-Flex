@@ -1,0 +1,18 @@
+=== menuEdits
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 52.665
+
+OK (1 test)
+
+
+=== scrolling
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 33.477
+
+OK (1 test)
+
+

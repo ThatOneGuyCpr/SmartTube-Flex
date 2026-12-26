@@ -1,0 +1,17 @@
+12-26 17:00:19.299  2992  2992 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 17:00:19.308  2992  2992 I AndroidRuntime: Using default boot image
+12-26 17:00:19.308  2992  2992 I AndroidRuntime: Leaving lock profiling enabled
+12-26 17:00:19.518  2992  2992 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-26 17:00:20.732  3011  3041 I TestRunner: run started: 1 tests
+12-26 17:00:20.742  3011  3041 I TestRunner: started: scrolling(com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest)
+12-26 17:00:21.634   472   525 I ActivityManager: Killing 2920:com.google.android.tv/u0a52 (adj 0): change com.google.android.tv
+12-26 17:00:21.636   472   525 I ActivityManager: Killing 3060:com.android.tv.common/u0a52 (adj 0): change com.google.android.tv
+12-26 17:00:31.430   472  1726 I ActivityManager: Killing 1373:com.android.keychain/1000 (adj 975): empty #17
+12-26 17:00:33.145   472   765 I ActivityManager: Killing 1198:com.android.tv.provision/u0a51 (adj 975): empty #17
+12-26 17:00:35.146   472  1730 I ActivityManager: Process com.google.android.gms (pid 1237) has died: fg  BFGS
+12-26 17:00:46.302   472  3555 I ActivityManager: Killing 1638:com.android.localtransport/1000 (adj 985): empty #17
+12-26 17:00:49.615   472  3555 I ActivityManager: Killing 1280:com.android.printspooler/u0a42 (adj 985): empty #17
+12-26 17:00:52.140  3011  3041 I TestRunner: finished: scrolling(com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest)
+12-26 17:00:54.208  3011  3041 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+12-26 17:00:55.229  2992  2992 D AndroidRuntime: Shutting down VM
+12-26 17:00:55.252   472  1731 I ActivityManager: Killing 3011:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst

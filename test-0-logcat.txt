@@ -1,0 +1,23 @@
+12-26 17:00:02.060   472   526 I ActivityManager: Killing 2981:com.google.android.tv/u0a50 (adj 0): change com.google.android.tv
+12-26 17:00:02.061   472   526 I ActivityManager: Killing 3007:com.android.tv.common/u0a50 (adj 0): change com.google.android.tv
+12-26 17:00:04.369  3246  3246 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 17:00:04.434  3246  3246 I AndroidRuntime: Using default boot image
+12-26 17:00:04.434  3246  3246 I AndroidRuntime: Leaving lock profiling enabled
+12-26 17:00:04.878  3246  3246 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-26 17:00:17.038   472  3498 I ActivityManager: Killing 1308:com.android.keychain/1000 (adj 985): empty #17
+12-26 17:00:18.090   472  3498 I ActivityManager: Killing 1193:com.android.tv.provision/u0a51 (adj 975): empty #17
+12-26 17:00:22.875   472  1815 I ActivityManager: Killing 1662:com.android.localtransport/1000 (adj 975): empty #17
+12-26 17:00:23.894   472   961 I ActivityManager: Killing 1678:com.android.externalstorage/u0a31 (adj 985): empty #17
+12-26 17:00:27.666   472  3158 I ActivityManager: Process com.google.android.gms (pid 2779) has died: fg  FGS 
+12-26 17:00:45.558   472  3159 I ActivityManager: Killing 1216:com.android.printspooler/u0a42 (adj 985): empty #17
+12-26 17:00:51.369   472  3156 I ActivityManager: Killing 2173:com.android.dynsystem/1000 (adj 985): empty #17
+12-26 17:00:52.706   472  3581 I ActivityManager: Killing 2203:com.android.shell/2000 (adj 975): empty #17
+12-26 17:00:55.143   472   526 I ActivityManager: Killing 905:com.android.tv.settings/1000 (adj 985): empty #17
+12-26 17:00:55.179   472   509 I ActivityManager: Killing 2336:com.android.vending:instant_app_installer/u0a56 (adj 925): stop com.android.vending due to installPackageLI
+12-26 17:00:55.183   472   509 I ActivityManager: Killing 2231:com.android.vending/u0a56 (adj 905): stop com.android.vending due to installPackageLI
+12-26 17:00:55.184   472   509 I ActivityManager: Killing 2506:com.android.vending:background/u0a56 (adj 935): stop com.android.vending due to installPackageLI
+12-26 17:00:55.186   472   509 I ActivityManager: Killing 3221:com.android.vending:quick_launch/u0a56 (adj 945): stop com.android.vending due to installPackageLI
+12-26 17:00:58.037  3273  3316 I TestRunner: finished: menuEdits(com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest)
+12-26 17:01:00.063  3273  3316 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+12-26 17:01:01.045  3246  3246 D AndroidRuntime: Shutting down VM
+12-26 17:01:01.047   472   778 I ActivityManager: Killing 3273:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst

@@ -2,7 +2,7 @@ name: Flex
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "try-**" ]
     paths-ignore: [ "**.md" ]
   schedule:
     - cron: "17 9 * * *" # daily: pick up new SmartTube releases

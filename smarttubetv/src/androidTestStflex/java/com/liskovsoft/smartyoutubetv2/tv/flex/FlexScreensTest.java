@@ -614,7 +614,7 @@ public class FlexScreensTest {
         });
         launch();
         fillHome();
-        sleep(4_000);
+        sleep(14_000); // YouTube's feeds may need a second try
         for (int i = 0; i < 3; i++) {
             press(KeyEvent.KEYCODE_DPAD_DOWN);
             sleep(1_500);

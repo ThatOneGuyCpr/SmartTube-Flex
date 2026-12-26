@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -41,6 +42,8 @@ class FlexRowsLoader {
     private static final int CATCH_UP_PER_CHANNEL = 4;
     private static final int CATCH_UP_MAX = 20;
     private static final long CATCH_UP_AGE_MS = 10 * 24 * 60 * 60 * 1_000L;
+    private static final int FEED_RETRIES = 2;
+    private static final int FEED_RETRY_SEC = 3;
     private static final float WATCHED_MAX = 95;
     private final Context mContext;
     private final BrowseSection mSection;
@@ -319,7 +322,7 @@ class FlexRowsLoader {
         }
 
         boolean[] done = new boolean[1];
-        mActions.add(service.getRssFeedObserve(channels.toArray(new String[0])).subscribe(
+        mActions.add(feed(service, channels).subscribe(
                 group -> {
                     if (!done[0]) {
                         done[0] = true;
@@ -329,6 +332,25 @@ class FlexRowsLoader {
                 },
                 error -> finish(done, error, callback),
                 () -> finish(done, null, callback)));
+    }
+
+    /**
+     * YouTube's feeds fail now and then. SmartTube returns an empty list in that case, so those are asked for again.
+     */
+    private static Observable<MediaGroup> feed(ContentService service, List<String> channels) {
+        int[] tries = new int[1];
+        return service.getRssFeedObserve(channels.toArray(new String[0]))
+                .map(group -> {
+                    if (group.getMediaItems() == null || group.getMediaItems().isEmpty()) {
+                        throw new IllegalStateException("The feeds are empty");
+                    }
+                    return group;
+                })
+                .retryWhen(errors -> errors.flatMap(error -> {
+                    tries[0]++;
+                    return tries[0] <= FEED_RETRIES ?
+                            Observable.timer((long) tries[0] * FEED_RETRY_SEC, TimeUnit.SECONDS) : Observable.<Long>error(error);
+                }));
     }
 
     private VideoGroup toList(List<Video> videos, String title) {

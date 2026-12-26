@@ -12,19 +12,39 @@ on:
         description: "Take SmartTube's newest code, even if it isn't released yet"
         type: boolean
         default: false
+      approve:
+        description: "Code of a held update, to let it through"
+        type: string
+        default: ""
 
-permissions:
-  contents: write
-  actions: write
+# Three jobs, so that SmartTube's code never runs anywhere near the signing key or a way to change this repository:
+#   plan     gets the update and looks at it, without running any of it
+#   build    runs SmartTube's build, with nothing worth stealing
+#   release  checks the finished app and signs it, without running any of it
+permissions: {}
 
 concurrency:
   group: flex-${{ github.ref }}
 
+env:
+  GIT_AUTHOR_NAME: github-actions[bot]
+  GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
 jobs:
-  flex:
+  plan:
     runs-on: ubuntu-latest
-    env:
-      HAS_KEY: ${{ secrets.FLEX_KEY != '' && secrets.FLEX_KEY_PASSWORD != '' }}
+    permissions:
+      contents: write # to leave a comment
+      actions: write # to keep the daily check going
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      changed: ${{ steps.sync.outputs.changed }}
+      target: ${{ steps.sync.outputs.target }}
+      approved: ${{ steps.plan.outputs.approved }}
+      code: ${{ steps.plan.outputs.code }}
+      version: ${{ steps.plan.outputs.version }}
     steps:
       # GitHub turns daily runs off after 60 quiet days, unless they're turned on again.
       - name: Keep the daily check going
@@ -36,119 +56,202 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Get SmartTube updates
         id: sync
         if: github.event_name != 'push'
         env:
           MODE: ${{ inputs.latest && 'latest' || 'release' }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          bash .github/flex/sync.sh "$MODE"
+        run: bash .github/flex/sync.sh "$MODE"
 
       - name: Decide whether to build
         id: plan
         env:
           CHANGED: ${{ steps.sync.outputs.changed }}
+          APPROVE: ${{ inputs.approve }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$CHANGED" != true ]; then
             echo "build=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          git submodule update --init --recursive --quiet
+          version="$(sed -n 's/^[[:space:]]*versionName "\([0-9A-Za-z._-]*\)".*/\1/p' smarttubetv/build.gradle | head -n 1)"
+          [ -n "$version" ] || { echo "::error::Found no version"; exit 1; }
+          # Minutes since 1970: always higher than the last build, which Android requires.
+          echo "code=$(( $(date +%s) / 60 ))" >> "$GITHUB_OUTPUT"
+          echo "version=$version-flex.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+          code="$(head -c 10 .github/flex/upstream)"
+          [ "$APPROVE" = "$code" ] && approved=true || approved=false
+          echo "approved=$approved" >> "$GITHUB_OUTPUT"
+          new="$RUNNER_TEMP/new.md"
+          if python3 .github/flex/approval.py source > "$new" || { [ $? = 3 ] && [ "$approved" = true ]; }; then
+            cat "$new"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ -s "$new" ] || exit 1
+          bash .github/flex/hold.sh "$code" "$version" "$new"
+          echo "build=false" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TARGET: ${{ needs.plan.outputs.target }}
+      FLEX_VERSION_CODE: ${{ needs.plan.outputs.code }}
+      FLEX_BUILD: ${{ github.run_number }}
+      # Every library has to be exactly the one that was approved (gradle/verification-metadata.xml)
+      LIBRARIES: ${{ needs.plan.outputs.approved == 'true' && '--write-verification-metadata sha256' || '' }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Get the SmartTube update
+        if: needs.plan.outputs.changed == 'true'
+        run: bash .github/flex/sync.sh
 
       - name: Get submodules
-        if: steps.plan.outputs.build == 'true'
         run: git submodule update --init --recursive
 
       - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
-        if: steps.plan.outputs.build == 'true'
         with:
           java-version: "17"
           distribution: temurin
           cache: gradle
 
-      - name: Set up signing
-        if: steps.plan.outputs.build == 'true' && env.HAS_KEY == 'true'
-        env:
-          KEY: ${{ secrets.FLEX_KEY }}
-          KEY_PASSWORD: ${{ secrets.FLEX_KEY_PASSWORD }}
-        run: |
-          key="$RUNNER_TEMP/flex.pfx"
-          printf '%s' "$KEY" | tr -d '[:space:]' | base64 --decode > "$key"
-          alias="$(keytool -list -keystore "$key" -storetype PKCS12 -storepass:env KEY_PASSWORD | grep PrivateKeyEntry | head -n 1 | cut -d, -f1)"
-          [ -n "$alias" ] || { echo "::error::FLEX_KEY holds no private key"; exit 1; }
-          {
-            echo "storeFile=$key"
-            echo "storePassword=$KEY_PASSWORD"
-            echo "keyAlias=$alias"
-            echo "keyPassword=$KEY_PASSWORD"
-          } > keystore.properties
-
       - name: Build
-        id: build
-        if: steps.plan.outputs.build == 'true'
         run: |
-          # Minutes since 1970: always higher than the last build, which Android requires.
-          export FLEX_VERSION_CODE=$(( $(date +%s) / 60 ))
-          export FLEX_BUILD="$GITHUB_RUN_NUMBER"
-          version="$(sed -n 's/^[[:space:]]*versionName "\(.*\)"/\1/p' smarttubetv/build.gradle | head -n 1)-flex.$FLEX_BUILD"
-          echo "code=$FLEX_VERSION_CODE" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
           chmod +x gradlew
           bash .github/flex/fixes.sh apply
-          if ! ./gradlew assembleStflexRelease; then # a SmartTube update can break a fix in ways only the compiler sees
+          if ! ./gradlew $LIBRARIES assembleStflexRelease; then # a SmartTube update can break a fix in ways only the compiler sees
             echo "::warning::Building without the fixes for SmartTube's code"
             bash .github/flex/fixes.sh undo
-            ./gradlew assembleStflexRelease
+            ./gradlew $LIBRARIES assembleStflexRelease
           fi
-          ls -l smarttubetv/build/outputs/apk/stflex/release/
-
-      - name: Check the app
-        if: steps.plan.outputs.build == 'true'
-        env:
-          VERSION: ${{ steps.build.outputs.version }}
-        run: bash .github/flex/check.sh smarttubetv/build/outputs/apk/stflex/release/*_universal.apk "$VERSION"
-
-      - name: Keep the unsigned test build
-        if: steps.plan.outputs.build == 'true' && env.HAS_KEY != 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: unsigned-${{ steps.build.outputs.version }}
-          path: smarttubetv/build/outputs/apk/stflex/release/*_universal.apk
-          if-no-files-found: error
-          retention-days: 3
-
-      - name: Check signatures
-        if: steps.plan.outputs.build == 'true' && env.HAS_KEY == 'true'
-        run: |
-          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
-          for apk in smarttubetv/build/outputs/apk/stflex/release/*.apk; do
-            "$signer" verify --print-certs "$apk" | grep 'SHA-256 digest'
-          done
+          mkdir -p "$RUNNER_TEMP/app"
+          cp smarttubetv/build/outputs/apk/stflex/release/*.apk "$RUNNER_TEMP/app/"
 
       - name: Try the update on an emulator
-        if: steps.sync.outputs.changed == 'true'
+        if: needs.plan.outputs.changed == 'true'
         env:
           TESTS: screens menuEdits extras player # playing is left out: it needs a sample video from the web
         run: |
-          ./gradlew assembleStflexDebug assembleStflexDebugAndroidTest
+          ./gradlew $LIBRARIES assembleStflexDebug assembleStflexDebugAndroidTest
           bash .github/flex/screens.sh "$RUNNER_TEMP/screens"
+
+      - name: Hand over the app
+        run: cp gradle/verification-metadata.xml "$RUNNER_TEMP/app/"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/app
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    needs: [ plan, build ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TARGET: ${{ needs.plan.outputs.target }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      CODE: ${{ needs.plan.outputs.code }}
+      APPROVED: ${{ needs.plan.outputs.approved }}
+      CHANGED: ${{ needs.plan.outputs.changed }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+
+      - name: Get the SmartTube update
+        if: env.CHANGED == 'true'
+        run: bash .github/flex/sync.sh
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/unsigned
+
+      - name: Check the app
+        id: check
+        run: |
+          mkdir "$RUNNER_TEMP/app"
+          for abi in universal armeabi-v7a arm64-v8a x86; do
+            mv "$RUNNER_TEMP/unsigned/SmartTube_flex_${VERSION}_$abi.apk" "$RUNNER_TEMP/app/"
+            bash .github/flex/check.sh "$RUNNER_TEMP/app/SmartTube_flex_${VERSION}_$abi.apk" "$VERSION" "$CODE"
+          done
+          new="$RUNNER_TEMP/new.md"
+          if python3 .github/flex/approval.py app "$RUNNER_TEMP"/app/*.apk > "$new" || { [ $? = 3 ] && [ "$APPROVED" = true ]; }; then
+            cat "$new"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ -s "$new" ] || exit 1
+          bash .github/flex/hold.sh "$(head -c 10 .github/flex/upstream)" "${VERSION%-flex.*}" "$new"
+
+      - name: Remember what was approved
+        if: steps.check.outputs.ok == 'true' && env.APPROVED == 'true'
+        run: |
+          cp "$RUNNER_TEMP/unsigned/verification-metadata.xml" gradle/verification-metadata.xml
+          git submodule update --init --recursive --quiet
+          git add gradle
+          python3 .github/flex/approval.py source --write
+          python3 .github/flex/approval.py app --write "$RUNNER_TEMP"/app/*.apk
+          git add .github/flex/approved
+          if ! git diff --cached --quiet; then
+            if [ "$CHANGED" = true ]; then git commit --quiet --amend --no-edit
+            else git commit --quiet -m "Approved new parts of SmartTube"; fi
+          fi
+
+      - name: Sign
+        id: sign
+        if: steps.check.outputs.ok == 'true'
+        env:
+          KEY: ${{ secrets.FLEX_KEY }}
+          KEY_PASSWORD: ${{ secrets.FLEX_KEY_PASSWORD }}
+        run: bash .github/flex/sign.sh "$RUNNER_TEMP/app" "$RUNNER_TEMP/signed"
 
       # Only after all of that, so a broken SmartTube update never lands here.
       - name: Save the SmartTube update
-        if: steps.sync.outputs.changed == 'true'
-        run: git push origin "HEAD:$GITHUB_REF"
+        if: steps.sign.outcome == 'success' && github.ref == 'refs/heads/master'
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then git push origin "HEAD:$GITHUB_REF"; fi
 
       - name: Release
-        if: steps.plan.outputs.build == 'true' && env.HAS_KEY == 'true' && github.ref == 'refs/heads/master'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.build.outputs.version }}
-          CODE: ${{ steps.build.outputs.code }}
+        if: steps.sign.outcome == 'success' && github.ref == 'refs/heads/master'
         run: |
-          apks=smarttubetv/build/outputs/apk/stflex/release
-          python3 .github/flex/release.py "$apks" "$VERSION" "$CODE" "v$VERSION"
-          gh release create "v$VERSION" "$apks"/*.apk flex.json \
+          python3 .github/flex/release.py "$RUNNER_TEMP/signed" "$VERSION" "$CODE" "v$VERSION"
+          gh release create "v$VERSION" "$RUNNER_TEMP"/signed/*.apk flex.json \
             --target "$(git rev-parse HEAD)" --title "SmartTube-Flex $VERSION" --notes-file notes.md --latest
+
+  # Otherwise a daily update that keeps failing could go unnoticed
+  trouble:
+    needs: [ plan, build, release ]
+    if: failure() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ needs.plan.outputs.target }}
+        run: |
+          {
+            echo "A SmartTube update couldn't be turned into a Flex release. Your app keeps working as it is."
+            echo
+            echo "[What went wrong]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } > "$RUNNER_TEMP/trouble.md"
+          bash .github/flex/tell.sh "trouble-${TARGET:-none}" "$RUNNER_TEMP/trouble.md"

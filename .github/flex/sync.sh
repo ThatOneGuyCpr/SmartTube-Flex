@@ -10,6 +10,9 @@
 # may not push workflow changes, and Flex has its own workflow.
 set -euo pipefail
 
+#
+# TARGET, if set, is the exact SmartTube commit to take. The jobs that follow the first one use it,
+# so that all of them work on the same thing.
 mode="${1:-release}"
 url="${UPSTREAM_URL:-https://github.com/yuliskov/SmartTube.git}"
 state=.github/flex/upstream
@@ -17,12 +20,17 @@ out="${GITHUB_OUTPUT:-/dev/null}"
 
 git fetch --quiet --no-tags "$url" +master:refs/flex/upstream
 base="$(cat "$state")"
-if [ "$mode" = latest ]; then
+if [ -n "${TARGET:-}" ]; then
+  [[ "$TARGET" =~ ^[0-9a-f]{40}$ ]] && git merge-base --is-ancestor "$TARGET" refs/flex/upstream || {
+    echo "::error::$TARGET isn't a SmartTube commit"; exit 1; }
+  target="$TARGET"
+elif [ "$mode" = latest ]; then
   target="$(git rev-parse refs/flex/upstream)"
 else
   target="$(git log -1 --format=%H -G'^[[:space:]]*versionCode [0-9]' refs/flex/upstream -- smarttubetv/build.gradle)"
 fi
 [ -n "$target" ] || { echo "::error::Found no SmartTube release commit"; exit 1; }
+echo "target=$target" >> "$out"
 
 # SmartTube has rewritten its history before, so the old commit may be missing.
 if ! git cat-file -e "$base^{commit}" 2>/dev/null; then

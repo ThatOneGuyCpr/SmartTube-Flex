@@ -14,7 +14,7 @@ refuse() { ! grep -qF -- "$2" <<< "$1" || { echo "::error::Should not be in the 
 need "$info" "package: name='$id'"
 need "$info" "versionCode='$code'"
 need "$info" "versionName='$version'"
-need "$info" "application-label:'TubeFlex'"
+need "$info" "application-label:'SmartTube+'"
 need "$resources" "SmartTube-Flex/releases/latest/download/flex.json"
 refuse "$resources" "releases/download/latest/smarttube_"
 need "$resources" "\"$id\""

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string translatable="false" name="app_name">TubeFlex</string>
-    <string translatable="false" name="browse_title">TubeFlex</string>
-    <string name="search_label">TubeFlex</string>
-    <string name="settings_description">TubeFlex videos</string>
+    <string translatable="false" name="app_name">SmartTube+</string>
+    <string translatable="false" name="browse_title">SmartTube+</string>
+    <string name="search_label">SmartTube+</string>
+    <string name="settings_description">SmartTube+ videos</string>
     <string translatable="false" name="search_authority">io.github.thatoneguycpr.smarttubeflex</string>
 </resources>

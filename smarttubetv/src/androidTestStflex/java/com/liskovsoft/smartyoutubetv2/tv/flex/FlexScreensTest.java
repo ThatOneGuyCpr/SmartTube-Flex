@@ -16,6 +16,7 @@ import android.widget.TextView;
 import android.view.ViewGroup;
 import android.view.View;
 
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.test.runner.AndroidJUnit4;
@@ -402,6 +403,23 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(10_000);
         shot("32-player-from-home");
+        PlaybackPresenter presenter = PlaybackPresenter.instance(mContext);
+        assertNotNull("The player should have opened", presenter.getView());
+        stayOnThisVideo(presenter);
+        sleep(2_000);
+        mTest.runOnMainSync(() -> presenter.getView().showOverlay(false));
+        sleep(1_500);
+        assertFalse("The controls should be hidden", presenter.getView().isOverlayShown());
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(1_000);
+        shot("32b-player-up");
+        assertTrue("Up should bring up the controls", presenter.getView().isControlsShown());
+        View[] focus = new View[1];
+        mTest.runOnMainSync(() -> focus[0] = ((Fragment) presenter.getView()).requireView().findFocus());
+        assertTrue("and start at the seek bar", focus[0] != null && focus[0].getId() == R.id.playback_progress);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(1_500);
+        assertFalse("Up again should hide them", presenter.getView().isOverlayShown());
         backToMenuScreen();
         shot("33-back-on-home");
         assertTrue("Focus should return to home", contentHasFocus());
@@ -426,16 +444,7 @@ public class FlexScreensTest {
         }
         assertNotNull("The player should have opened", presenter.getView());
         long[] duration = new long[1];
-        List<?> controllers = (List<?>) Helpers.getField(presenter, "mEventListeners");
-        assertNotNull(controllers);
-        mTest.runOnMainSync(() -> { // or SmartTube would skip to the next video
-            for (Object controller : controllers) {
-                if (controller instanceof VideoLoaderController) {
-                    ((VideoLoaderController) controller).onEngineReleased();
-                }
-            }
-            controllers.removeIf(item -> item instanceof VideoLoaderController || item instanceof ErrorFixerController);
-        });
+        stayOnThisVideo(presenter);
         for (int i = 0; i < 4 && duration[0] <= 0; i++) {
             mTest.runOnMainSync(() -> presenter.getView().openUrlList(Collections.singletonList(SAMPLE)));
             sleep(6_000);
@@ -1155,6 +1164,20 @@ public class FlexScreensTest {
             result[0] = view != null && view.getParent() instanceof FlexBarView;
         });
         return result[0];
+    }
+
+    /** SmartTube tries again and moves on when a video doesn't load, which brings up the controls. */
+    private void stayOnThisVideo(PlaybackPresenter presenter) {
+        List<?> controllers = (List<?>) Helpers.getField(presenter, "mEventListeners");
+        assertNotNull(controllers);
+        mTest.runOnMainSync(() -> {
+            for (Object controller : controllers) {
+                if (controller instanceof VideoLoaderController) {
+                    ((VideoLoaderController) controller).onEngineReleased();
+                }
+            }
+            controllers.removeIf(item -> item instanceof VideoLoaderController || item instanceof ErrorFixerController);
+        });
     }
 
     private boolean hasFocus(int id) {

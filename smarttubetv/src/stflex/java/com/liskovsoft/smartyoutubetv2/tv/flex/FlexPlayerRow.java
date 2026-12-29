@@ -7,6 +7,7 @@ import android.view.KeyEvent;
 import android.view.View;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView;
@@ -18,6 +19,7 @@ public class FlexPlayerRow extends PlaybackTransportRowView {
     private View mSeekBar;
     private View mInfo;
     private boolean mSeekOnly;
+    private boolean mWasHidden;
 
     public FlexPlayerRow(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -42,6 +44,16 @@ public class FlexPlayerRow extends PlaybackTransportRowView {
     }
 
     @Override
+    public boolean dispatchKeyEventPreIme(KeyEvent event) {
+        // By dispatchKeyEvent the key has already brought up the controls. While it's held, it's still the same press.
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            PlaybackPresenter presenter = PlaybackPresenter.instance(getContext());
+            mWasHidden = presenter.getView() != null && !presenter.getView().isOverlayShown();
+        }
+        return super.dispatchKeyEventPreIme(event);
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             mSeekOnly = mInfo.getVisibility() != VISIBLE; // the rest is hidden while seeking
@@ -51,9 +63,10 @@ public class FlexPlayerRow extends PlaybackTransportRowView {
 
     @Override
     public View focusSearch(View focused, int direction) {
-        // Up hides the player's controls. Right after seeking, let it bring back the rest of them instead.
-        if (direction == FOCUS_UP && focused == mSeekBar && mSeekOnly) {
-            return focused;
+        // Up from the seek bar hides the player's controls. When they weren't there yet, it brings them up and starts
+        // at the seek bar. Right after seeking it brings back the rest of them.
+        if (direction == FOCUS_UP && (mWasHidden || focused == mSeekBar && mSeekOnly)) {
+            return mSeekBar;
         }
         return super.focusSearch(focused, direction);
     }

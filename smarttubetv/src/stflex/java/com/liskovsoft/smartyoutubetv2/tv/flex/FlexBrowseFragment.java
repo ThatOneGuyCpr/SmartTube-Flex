@@ -44,7 +44,6 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseSectionFragmentFactory;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.SectionHeaderItem;
-import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.Section;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.SettingsSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.VideoSection;
@@ -77,6 +76,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     private FlexUpdateView mUpdate;
     private BrowseSection mUpdateSection;
     private Fragment mContent;
+    private Fragment mError;
     private BrowseSection mCurrent;
     private int mCurrentType;
     private int mItemIndex = -1;
@@ -314,6 +314,10 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             return isInside(next, mMenuGrid) && !mMenuGrid.hasFocus() ? mMenuGrid : next;
         }
 
+        if (isErrorShown()) {
+            View next = FocusFinder.getInstance().findNextFocus(mRoot.findViewById(R.id.flex_content), focused, direction);
+            return next != null ? next : direction == toMenu ? mMenuGrid : focused;
+        }
         if (isHome()) {
             View next = ((FlexHomeFragment) mContent).searchFocus(focused, direction);
             if (next != null) {
@@ -359,7 +363,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
                 return focused;
             }
         }
-        if (isHome()) {
+        if (isHome() && !isErrorShown()) {
             View target = ((FlexHomeFragment) mContent).getMenuTarget(side);
             return target != null ? target : focused;
         }
@@ -379,8 +383,13 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     }
 
     private View getContentTarget(View fallback) {
-        View view = mContent != null ? mContent.getView() : null;
+        View view = isErrorShown() ? mError.getView() : mContent != null ? mContent.getView() : null;
         return view != null && view.hasFocusable() ? view : fallback;
+    }
+
+    /** An error takes the place of the section, which comes back once there's something to show */
+    private boolean isErrorShown() {
+        return mError != null && mError.isAdded() && mContent != null && !mContent.isAdded();
     }
 
     private boolean onBack() {
@@ -448,8 +457,10 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             content = new FlexRowsFragment();
         } else if (section.getType() == BrowseSection.TYPE_SETTINGS_GRID) {
             content = new FlexSettingsFragment();
+        } else if (section.getType() == BrowseSection.TYPE_ERROR && section.getData() instanceof ErrorFragmentData) {
+            content = FlexErrorFragment.create((ErrorFragmentData) section.getData(), section);
         } else {
-            // Grids, errors and whatever SmartTube adds later
+            // Grids and whatever SmartTube adds later
             content = new BrowseSectionFragmentFactory().createFragment(new PageRow(new SectionHeaderItem(section)));
         }
 
@@ -508,7 +519,8 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     void replaceWithError(ErrorFragmentData data) {
         mHandler.post(() -> {
             if (getContext() != null && mCurrent != null) {
-                attach(new ErrorDialogFragment(data));
+                mError = FlexErrorFragment.create(data, mCurrent);
+                attach(mError);
                 focusOnContentIfNeeded();
             }
         });
@@ -666,7 +678,9 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         if (mCustomize != null || mUpdate != null || mContent == null) {
             return;
         }
-        if (isHome()) {
+        if (isErrorShown()) {
+            mError.requireView().requestFocus();
+        } else if (isHome()) {
             ((FlexHomeFragment) mContent).focusRows();
         } else if (mContent instanceof FlexSettingsFragment && mContent.isAdded()) {
             ((FlexSettingsFragment) mContent).focus();
@@ -850,6 +864,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         mUpdate = null;
         mUpdateSection = null;
         mContent = null;
+        mError = null;
         mMenu = null;
         mMenuGrid = null;
         mBar = null;

@@ -12,5 +12,10 @@
         <meta-data
             android:name="com.liskovsoft.smartyoutubetv2.tv.flex.FlexGlideModule"
             android:value="GlideModule" />
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.tv.flex.FlexSignInActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+            android:launchMode="singleInstance"
+            android:screenOrientation="unspecified" />
     </application>
 </manifest>

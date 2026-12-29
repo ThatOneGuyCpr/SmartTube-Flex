@@ -9,7 +9,10 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
+import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.main.MainApplication;
 
 public class FlexApplication extends MainApplication {
@@ -27,6 +30,7 @@ public class FlexApplication extends MainApplication {
         new FlexPrefs(this).restoreCopy();
         FlexColors.install(this);
         FlexDialogPresenter.install(this);
+        ViewManager.instance(this).register(SignInView.class, FlexSignInActivity.class, BrowseActivity.class);
         if (new FlexPrefs(this).isFirstTime("watch_later")) { // SmartTube has it, but turned off
             MainUIData.instance(this).setMenuItemEnabled(MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER);
         }

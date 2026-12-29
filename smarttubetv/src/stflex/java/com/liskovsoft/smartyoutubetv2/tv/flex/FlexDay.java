@@ -281,7 +281,7 @@ class FlexDay {
         return activity instanceof AppDialogActivity ? !sPlayerInFront // not over a video
                 : activity instanceof BrowseActivity || activity instanceof SearchTagsActivity
                 || activity instanceof ChannelActivity || activity instanceof ChannelUploadsActivity
-                || activity instanceof SignInActivity || activity instanceof AddDeviceActivity;
+                || activity instanceof SignInActivity || activity instanceof FlexSignInActivity || activity instanceof AddDeviceActivity;
     }
 
     /** For the preview in Customize home */

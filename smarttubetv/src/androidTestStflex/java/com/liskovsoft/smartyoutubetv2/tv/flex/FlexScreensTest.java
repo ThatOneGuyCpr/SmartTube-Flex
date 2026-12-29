@@ -1176,6 +1176,89 @@ public class FlexScreensTest {
         GeneralData.instance(mContext).setSettingsPassword(null);
     }
 
+    /** Nothing typed, nobody signed in, nothing loaded */
+    @Test
+    public void blanks() {
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter presenter =
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(mContext);
+        com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError signIn =
+                new com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError(mActivity);
+        FlexBrowseFragment browse = browse();
+        FlexMenuAdapter menu = (FlexMenuAdapter) Helpers.getField(browse, "mMenu");
+        assertNotNull(menu);
+        int[] sections = {MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_CHANNEL_UPLOADS};
+        for (int section : sections) {
+            mTest.runOnMainSync(() -> browse.selectSection(menu.indexOf(section), false));
+            sleep(4_000);
+            shot("160-empty-" + section);
+        }
+        mTest.runOnMainSync(() -> browse.selectSection(menu.indexOf(MediaGroup.TYPE_SUBSCRIPTIONS), true));
+        sleep(3_000);
+        if (!contentHasFocus()) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+            sleep(500);
+        }
+        assertFocus(R.string.flex_sign_in);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(300);
+        assertTrue("Up should reach the menu", menuHasFocus());
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(300);
+        assertFocus(R.string.flex_sign_in);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertFocus(R.string.flex_hide_section);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_500);
+        assertFalse(SidebarService.instance(mContext).isSectionPinned(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals("It should be gone from the menu", -1, menu.indexOf(MediaGroup.TYPE_SUBSCRIPTIONS));
+        shot("161-hidden");
+        mTest.runOnMainSync(() -> presenter.enableSection(MediaGroup.TYPE_SUBSCRIPTIONS, true));
+        sleep(1_000);
+
+        // Without anything played yet, and something that went wrong
+        mTest.runOnMainSync(() -> {
+            VideoStateService.instance(mContext).clear();
+            browse.selectSection(menu.indexOf(MediaGroup.TYPE_HISTORY), true);
+        });
+        sleep(4_000);
+        shot("162-empty-history");
+        mTest.runOnMainSync(() -> browse.showError(new com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError(
+                mActivity, new IllegalStateException("Unable to resolve host www.youtube.com"))));
+        sleep(1_500);
+        shot("163-failed");
+        mTest.runOnMainSync(() -> browse.showError(new com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError(mActivity, null)));
+        sleep(1_500);
+        shot("164-nothing");
+
+        // Signing in, as far as that goes without an account
+        mTest.runOnMainSync(signIn::onAction);
+        sleep(9_000);
+        shot("165-sign-in");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        shot("166-sign-in-checking");
+        assertFalse("It should wait for YouTube",
+                shellText("dumpsys activity activities").matches("(?s).*mResumedActivity[^\n]*BrowseActivity.*"));
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_500);
+        assertTrue(shellText("dumpsys activity activities").matches("(?s).*mResumedActivity[^\n]*BrowseActivity.*"));
+
+        // Search, before typing
+        mTest.runOnMainSync(() -> {
+            Video news = video(3);
+            news.channelId = "UC16niRr50-MSBwiO3YDb3RA";
+            VideoStateService.instance(mContext).save(new State(news, 60_000, 640_000));
+            VideoStateService.instance(mContext).save(new State(video(0), 60_000, 640_000));
+        });
+        mTest.runOnMainSync(() -> SearchPresenter.instance(mActivity).startSearch(null));
+        sleep(12_000);
+        shot("167-search-blank");
+        press(KeyEvent.KEYCODE_BACK); // the keyboard, if it's up
+        sleep(1_000);
+        shot("168-search-blank-no-keyboard");
+    }
+
     /** Downloads the latest release for real, the way a person would, and goes as far as Android's installer. */
     @Test
     public void update() {

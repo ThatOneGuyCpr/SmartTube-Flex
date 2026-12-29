@@ -708,6 +708,130 @@ public class FlexScreensTest {
         sleep(1_000);
     }
 
+    /** Every screensaver, choosing one, and the real thing */
+    @Test
+    public void savers() {
+        assertEquals(FlexSavers.ALL.length, FlexSavers.NAMES.length);
+        for (String kind : FlexSavers.ALL) {
+            assertFalse("Another one each time", kind.equals(FlexSavers.pick(kind, new java.util.Random())));
+        }
+
+        // Two hours of bouncing
+        FlexSavers.Bounce bounce = (FlexSavers.Bounce) FlexSavers.create(mContext, FlexSavers.LOGO);
+        bounce.width = 960;
+        int turns = 0;
+        for (int i = 0; i < 2 * 60 * 60 * 60; i++) {
+            int color = bounce.color;
+            float speedX = bounce.speedX;
+            float speedY = bounce.speedY;
+            bounce.move(1 / 60f);
+            assertTrue(bounce.x >= 0 && bounce.x <= 960 - bounce.itemWidth());
+            assertTrue(bounce.y >= 0 && bounce.y <= FlexSavers.HEIGHT - bounce.itemHeight());
+            if (i > 0) {
+                boolean turned = speedX != bounce.speedX || speedY != bounce.speedY;
+                assertEquals("A new color with every bounce, and only then", turned, color != bounce.color);
+                turns += turned ? 1 : 0;
+            }
+        }
+        android.util.Log.i("TestRunner", "bounces: " + turns + ", corners: " + bounce.corners);
+        assertTrue("It should bounce often", turns > 1_000);
+        assertTrue("It should find a corner now and then", bounce.corners > 0);
+        assertEquals("A full moon", 0.5, FlexSavers.Sky.moonPhase(1_609_300_000_000L), 0.03); // December 30, 2020
+
+        new FlexPrefs(mContext).setDay(FlexDay.DARK, 7 * 60, 19 * 60, new FlexDay.Place("Miami", 25.77, -80.19));
+        long midnight = 1_798_779_600_000L; // January 1, 2027 in Miami
+        for (int hour : new int[]{1, 7, 9, 13, 17, 18, 21}) {
+            draw("130-sky-" + hour, FlexSavers.SKY, 3, midnight + hour * 3_600_000L + (hour == 7 ? 900_000 : hour == 17 ? 1_800_000 : 0));
+        }
+        draw("131-warp", FlexSavers.WARP, 12, 0);
+        draw("132-logo-corner", FlexSavers.LOGO, -1, 0);
+
+        // Choosing one
+        fillHome();
+        openSettings();
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        for (int i = 0; i < 4; i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        for (int i = 0; i < 4; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+        }
+        sleep(3_000);
+        shot("133-choose-card");
+        for (String name : new String[]{"logo", "thumb", "wall", "sky", "warp"}) {
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(3_500);
+            shot("133-choose-" + name);
+        }
+        for (int i = 0; i < 5; i++) { // on past Surprise me and Off to the wall
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+        }
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // later than it was
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(300);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // full screen
+        sleep(5_000);
+        assertTrue("It should fill the screen", FlexAmbientView.find(mActivity).isTryingOut());
+        shot("134-full-screen");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        assertFalse("Any button ends it", FlexAmbientView.find(mActivity).isPlaying());
+        assertTrue("and does nothing else", browse().isCustomizing());
+        shot("135-back-from-full-screen");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(5_000);
+        assertEquals(FlexSavers.WALL, new FlexPrefs(mContext).getSaver());
+
+        // The real thing
+        for (String kind : new String[]{FlexSavers.WALL, FlexSavers.LOGO, FlexSavers.THUMB, FlexSavers.OFF}) {
+            new FlexPrefs(mContext).setSaver(kind);
+            launch();
+            fillHome();
+            GeneralData.instance(mContext).setScreensaverTimeoutMs(5_000);
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(9_000);
+            FlexAmbientView screen = FlexAmbientView.find(mActivity);
+            assertEquals(kind, !kind.equals(FlexSavers.OFF), screen.isPlaying());
+            shot("136-" + kind);
+            sleep(3_000);
+            shot("137-" + kind + "-later");
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+            sleep(800);
+            assertFalse(screen.isPlaying());
+            GeneralData.instance(mContext).setScreensaverTimeoutMs(60_000);
+        }
+        GeneralData.instance(mContext).persistNow();
+        sleep(1_000);
+    }
+
+    /** One picture of a screensaver, some seconds in. Less than 0 waits for a corner. */
+    private void draw(String name, String kind, float seconds, long nowMs) {
+        FlexSavers.Saver saver = FlexSavers.create(mContext, kind);
+        saver.density = 1;
+        saver.width = 960;
+        saver.onSize();
+        if (saver instanceof FlexSavers.Sky) {
+            ((FlexSavers.Sky) saver).nowMs = nowMs;
+        }
+        if (seconds < 0) {
+            FlexSavers.Bounce bounce = (FlexSavers.Bounce) saver;
+            while (bounce.corners == 0) {
+                bounce.move(1 / 60f);
+            }
+            seconds = 0.5f;
+        }
+        Bitmap picture = Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(picture);
+        for (float time = 0; time < seconds; time += 0.05f) {
+            canvas.drawColor(0xFF000000);
+            saver.draw(canvas, 0.05f);
+        }
+        save(name, picture);
+    }
+
     private String channelRows() {
         StringBuilder result = new StringBuilder();
         mTest.runOnMainSync(() -> {
@@ -1211,7 +1335,10 @@ public class FlexScreensTest {
     }
 
     private void shot(String name) {
-        Bitmap picture = mTest.getUiAutomation().takeScreenshot();
+        save(name, mTest.getUiAutomation().takeScreenshot());
+    }
+
+    private void save(String name, Bitmap picture) {
         File folder = new File(mContext.getFilesDir(), "shots");
         folder.mkdirs();
         if (picture == null) {

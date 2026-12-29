@@ -58,7 +58,8 @@ public class FlexPrefs {
     private static final String KEY_WATCHED = "flex_watched";
     private static final String KEY_HISTORY_TOP = "flex_history_top";
     private static final String KEY_OWN_ROWS = "flex_own_rows";
-    private static final String KEY_AMBIENT = "flex_ambient";
+    private static final String KEY_AMBIENT = "flex_ambient"; // before there was a choice
+    private static final String KEY_SAVER = "flex_saver";
     private static final String KEY_PLAYER_LABELS = "flex_player_labels";
     private static final String KEY_PLAYER_SLEEP = "flex_player_sleep";
     private static final String KEY_PLAYER_BAR_THIN = "flex_player_bar_thin";
@@ -305,12 +306,14 @@ public class FlexPrefs {
                 .putString(KEY_DAY_PLACE, place != null ? place.toString() : null).apply();
     }
 
-    public boolean isAmbient() {
-        return mPrefs.getBoolean(KEY_AMBIENT, true);
+    /** @return one of {@link FlexSavers#ALL} */
+    String getSaver() {
+        String result = mPrefs.getString(KEY_SAVER, null);
+        return result != null ? result : mPrefs.getBoolean(KEY_AMBIENT, true) ? FlexSavers.CARD : FlexSavers.OFF;
     }
 
-    public void setAmbient(boolean enabled) {
-        mPrefs.edit().putBoolean(KEY_AMBIENT, enabled).apply();
+    void setSaver(String saver) {
+        mPrefs.edit().putString(KEY_SAVER, saver).apply();
     }
 
     public boolean isPlayerLabels() {

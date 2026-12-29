@@ -13,7 +13,7 @@ import sys
 # How many seconds each takes, roughly
 TESTS = {
     "screens": 82, "menuEdits": 51, "extras": 57, "player": 61, "playing": 45, "pages": 150, "update": 67,
-    "scrolling": 33, "regressions": 18, "dayNight": 195, "importBackup": 50,
+    "scrolling": 33, "regressions": 18, "dayNight": 195, "importBackup": 50, "savers": 130,
 }
 # These need YouTube to answer quickly, or a video from the web. A slow evening shouldn't hold up a good update.
 NEEDS_WEB = {"playing", "pages"}

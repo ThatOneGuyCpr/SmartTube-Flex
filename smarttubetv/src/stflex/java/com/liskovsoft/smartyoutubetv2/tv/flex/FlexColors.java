@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.flex;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.view.ContextThemeWrapper;
 
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
@@ -34,6 +35,8 @@ public class FlexColors {
     /** A touch different from the background, whatever that is */
     public final int tile;
     public final int side;
+    /** Panels on top of a screen */
+    public final int floating;
     public final boolean light;
 
     private FlexColors(int background, int accent) {
@@ -47,6 +50,7 @@ public class FlexColors {
         this.panel = light ? 0xFFF2F2F2 : 0xFF1C1A20;
         this.tile = light ? 0x0D000000 : 0x0FFFFFFF;
         this.side = light ? 0x0D000000 : 0x14FFFFFF;
+        this.floating = light ? 0xFFFFFFFF : 0xFF17151B;
         // The OLED schemes use a see-through accent that can't be read as text
         this.accent = Color.alpha(accent) == 255 && brightness(accent) > 0.2f ? accent : text;
         this.onAccent = brightness(this.accent) > 0.45f ? DARK : Color.WHITE;
@@ -54,6 +58,12 @@ public class FlexColors {
 
     public static FlexColors from(Context context) {
         return new FlexColors(themeColor(context, R.attr.shelfBackground), themeColor(context, R.attr.brandAccentColor));
+    }
+
+    /** SmartTube's panels have a theme that knows none of these. They go with the main screen. */
+    static FlexColors fromPanel(Context context) {
+        int theme = MainUIData.instance(context).getColorScheme().browseThemeResId;
+        return from(new ContextThemeWrapper(context, theme > 0 ? theme : R.style.App_Theme_Leanback_Browse));
     }
 
     /** The player's themes name their accent color differently. */

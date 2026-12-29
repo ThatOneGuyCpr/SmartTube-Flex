@@ -111,4 +111,25 @@
     <string name="flex_day_place_none">Choose</string>
     <string name="flex_hint_day">Light and dark belong to the Flex colors. Videos always play on black.</string>
     <string name="flex_hint_sun">Today: light from %1$s, dark from %2$s. Goes with the Flex colors.</string>
+    <string name="flex_unsubscribe">Unsubscribe</string>
+    <string name="flex_count_on">%d on</string>
+    <string name="flex_update_ready">Update ready</string>
+    <string name="flex_update_title">SmartTube+ %s is ready</string>
+    <string name="flex_update_have">You have %s. The new one is already downloaded, so this takes a few seconds.</string>
+    <string name="flex_update_install">Install now</string>
+    <string name="flex_update_news">What\'s new</string>
+    <string name="flex_update_later">Later</string>
+    <string name="flex_update_own">New in SmartTube+</string>
+    <string name="flex_update_theirs">From SmartTube %s</string>
+    <string name="flex_update_small">Small fixes</string>
+    <string name="flex_update_installing">Installing %s</string>
+    <string name="flex_update_kept">Your settings, accounts and rows stay as they are.</string>
+    <string name="flex_update_step1">Your TV asks once more</string>
+    <string name="flex_update_step1_text">Android always checks before an app is replaced. Choose Install.</string>
+    <string name="flex_update_step2">SmartTube+ closes</string>
+    <string name="flex_update_step2_text">That\'s normal. It takes a few seconds.</string>
+    <string name="flex_update_step3">Open it again</string>
+    <string name="flex_update_step3_text">From your apps, or press Open if the TV offers it.</string>
+    <string name="flex_update_again">Ask again</string>
+    <string name="flex_update_again_text">If the TV\'s question didn\'t show up, or you closed it.</string>
 </resources>

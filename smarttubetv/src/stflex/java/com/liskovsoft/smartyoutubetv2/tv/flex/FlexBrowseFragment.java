@@ -5,6 +5,7 @@ import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.FocusFinder;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -73,6 +74,8 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     private FlexBarView mBar;
     private BrowseFrameLayout mRoot;
     private FlexCustomizeView mCustomize;
+    private FlexUpdateView mUpdate;
+    private BrowseSection mUpdateSection;
     private Fragment mContent;
     private BrowseSection mCurrent;
     private int mCurrentType;
@@ -285,6 +288,9 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             View next = mCustomize.searchFocus(focused, direction);
             return next != null ? next : focused; // nothing behind it can be reached
         }
+        if (mUpdate != null) {
+            return mUpdate.searchFocus(focused, direction);
+        }
 
         boolean side = mMenuGrid instanceof VerticalGridView;
         View panel = mRoot.findViewById(R.id.flex_bar);
@@ -374,6 +380,10 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             }
             return true;
         }
+        if (mUpdate != null) {
+            closeUpdate();
+            return true;
+        }
         if (mMenuGrid != null && !mRoot.findViewById(R.id.flex_bar).hasFocus()) {
             mFocusOnContent = false;
             return mMenuGrid.requestFocus();
@@ -417,7 +427,9 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     private void showSection(BrowseSection section) {
         Fragment content;
 
-        if (section.getId() == MediaGroup.TYPE_HOME) {
+        if (section == mUpdateSection && FlexUpdate.getFound(requireContext()) != null) {
+            content = FlexUpdateFragment.create(FlexUpdate.getFound(requireContext()), mNoticeListener);
+        } else if (section.getId() == MediaGroup.TYPE_HOME) {
             content = new FlexHomeFragment();
         } else if (section.getType() == BrowseSection.TYPE_ROW) {
             content = new FlexRowsFragment();
@@ -513,7 +525,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
     @Override
     public void addSection(int index, BrowseSection section) {
-        if (section == null || mMenu == null) {
+        if (section == null || mMenu == null || (isUpdate(section) && !onUpdateFound(section))) {
             return;
         }
         int existing = mMenu.indexOf(section.getId());
@@ -621,7 +633,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     @Override
     public void showProgressBar(boolean show) {
         mHandler.post(() -> {
-            if (show && mCustomize == null) {
+            if (show && mCustomize == null && mUpdate == null) {
                 mProgressBar.show();
             } else {
                 mProgressBar.hide();
@@ -636,7 +648,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
     @Override
     public void focusOnContent() {
-        if (mCustomize != null || mContent == null) {
+        if (mCustomize != null || mUpdate != null || mContent == null) {
             return;
         }
         if (isHome()) {
@@ -664,6 +676,87 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
     // endregion
 
+    // region Updates
+
+    private final FlexNoticeView.Listener mNoticeListener = new FlexNoticeView.Listener() {
+        @Override
+        public void onInstall() {
+            FlexUpdate update = FlexUpdate.getFound(requireContext());
+            if (update != null) {
+                showUpdate(update);
+                mUpdate.install();
+            }
+        }
+
+        @Override
+        public void onNews() {
+            FlexUpdate update = FlexUpdate.getFound(requireContext());
+            if (update != null) {
+                showUpdate(update);
+            }
+        }
+
+        @Override
+        public void onLater() {
+            FlexUpdate update = FlexUpdate.getFound(requireContext());
+            if (update != null) {
+                new FlexPrefs(requireContext()).setLater(update.version);
+            }
+            updateNotice();
+            focusOnContent();
+        }
+    };
+
+    FlexNoticeView.Listener getNoticeListener() {
+        return mNoticeListener;
+    }
+
+    /** SmartTube adds a section to the menu when it has found one */
+    private boolean isUpdate(BrowseSection section) {
+        return section.getType() == BrowseSection.TYPE_ERROR && section.getData() instanceof ErrorFragmentData
+                && TextUtils.equals(section.getTitle(), getString(R.string.update_found));
+    }
+
+    /**
+     * @return whether it goes in the menu after all, because there's no home to tell about it
+     */
+    private boolean onUpdateFound(BrowseSection section) {
+        FlexUpdate.setFound(FlexUpdate.from(requireContext(), (ErrorFragmentData) section.getData()));
+        mUpdateSection = section;
+        updateNotice();
+        return mMenu.getItemCount() > 0 && mMenu.indexOf(MediaGroup.TYPE_HOME) == -1 && FlexUpdate.getFound(requireContext()) != null;
+    }
+
+    private void updateNotice() {
+        if (isHome()) {
+            ((FlexHomeFragment) mContent).updateNotice();
+        }
+        if (mUpdateSection != null && FlexUpdate.getFound(requireContext()) == null) {
+            removeSection(mUpdateSection);
+        }
+    }
+
+    void showUpdate(FlexUpdate update) {
+        if (mUpdate != null || mCustomize != null || mRoot == null) {
+            return;
+        }
+        mProgressBar.hide();
+        mUpdate = new FlexUpdateView(requireContext(), update, this::closeUpdate);
+        mRoot.addView(mUpdate, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        mUpdate.focusFirst();
+    }
+
+    private void closeUpdate() {
+        View view = mUpdate;
+        mUpdate = null;
+        mRoot.removeView(view);
+        updateNotice();
+        focusOnContent();
+    }
+
+    // endregion
+
     // region Customize home
 
     static FlexBrowseFragment find(Activity activity) {
@@ -672,12 +765,13 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         return fragment instanceof FlexBrowseFragment ? (FlexBrowseFragment) fragment : null;
     }
 
+    /** or looking at an update. Not a good time to change the screen. */
     boolean isCustomizing() {
-        return mCustomize != null;
+        return mCustomize != null || mUpdate != null;
     }
 
     private void openCustomize() {
-        if (mCustomize != null || mRoot == null) {
+        if (mCustomize != null || mUpdate != null || mRoot == null) {
             return;
         }
         mProgressBar.hide();
@@ -736,6 +830,8 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     public void onDestroyView() {
         mHandler.removeCallbacksAndMessages(null);
         mCustomize = null;
+        mUpdate = null;
+        mUpdateSection = null;
         mContent = null;
         mMenu = null;
         mMenuGrid = null;

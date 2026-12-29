@@ -4,9 +4,11 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.FocusFinder;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -50,6 +52,7 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
     private final VideoGroupPresenter mRowsPresenter = new RowsPresenter();
     private FlexRowsFragment mRows;
     private FlexBannerView mBanner;
+    private FlexNoticeView mNotice;
     private FlexRowsLoader mLoader;
     private BrowseProcessorManager mProcessor;
     private boolean mStarted;
@@ -94,6 +97,12 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
         mBanner.setOnMore(this::showMenu);
         mBanner.setSideMenu(new FlexPrefs(requireContext()).isSideMenu());
 
+        FlexBrowseFragment browse = getBrowseFragment();
+        if (browse != null) {
+            mNotice = new FlexNoticeView(requireContext(), browse.getNoticeListener());
+            ((ViewGroup) view).addView(mNotice);
+        }
+
         mRows = new FlexRowsFragment();
         getChildFragmentManager().beginTransaction()
                 .replace(R.id.flex_rows, mRows)
@@ -109,16 +118,43 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
             mBannerEnabled |= row.enabled && FlexPrefs.ROW_BANNER.equals(row.key);
         }
 
+        FlexUpdate update = mNotice != null ? FlexUpdate.getFound(requireContext()) : null;
+        int noticeHeight = update != null ? FlexUi.dp(getContext(), FlexNoticeView.HEIGHT_DP) : 0;
+        int gap = update != null ? FlexUi.dp(getContext(), 8) : 0;
+
         mBanner.setVisibility(mBannerEnabled ? View.VISIBLE : View.GONE);
-        int bannerHeight = getBannerHeight();
+        int bannerHeight = Math.max(getResources().getDimensionPixelSize(R.dimen.flex_banner_min), getBannerHeight() - noticeHeight);
         mBanner.setHeight(bannerHeight, bannerHeight < getResources().getDimensionPixelSize(R.dimen.flex_banner_two_lines));
 
         View rows = requireView().findViewById(R.id.flex_rows);
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) rows.getLayoutParams();
         boolean side = new FlexPrefs(requireContext()).isSideMenu();
-        params.topMargin = mBannerEnabled ? bannerHeight :
+        int top = mBannerEnabled ? bannerHeight :
                 getResources().getDimensionPixelSize(side ? R.dimen.flex_no_banner_side : R.dimen.flex_top_bar);
+        params.topMargin = top + noticeHeight + gap;
         rows.setLayoutParams(params);
+
+        if (mNotice != null) {
+            mNotice.setVisibility(update != null ? View.VISIBLE : View.GONE);
+            FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, noticeHeight);
+            int margin = getResources().getDimensionPixelSize(R.dimen.flex_margin) - FlexUi.dp(getContext(), 10);
+            place.setMargins(margin, top, margin, 0);
+            mNotice.setLayoutParams(place);
+            if (update != null) {
+                mNotice.show(update);
+            }
+        }
+    }
+
+    /** An update was found, or put off */
+    void updateNotice() {
+        if (getView() != null) {
+            placeRows();
+        }
+    }
+
+    private boolean hasNotice() {
+        return mNotice != null && mNotice.getVisibility() == View.VISIBLE;
     }
 
     /**
@@ -480,12 +516,19 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
      */
     View searchFocus(View focused, int direction) {
         boolean inBanner = mBanner != null && mBanner.hasFocus();
+        boolean inNotice = hasNotice() && mNotice.hasFocus();
 
-        if (direction == View.FOCUS_UP && !inBanner && mBannerEnabled) {
-            return mBanner.getFocusTarget();
+        if (direction == View.FOCUS_UP && !inBanner) {
+            return !inNotice && hasNotice() ? mNotice.getFocusTarget() : mBannerEnabled ? mBanner.getFocusTarget() : null;
         }
-        if (direction == View.FOCUS_DOWN && inBanner && hasRows() && mRows.getRowCount() > 0) {
-            return mRows.getVerticalGridView();
+        if (direction == View.FOCUS_DOWN && (inBanner || inNotice)) {
+            return inBanner && hasNotice() ? mNotice.getFocusTarget()
+                    : hasRows() && mRows.getRowCount() > 0 ? mRows.getVerticalGridView() : focused;
+        }
+        if ((inBanner || inNotice) && (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT)) {
+            // Along the buttons first. Left of them may be the menu.
+            View next = FocusFinder.getInstance().findNextFocus(inBanner ? mBanner : mNotice, focused, direction);
+            return next != null ? next : direction == View.FOCUS_RIGHT ? focused : null;
         }
         return null;
     }
@@ -495,6 +538,9 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
      */
     View getMenuTarget(boolean side) {
         View banner = mBannerEnabled && mBanner != null && !side ? mBanner.getFocusTarget() : null;
+        if (banner == null && !side && hasNotice()) {
+            return mNotice.getFocusTarget();
+        }
         return banner != null ? banner : hasRows() && mRows.getRowCount() > 0 ? mRows.getVerticalGridView() : null;
     }
 
@@ -509,6 +555,7 @@ public class FlexHomeFragment extends Fragment implements VideoSection {
         }
         mStarted = false;
         mBanner = null;
+        mNotice = null;
         mRows = null;
         super.onDestroyView();
     }

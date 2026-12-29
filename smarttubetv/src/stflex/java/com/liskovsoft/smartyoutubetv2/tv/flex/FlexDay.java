@@ -317,6 +317,10 @@ class FlexDay {
         }
     }
 
+    static boolean isPlayerInFront() {
+        return sPlayerInFront;
+    }
+
     static void onTouched() {
         sTouchedMs = System.currentTimeMillis();
     }

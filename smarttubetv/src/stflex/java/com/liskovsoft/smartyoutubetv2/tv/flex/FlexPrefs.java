@@ -60,6 +60,7 @@ public class FlexPrefs {
     private static final String KEY_OWN_ROWS = "flex_own_rows";
     private static final String KEY_AMBIENT = "flex_ambient"; // before there was a choice
     private static final String KEY_SAVER = "flex_saver";
+    private static final String KEY_LATER = "flex_later";
     private static final String KEY_PLAYER_LABELS = "flex_player_labels";
     private static final String KEY_PLAYER_SLEEP = "flex_player_sleep";
     private static final String KEY_PLAYER_BAR_THIN = "flex_player_bar_thin";
@@ -304,6 +305,26 @@ public class FlexPrefs {
     void setDay(int mode, int start, int end, FlexDay.Place place) {
         mPrefs.edit().putInt(KEY_DAY_MODE, mode).putInt(KEY_DAY_START, start).putInt(KEY_DAY_END, end)
                 .putString(KEY_DAY_PLACE, place != null ? place.toString() : null).apply();
+    }
+
+    /** The update that was put off, or null */
+    String getLater() {
+        return mPrefs.getString(KEY_LATER, null);
+    }
+
+    void setLater(String version) {
+        mPrefs.edit().putString(KEY_LATER, version).apply();
+    }
+
+    /**
+     * True once, and once more after settings came over from SmartTube, which is why it isn't in the copy.
+     */
+    boolean isFirstTime(String what) {
+        boolean first = !mPrefs.getBoolean("first_" + what, false);
+        if (first) {
+            mPrefs.edit().putBoolean("first_" + what, true).apply();
+        }
+        return first;
     }
 
     /** @return one of {@link FlexSavers#ALL} */

@@ -832,6 +832,203 @@ public class FlexScreensTest {
         save(name, picture);
     }
 
+    /** The notice about an update and its page, the menu of a video, and the panels */
+    @Test
+    public void panels() {
+        assertEquals(Collections.singletonList("Player: show the clock"), FlexUpdate.tidy("feat(player): show the clock; chore: update SharedModules"));
+        assertEquals(Collections.singletonList("Accept comma"), FlexUpdate.tidy("fix: accept comma"));
+        assertEquals(Collections.emptyList(), FlexUpdate.tidy("bump 33.07"));
+        FlexUpdate parsed = new FlexUpdate("1.0", Arrays.asList("Mine", "Update to SmartTube 33.07", "bump 33.07", "Yours"), () -> {});
+        assertEquals(Collections.singletonList("Mine"), parsed.own);
+        assertEquals("33.07", parsed.base);
+        assertEquals(Collections.singletonList("Yours"), parsed.theirs);
+
+        // An update that SmartTube has found
+        fillHome();
+        int[] installs = new int[1];
+        findUpdate("99.01-flex.99", installs);
+        mTest.runOnMainSync(() -> assertFalse("Not in the menu, home tells about it",
+                says(browse().requireView().findViewById(R.id.flex_bar), mContext.getString(R.string.update_found))));
+        assertTrue(contentHasFocus());
+        shot("140-update-notice");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(700);
+        assertTrue("Up once should reach the button", focusSays(mContext.getString(R.string.flex_update_install)));
+        shot("141-update-notice-up");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(500);
+        assertTrue("Up again should reach the banner", hasFocus(R.id.flex_banner));
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(500);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(500);
+        assertTrue(focusSays(mContext.getString(R.string.flex_update_news)));
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        shot("142-update-page");
+        assertTrue(focusSays(mContext.getString(R.string.flex_update_install)));
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        assertEquals(1, installs[0]);
+        shot("143-update-installing");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(500);
+        assertEquals("It should ask again", 2, installs[0]);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        assertTrue("Back should return to home", contentHasFocus());
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(300);
+        press(KeyEvent.KEYCODE_DPAD_CENTER); // later
+        sleep(1_000);
+        shot("144-update-put-off");
+        assertTrue(contentHasFocus());
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(500);
+        assertTrue("The notice should be gone", hasFocus(R.id.flex_banner));
+        findUpdate("99.01-flex.99", installs);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(500);
+        assertTrue("and stay gone", hasFocus(R.id.flex_banner));
+        findUpdate("99.02-flex.100", installs);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(500);
+        assertTrue("until there's a newer one", focusSays(mContext.getString(R.string.flex_update_install)));
+        mTest.runOnMainSync(() -> FlexUpdate.setFound(null));
+        launch();
+        fillHome();
+
+        // The menu of a video
+        assertTrue("Watch later should be on", MainUIData.instance(mContext).isMenuItemEnabled(MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER));
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_500);
+        shot("145-video-menu");
+        assertTrue(panelSays(mContext.getString(R.string.play_next)));
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_500);
+        int[] picked = {-1};
+        mTest.runOnMainSync(() -> {
+            Video video = video(4);
+            com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.sVideoHolder = new java.lang.ref.WeakReference<>(video);
+            mHeld = video;
+            com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter dialog =
+                    com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(mActivity);
+            int[] names = {R.string.add_video_to_watch_later, R.string.dialog_add_to_playlist, R.string.add_video_to_new_playlist, R.string.not_interested,
+                    R.string.dialog_block_channel, R.string.play_next, R.string.open_channel, R.string.subscribe_to_channel, R.string.pin_channel};
+            for (int i = 0; i < names.length; i++) {
+                int index = i;
+                dialog.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(
+                        mContext.getString(names[i]), option -> picked[0] = index));
+            }
+            dialog.showDialog(video.getTitle());
+        });
+        sleep(2_500);
+        shot("146-video-menu-signed-in");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        assertEquals("Play next should come first", 5, picked[0]);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(300);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        assertEquals("then Watch later", 0, picked[0]);
+        shot("147-video-menu-right");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(300);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        assertEquals(2, picked[0]);
+        shot("148-video-menu-down");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(300);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        assertEquals("Right should stop at the last one", 7, picked[0]);
+        for (int i = 0; i < 5; i++) {
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+        }
+        sleep(1_000);
+        assertFalse("Left of the first one should close it",
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(mContext).isDialogShown());
+
+        // Panels of settings, over a screen and over a video
+        mTest.runOnMainSync(() -> com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter.instance(mActivity).show());
+        sleep(2_000);
+        shot("149-panel");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        shot("149b-panel-choices");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        shot("149c-panel-changed");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_000);
+        shot("149d-panel-checks");
+        press(KeyEvent.KEYCODE_BACK);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        mTest.runOnMainSync(() -> SidebarService.instance(mContext).setBootSectionId(MediaGroup.TYPE_HOME));
+        mTest.runOnMainSync(() -> PlaybackPresenter.instance(mActivity).openVideo(video(0)));
+        sleep(6_000);
+        mTest.runOnMainSync(() -> com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.PlayerSettingsPresenter.instance(mContext).show());
+        sleep(2_000);
+        shot("149e-panel-over-video");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(500);
+    }
+
+    @SuppressWarnings({"FieldCanBeLocal", "unused"})
+    private Video mHeld; // SmartTube only keeps a weak reference
+
+    private boolean panelSays(String text) {
+        boolean[] result = new boolean[1];
+        mTest.runOnMainSync(() -> {
+            Object panel = com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(mContext).getView();
+            result[0] = panel instanceof FlexDialogFragment && says(((FlexDialogFragment) panel).getView(), text);
+        });
+        return result[0];
+    }
+
+    /** What SmartTube does once it has downloaded one */
+    private void findUpdate(String version, int[] installs) {
+        mTest.runOnMainSync(() -> com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(mActivity).pinItem(
+                mContext.getString(R.string.update_found), R.drawable.action_info,
+                new com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData() {
+            @Override
+            public void onAction() {
+                installs[0]++;
+            }
+
+            @Override
+            public String getMessage() {
+                return mContext.getString(R.string.app_name) + " " + version + " " + mContext.getString(R.string.update_changelog)
+                        + ":\n- Six screensavers to choose from, including a bouncing logo and a bouncing thumbnail\n- The menu of a video has a row of buttons"
+                        + "\n- Update to SmartTube 33.07\n- bump 33.07\n- fix(DIAL): add missing ACCESS_NETWORK_STATE permission"
+                        + "\n- chore: update SharedModules\n- fix(casting): recover DIAL discovery after socket and LAN changes"
+                        + "\n- feat(player): comment count; update MediaServiceCore\n- Reuse the decoded SABR player config for the session\n";
+            }
+
+            @Override
+            public String getActionText() {
+                return mContext.getString(R.string.install_update);
+            }
+        }));
+        sleep(1_000);
+    }
+
     private String channelRows() {
         StringBuilder result = new StringBuilder();
         mTest.runOnMainSync(() -> {
@@ -875,6 +1072,7 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER); // check for updates
         sleep(45_000);
         shot("81-update-found");
+        assertTrue("The update should have its page", browse().isCustomizing());
         press(KeyEvent.KEYCODE_DPAD_CENTER); // install
         for (int i = 0; i < 6; i++) {
             sleep(1_000);
@@ -888,7 +1086,8 @@ public class FlexScreensTest {
         }
         assertTrue("Android's installer should be in front", front.matches("(?s).*mResumedActivity[^\n]*packageinstaller.*"));
         shell("input keyevent 4");
-        sleep(1_500);
+        sleep(2_500);
+        shot("83b-after-installer");
     }
 
     /** What used to go wrong */

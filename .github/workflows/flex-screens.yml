@@ -157,6 +157,11 @@ jobs:
       - name: Keep the pictures
         run: |
           mkdir -p "$RUNNER_TEMP/screens/shots"; cd "$RUNNER_TEMP/screens"
+          # A single one comes without its folder. That's the build, when it failed.
+          if ! ls -d "$RUNNER_TEMP"/results/results-*/ > /dev/null 2>&1; then
+            mv "$RUNNER_TEMP/results" "$RUNNER_TEMP/results-build"; mkdir "$RUNNER_TEMP/results"
+            mv "$RUNNER_TEMP/results-build" "$RUNNER_TEMP/results/"
+          fi
           for from in "$RUNNER_TEMP"/results/results-*/; do
             name="$(basename "$from")"; name="${name#results-}"
             if [ -d "$from/shots" ]; then cp "$from"/shots/* shots/; fi

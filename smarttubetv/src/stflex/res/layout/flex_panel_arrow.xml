@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.liskovsoft.smartyoutubetv2.tv.flex.FlexPanelIcon xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="17dp"
+    android:layout_height="17dp"
+    android:duplicateParentState="true"
+    android:src="@drawable/flex_ic_arrow" />

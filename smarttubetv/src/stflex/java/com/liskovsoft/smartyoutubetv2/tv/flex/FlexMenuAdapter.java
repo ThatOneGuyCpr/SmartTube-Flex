@@ -74,7 +74,7 @@ class FlexMenuAdapter extends RecyclerView.Adapter<FlexMenuAdapter.Holder> {
     }
 
     /**
-     * While focus is in the menu, or on the buttons next to it, only what's in focus stands out.
+     * While focus is moving through the menu, only the name in focus stands out.
      * The open section is marked once focus is somewhere else.
      */
     void setInUse(ViewGroup menu, boolean inUse) {

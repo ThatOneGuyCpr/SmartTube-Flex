@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.flex;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -25,6 +26,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
@@ -65,6 +67,8 @@ class FlexCustomizeView extends FrameLayout {
     private static final int[] DAYS = {3, 7, 14, 30, 0};
     private static final int[] DAY_MODES = {FlexDay.SUN, FlexDay.TIMES, FlexDay.LIGHT, FlexDay.DARK};
     private static final int[] DAY_NAMES = {R.string.flex_day_sun, R.string.flex_day_times, R.string.flex_day_light, R.string.flex_day_dark};
+    private static final int[] SAVER_AFTER_MS = {30_000, 60_000, 120_000, 300_000, 600_000, 900_000};
+    private static final Object SAVER = new Object(); // lines that show the screensaver next to them
     private final FlexColors mColors;
     private final FlexPrefs mPrefs;
     private final MainUIData mData;
@@ -73,6 +77,9 @@ class FlexCustomizeView extends FrameLayout {
     private final ListAdapter mAdapter = new ListAdapter();
     private TextView mHint;
     private FlexPreviewView mPreview;
+    private FlexSaverView mSaverPreview;
+    private String mSaverShown;
+    private boolean mSwallowKey;
     private final List<Entry> mEntries = new ArrayList<>();
     private int mTab = -1;
     private Entry mMoving;
@@ -101,7 +108,8 @@ class FlexCustomizeView extends FrameLayout {
     private boolean mPlayerLabels;
     private boolean mPlayerSleep;
     private boolean mPlayerThin;
-    private boolean mAmbient;
+    private String mSaver;
+    private int mSaverAfterMs;
     private int mDayMode;
     private int mDayStart;
     private int mDayEnd;
@@ -124,7 +132,7 @@ class FlexCustomizeView extends FrameLayout {
     }
 
     private static class Entry {
-        final Object source;
+        Object source;
         final String label;
         boolean movable;
         Runnable onClick;
@@ -169,7 +177,8 @@ class FlexCustomizeView extends FrameLayout {
         mPlayerLabels = mPrefs.isPlayerLabels();
         mPlayerSleep = mPrefs.isPlayerSleepButton();
         mPlayerThin = mPrefs.isPlayerBarThin();
-        mAmbient = mPrefs.isAmbient();
+        mSaver = mPrefs.getSaver();
+        mSaverAfterMs = GeneralData.instance(context).getScreensaverTimeoutMs();
         mDayMode = mPrefs.getDayMode();
         mDayStart = mPrefs.getDayStart();
         mDayEnd = mPrefs.getDayEnd();
@@ -239,6 +248,13 @@ class FlexCustomizeView extends FrameLayout {
         LayoutParams previewParams = new LayoutParams(LayoutParams.MATCH_PARENT, dp(340), Gravity.TOP);
         previewParams.setMargins(dp(436), dp(110), dp(48), 0);
         addView(mPreview, previewParams);
+
+        mSaverPreview = new FlexSaverView(context);
+        mSaverPreview.setVisibility(GONE);
+        int saverWidth = context.getResources().getDisplayMetrics().widthPixels - dp(436 + 48);
+        LayoutParams saverParams = new LayoutParams(saverWidth, saverWidth * 9 / 16);
+        saverParams.setMargins(dp(436), dp(110), 0, 0);
+        addView(mSaverPreview, saverParams);
 
         showTab(TAB_ROWS);
     }
@@ -402,7 +418,7 @@ class FlexCustomizeView extends FrameLayout {
                 choice(getString(R.string.flex_player_bar),
                         () -> getString(mPlayerThin ? R.string.flex_player_bar_thin : R.string.flex_player_bar_thick),
                         () -> mPlayerThin = !mPlayerThin);
-                toggle(null, getString(R.string.flex_ambient), () -> mAmbient, () -> mAmbient = !mAmbient);
+                addSaver();
                 break;
         }
 
@@ -410,6 +426,45 @@ class FlexCustomizeView extends FrameLayout {
         mList.setSelectedPosition(0);
         updateHint();
         updatePreview(null);
+    }
+
+    private void addSaver() {
+        List<String> savers = Arrays.asList(FlexSavers.ALL);
+        choice(getString(R.string.flex_saver), () -> getString(FlexSavers.NAMES[Math.max(0, savers.indexOf(mSaver))]),
+                () -> mSaver = savers.get((savers.indexOf(mSaver) + 1) % savers.size())).source = SAVER;
+        choice(getString(R.string.flex_saver_after), this::saverAfter, () -> {
+            int next = SAVER_AFTER_MS[0];
+            for (int i = SAVER_AFTER_MS.length - 1; i >= 0 && SAVER_AFTER_MS[i] > mSaverAfterMs; i--) {
+                next = SAVER_AFTER_MS[i];
+            }
+            boolean last = mSaverAfterMs >= SAVER_AFTER_MS[SAVER_AFTER_MS.length - 1];
+            mSaverAfterMs = last ? GeneralData.SCREENSAVER_TIMEOUT_NEVER : next;
+        }).source = SAVER;
+        choice(getString(R.string.flex_saver_try), () -> "\u203A", () -> {
+            FlexAmbientView screen = FlexAmbientView.find((Activity) getContext());
+            if (screen != null && !FlexSavers.OFF.equals(mSaver)) {
+                screen.tryOut(mSaver);
+            }
+        }).source = SAVER;
+    }
+
+    private String saverAfter() {
+        return mSaverAfterMs == GeneralData.SCREENSAVER_TIMEOUT_NEVER ? getString(R.string.flex_never)
+                : mSaverAfterMs < 60_000 ? getContext().getString(R.string.flex_seconds, mSaverAfterMs / 1_000)
+                : getContext().getString(R.string.flex_minutes, mSaverAfterMs / 60_000);
+    }
+
+    /** Plays next to the lines about it */
+    private void updateSaver(boolean show) {
+        String wanted = show && !FlexSavers.OFF.equals(mSaver) ? mSaver : null;
+        mSaverPreview.setVisibility(show ? VISIBLE : GONE);
+        mPreview.setVisibility(show ? INVISIBLE : VISIBLE);
+        if (wanted == null) {
+            mSaverPreview.stop();
+        } else if (!wanted.equals(mSaverShown)) {
+            mSaverPreview.start(wanted, null);
+        }
+        mSaverShown = wanted;
     }
 
     /** Day and night, which only Flex's own colors have */
@@ -494,11 +549,12 @@ class FlexCustomizeView extends FrameLayout {
         return entry;
     }
 
-    private void choice(String label, Entry.Value value, Runnable onClick) {
+    private Entry choice(String label, Entry.Value value, Runnable onClick) {
         Entry entry = new Entry(null, label);
         entry.value = value;
         entry.onClick = onClick;
         mEntries.add(entry);
+        return entry;
     }
 
     private String getString(int resId) {
@@ -603,6 +659,7 @@ class FlexCustomizeView extends FrameLayout {
             state.marked = state.rows.get(0); // shows the accent color
         }
         mPreview.show(state);
+        updateSaver(focused != null && focused.source == SAVER);
     }
 
     // endregion
@@ -659,6 +716,18 @@ class FlexCustomizeView extends FrameLayout {
         int code = event.getKeyCode();
         boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+
+        // Whatever ends the screensaver being tried out shouldn't do anything else
+        FlexAmbientView screen = FlexAmbientView.find((Activity) getContext());
+        if (screen != null && screen.isTryingOut() && down) {
+            mSwallowKey = true;
+            screen.setVisibility(GONE);
+            return true;
+        }
+        if (mSwallowKey) {
+            mSwallowKey = down;
+            return true;
+        }
 
         if (mMoving != null && code != KeyEvent.KEYCODE_BACK) {
             if (ok && !down) { // the hold that started this has ended
@@ -746,7 +815,10 @@ class FlexCustomizeView extends FrameLayout {
         mPrefs.setPlayerLabels(mPlayerLabels);
         mPrefs.setPlayerSleepButton(mPlayerSleep);
         mPrefs.setPlayerBarThin(mPlayerThin);
-        mPrefs.setAmbient(mAmbient);
+        mPrefs.setSaver(mSaver);
+        if (mSaverAfterMs != GeneralData.instance(getContext()).getScreensaverTimeoutMs()) {
+            GeneralData.instance(getContext()).setScreensaverTimeoutMs(mSaverAfterMs);
+        }
         if (!mDayBefore.equals(dayKey())) {
             mPrefs.setDay(mDayMode, mDayStart, mDayEnd, mPlace);
         }

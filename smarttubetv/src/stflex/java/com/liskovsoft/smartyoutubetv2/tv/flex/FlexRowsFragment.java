@@ -65,6 +65,7 @@ public class FlexRowsFragment extends MultipleRowsFragment {
     @Override
     public void update(VideoGroup group) {
         super.update(group);
+        FlexSavers.note(group.getVideos());
         if (mPreload != null && getAdapter() != null && group.getAction() == VideoGroup.ACTION_APPEND) {
             mPreload.onRow(getAdapter(), Math.max(0, getSelectedPosition()));
         }

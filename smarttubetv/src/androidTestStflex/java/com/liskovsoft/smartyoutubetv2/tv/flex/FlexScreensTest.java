@@ -1176,6 +1176,68 @@ public class FlexScreensTest {
         GeneralData.instance(mContext).setSettingsPassword(null);
     }
 
+    /** Past the sections faster than they open, to search */
+    @Test
+    public void fastMenu() {
+        fillHome();
+        hurryToSearch();
+        shot("170-fast-to-search");
+        assertEquals("Only search should stand out", 0, countMarked());
+
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(2_500);
+        assertFocus(R.string.header_settings);
+        shot("171-back-to-settings");
+        assertTrue("Settings should open", says(browse().requireView().findViewById(R.id.flex_content), mContext.getString(R.string.flex_customize)));
+
+        // Down from search is still the section that's open, and so is up from there
+        mTest.runOnMainSync(() -> browse().selectSection(0, true));
+        sleep(2_500);
+        fillHome();
+        hurryToSearch();
+        assertEquals("Only search should stand out", 0, countMarked());
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(1_000);
+        assertTrue(contentHasFocus());
+        shot("172-down-from-search");
+        assertEquals("The open section should be marked", 1, countMarked());
+        String open = ((com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection)
+                Helpers.getField(browse(), "mCurrent")).getTitle();
+        for (int i = 0; i < 4 && !menuHasFocus(); i++) {
+            press(KeyEvent.KEYCODE_DPAD_UP);
+            sleep(300);
+        }
+        shot("173-up-again");
+        assertTrue("Up should reach " + open, focusSays(open));
+    }
+
+    private void hurryToSearch() {
+        for (int i = 0; i < 4 && !menuHasFocus(); i++) {
+            press(KeyEvent.KEYCODE_DPAD_UP);
+            sleep(300);
+        }
+        assertTrue(menuHasFocus());
+        for (int i = 0; i < 25 && !barHasFocus(); i++) {
+            mTest.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_RIGHT); // without a break
+        }
+        assertTrue(barHasFocus());
+        sleep(1_000);
+    }
+
+    /** The sections that look like the open one */
+    private int countMarked() {
+        int[] result = new int[1];
+        mTest.runOnMainSync(() -> {
+            ViewGroup menu = (ViewGroup) Helpers.getField(browse(), "mMenuGrid");
+            for (int i = 0; i < menu.getChildCount(); i++) {
+                if (menu.getChildAt(i).isActivated()) {
+                    result[0]++;
+                }
+            }
+        });
+        return result[0];
+    }
+
     /** Nothing typed, nobody signed in, nothing loaded */
     @Test
     public void blanks() {

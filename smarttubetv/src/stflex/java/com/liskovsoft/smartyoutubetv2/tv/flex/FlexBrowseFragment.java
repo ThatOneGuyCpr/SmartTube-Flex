@@ -64,6 +64,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     private static final int SIDE_MENU_MS = 150;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mOpenSelected = this::openSelected;
+    private final Runnable mSelectCurrent = this::selectCurrent;
     private final Runnable mLoadSection = this::loadSection;
     private final ProgressBarManager mProgressBar = new ProgressBarManager();
     private BrowsePresenter mPresenter;
@@ -121,11 +122,16 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
                 if (mMenu == null) {
                     return;
                 }
-                mMenu.setInUse(mMenuGrid, focused == mMenuGrid || isInside(focused, mMenuGrid));
+                mMenu.setInUse(mMenuGrid, child.getId() == R.id.flex_bar);
                 if (child.getId() == R.id.flex_bar) {
                     expandSideMenu(true);
+                    if (focused == mMenuGrid || isInside(focused, mMenuGrid)) { // back from a button, maybe on another section
+                        mHandler.removeCallbacks(mOpenSelected);
+                        mHandler.postDelayed(mOpenSelected, MENU_DELAY_MS);
+                    }
                 } else if (child.getId() == R.id.flex_content) {
                     expandSideMenu(false);
+                    mHandler.post(mSelectCurrent);
                 }
             }
         });
@@ -272,6 +278,14 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             if (!isCurrent(section)) {
                 open(section, false);
             }
+        }
+    }
+
+    /** After going past sections too fast for them to open, the menu is still at the last one */
+    private void selectCurrent() {
+        int position = mMenu != null && mCurrent != null ? mMenu.indexOf(mCurrent.getId()) : -1;
+        if (position != -1 && !mRoot.findViewById(R.id.flex_bar).hasFocus() && mMenuGrid.getSelectedPosition() != position) {
+            mMenuGrid.setSelectedPosition(position);
         }
     }
 

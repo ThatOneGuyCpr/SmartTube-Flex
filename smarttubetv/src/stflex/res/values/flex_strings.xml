@@ -132,4 +132,12 @@
     <string name="flex_update_step3_text">From your apps, or press Open if the TV offers it.</string>
     <string name="flex_update_again">Ask again</string>
     <string name="flex_update_again_text">If the TV\'s question didn\'t show up, or you closed it.</string>
+    <string name="flex_open">Open</string>
+    <string name="flex_group_look">Look</string>
+    <string name="flex_group_watching">Watching</string>
+    <string name="flex_group_app">App</string>
+    <string name="flex_group_you">You</string>
+    <string name="flex_group_more">More</string>
+    <string name="flex_customize_note">Rows, the banner, the menu, cards, colors, day and night, and the player. You see every change as you make it.</string>
+    <string name="flex_import_note">Bring over your settings, menu and accounts from a backup of your regular SmartTube.</string>
 </resources>

@@ -8,6 +8,8 @@
     <color name="flex_field">#1C1A20</color>
     <color name="flex_field_focused">#25222A</color>
 
+    <item name="flex_settings_group" type="id" />
+
     <dimen name="flex_top_bar">68dp</dimen>
     <dimen name="flex_side_bar">216dp</dimen>
     <dimen name="flex_side_strip">48dp</dimen>

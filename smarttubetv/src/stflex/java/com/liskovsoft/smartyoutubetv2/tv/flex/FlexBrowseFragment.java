@@ -320,6 +320,12 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
                 return next;
             }
         }
+        if (mContent instanceof FlexSettingsFragment && isInside(focused, mRoot.findViewById(R.id.flex_content))) {
+            View next = ((FlexSettingsFragment) mContent).searchFocus(focused, direction, side);
+            if (next != null) {
+                return next;
+            }
+        }
         if (direction == toMenu) {
             return mMenuGrid;
         }
@@ -357,6 +363,10 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             View target = ((FlexHomeFragment) mContent).getMenuTarget(side);
             return target != null ? target : focused;
         }
+        if (mContent instanceof FlexSettingsFragment && mContent.isAdded()) {
+            View target = ((FlexSettingsFragment) mContent).getMenuTarget();
+            return target != null ? target : focused;
+        }
         return getContentTarget(focused);
     }
 
@@ -382,6 +392,9 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         }
         if (mUpdate != null) {
             closeUpdate();
+            return true;
+        }
+        if (mContent instanceof FlexSettingsFragment && ((FlexSettingsFragment) mContent).onBack()) {
             return true;
         }
         if (mMenuGrid != null && !mRoot.findViewById(R.id.flex_bar).hasFocus()) {
@@ -433,8 +446,10 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             content = new FlexHomeFragment();
         } else if (section.getType() == BrowseSection.TYPE_ROW) {
             content = new FlexRowsFragment();
+        } else if (section.getType() == BrowseSection.TYPE_SETTINGS_GRID) {
+            content = new FlexSettingsFragment();
         } else {
-            // Grids, settings, errors and whatever SmartTube adds later
+            // Grids, errors and whatever SmartTube adds later
             content = new BrowseSectionFragmentFactory().createFragment(new PageRow(new SectionHeaderItem(section)));
         }
 
@@ -589,8 +604,8 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         restoreContent();
         if (group != null && mContent instanceof SettingsSection) {
             List<SettingsItem> items = new ArrayList<>(group.getItems());
-            items.add(0, new SettingsItem(getString(R.string.flex_customize), this::openCustomize, R.drawable.flex_ic_customize));
-            items.add(new SettingsItem(getString(R.string.flex_import_tile), () -> FlexImport.show(requireContext()), R.drawable.flex_ic_import));
+            items.add(0, new SettingsItem(getString(R.string.flex_customize), this::openCustomize));
+            items.add(new SettingsItem(getString(R.string.flex_import_tile), () -> FlexImport.show(requireContext())));
             ((SettingsSection) mContent).update(SettingsGroup.from(items, group.getCategory()));
         }
     }
@@ -653,6 +668,8 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         }
         if (isHome()) {
             ((FlexHomeFragment) mContent).focusRows();
+        } else if (mContent instanceof FlexSettingsFragment && mContent.isAdded()) {
+            ((FlexSettingsFragment) mContent).focus();
         } else if (mContent.getView() != null) {
             mContent.getView().requestFocus();
         }

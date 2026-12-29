@@ -654,6 +654,7 @@ public class FlexScreensTest {
         hold(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(2_000);
         shot("72c-catch-up-menu");
+        press(KeyEvent.KEYCODE_DPAD_DOWN); // past the buttons
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(3_000);
         shot("72d-catch-up-without-it");
@@ -1051,19 +1052,135 @@ public class FlexScreensTest {
         return Video.from(item);
     }
 
+    @Test
+    public void settings() {
+        // From the menu bar and back
+        FlexBrowseFragment browse = browse();
+        mTest.runOnMainSync(() -> browse.selectSection(100, true));
+        sleep(2_500);
+        assertFocus(R.string.flex_customize);
+        shot("150-settings");
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        sleep(500);
+        assertTrue("Up should reach the menu", menuHasFocus());
+        shot("150b-settings-menu");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(500);
+        assertFocus(R.string.flex_customize);
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        assertFocus(R.string.flex_customize);
+
+        // Each one shows what's in it
+        int[] names = {R.string.settings_main_ui, R.string.settings_player, R.string.subtitle_category_title, R.string.auto_frame_rate,
+                R.string.content_block_provider, R.string.dearrow_provider, R.string.settings_general, R.string.settings_search,
+                R.string.settings_remote_control, R.string.settings_language_country, R.string.settings_accounts,
+                R.string.app_backup_restore, R.string.flex_import_tile, R.string.settings_about};
+        for (int i = 0; i < names.length; i++) {
+            goTo(names[i]);
+            if (names[i] == R.string.settings_accounts) {
+                sleep(2_500);
+            }
+            shot("151-settings-" + (char) ('a' + i));
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(400);
+            assertEquals("There should be something in " + mContext.getString(names[i]), // only the categories have icons
+                    View.GONE, mActivity.getCurrentFocus().findViewById(R.id.icon_frame).getVisibility());
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+            sleep(200);
+            assertFocus(names[i]);
+        }
+        assertFalse("None of them should open a panel by itself",
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(mContext).isDialogShown());
+
+        // A list of choices opens in a panel, and its new value shows
+        launch();
+        openSettings();
+        goTo(R.string.settings_general);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(500);
+        assertFocus(R.string.boot_to_section);
+        shot("152-settings-in");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("153-settings-choices");
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_500);
+        shot("154-settings-changed");
+        assertFocus(R.string.boot_to_section);
+        assertFocus(R.string.header_shorts);
+        mTest.runOnMainSync(() -> SidebarService.instance(mContext).setBootSectionId(MediaGroup.TYPE_HOME));
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(300);
+        assertFocus(R.string.settings_general);
+
+        // Switches work right there. The first two in DeArrow rule each other out.
+        for (int i = 0; i < 20 && !says(mActivity.getCurrentFocus(), mContext.getString(R.string.dearrow_provider)); i++) {
+            press(KeyEvent.KEYCODE_DPAD_UP);
+        }
+        sleep(800);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(400);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(500);
+        assertTrue(MainUIData.instance(mContext).isUnlocalizedTitlesEnabled());
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(800);
+        assertFalse(MainUIData.instance(mContext).isUnlocalizedTitlesEnabled());
+        shot("155-settings-switches");
+        android.widget.CheckBox[] checks = new android.widget.CheckBox[2];
+        mTest.runOnMainSync(() -> {
+            ViewGroup lines = (ViewGroup) mActivity.getCurrentFocus().getParent();
+            for (int i = 0; i < 2; i++) {
+                checks[i] = lines.getChildAt(i).findViewById(android.R.id.checkbox);
+            }
+        });
+        assertFalse("The other one should show as off", checks[0].isChecked());
+        assertTrue(checks[1].isChecked());
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+
+        // With the menu at the side, and in light
+        FlexPrefs prefs = new FlexPrefs(mContext);
+        prefs.setSideMenu(true);
+        prefs.setDay(FlexDay.LIGHT, 7 * 60, 19 * 60, null);
+        launch();
+        openSettings();
+        goTo(R.string.settings_player);
+        shot("156-settings-side-light");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(300);
+        assertFocus(R.string.settings_player);
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(700);
+        assertTrue("Left should reach the side menu", menuHasFocus());
+        shot("157-settings-side-menu");
+        prefs.setSideMenu(false);
+
+        // Behind a password
+        GeneralData.instance(mContext).setSettingsPassword("1234");
+        launch();
+        openSettings();
+        goTo(R.string.settings_player);
+        shot("158-settings-locked");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(500);
+        assertFocus(R.string.enter_settings_password);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("159-settings-password");
+        GeneralData.instance(mContext).setSettingsPassword(null);
+    }
+
     /** Downloads the latest release for real, the way a person would, and goes as far as Android's installer. */
     @Test
     public void update() {
         openSettings();
-        String about = mContext.getString(R.string.settings_about);
-        for (int i = 0; i < 6; i++) {
-            press(KeyEvent.KEYCODE_DPAD_DOWN);
-            sleep(200);
-        }
-        for (int i = 0; i < 6 && !says(mActivity.getCurrentFocus(), about); i++) {
-            press(KeyEvent.KEYCODE_DPAD_RIGHT);
-            sleep(300);
-        }
+        goTo(R.string.settings_about);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(1_500);
         shot("80-about");
@@ -1394,17 +1511,22 @@ public class FlexScreensTest {
 
     private void openImport() {
         openSettings();
-        String tile = mContext.getString(R.string.flex_import_tile);
-        for (int i = 0; i < 6; i++) {
+        goTo(R.string.flex_import_tile);
+    }
+
+    /** Down the list of settings, or of what's in one of them */
+    private void goTo(int nameResId) {
+        String name = mContext.getString(nameResId);
+        for (int i = 0; i < 20 && !says(mActivity.getCurrentFocus(), name); i++) {
             press(KeyEvent.KEYCODE_DPAD_DOWN);
-            sleep(200);
         }
-        for (int i = 0; i < 6 && !says(mActivity.getCurrentFocus(), tile); i++) {
-            press(KeyEvent.KEYCODE_DPAD_RIGHT);
-            sleep(300);
-        }
-        assertTrue("The import tile should be last", says(mActivity.getCurrentFocus(), tile));
-        sleep(500);
+        assertFocus(nameResId);
+        sleep(800);
+    }
+
+    private void assertFocus(int nameResId) {
+        String name = mContext.getString(nameResId);
+        assertTrue(name + " should have the focus", says(mActivity.getCurrentFocus(), name));
     }
 
     private static boolean says(View view, String text) {

@@ -121,7 +121,9 @@ class FlexVideoActions {
                 return icon[1];
             }
         }
-        return 0;
+        String[] leaveOut = context.getString(R.string.flex_catch_up_leave_out).split("%s"); // with a channel's name in it
+        return title != null && leaveOut.length == 2 && title.toString().startsWith(leaveOut[0]) && title.toString().endsWith(leaveOut[1])
+                ? R.drawable.flex_ic_hide : 0;
     }
 
     private static boolean is(Context context, CharSequence title, int nameResId) {

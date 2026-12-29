@@ -23,6 +23,14 @@ import java.util.List;
 class FlexDialogPresenter extends AppDialogPresenter {
     private static final String TAG = FlexDialogPresenter.class.getSimpleName();
 
+    /** Settings, which shows some panels as a part of its own page */
+    interface Page {
+        void show(CharSequence title, List<OptionCategory> options, List<Runnable> onFinish);
+    }
+
+    private Page mPage;
+    private boolean mIsPageLate;
+
     private FlexDialogPresenter(Context context) {
         super(context);
     }
@@ -39,9 +47,48 @@ class FlexDialogPresenter extends AppDialogPresenter {
         }
     }
 
+    /**
+     * @param isLate whether the panel may come a moment after it's asked for. Only the accounts do that.
+     * @return whether there's one already
+     */
+    static boolean capture(Context context, Runnable showPanel, boolean isLate, Page page) {
+        AppDialogPresenter instance = AppDialogPresenter.instance(context);
+        if (!(instance instanceof FlexDialogPresenter)) {
+            return false;
+        }
+        FlexDialogPresenter presenter = (FlexDialogPresenter) instance;
+        presenter.forget(); // nothing left over from something else
+        presenter.mPage = page;
+        presenter.mIsPageLate = isLate;
+        showPanel.run();
+        boolean found = presenter.mPage != page;
+        if (!isLate) {
+            presenter.mPage = null;
+        }
+        return found;
+    }
+
+    static void stopCapture() {
+        AppDialogPresenter instance = AppDialogPresenter.instance(null);
+        if (instance instanceof FlexDialogPresenter) {
+            ((FlexDialogPresenter) instance).mPage = null;
+        }
+    }
+
     @Override
     public void showDialog(CharSequence title, Runnable onFinish) {
         List<OptionCategory> categories = getCategories();
+        if (mPage != null && (!mIsPageLate || isAccounts(categories))) {
+            Page page = mPage;
+            mPage = null;
+            List<Runnable> actions = new ArrayList<>();
+            if (onFinish != null) {
+                actions.add(onFinish);
+            }
+            forget();
+            page.show(title, categories, actions);
+            return;
+        }
         FlexUpdate update = getUpdate(categories, title);
         BrowseView browse = BrowsePresenter.instance(getContext()).getView();
         if (update != null && browse instanceof FlexBrowseFragment) {
@@ -54,6 +101,16 @@ class FlexDialogPresenter extends AppDialogPresenter {
             return;
         }
         super.showDialog(title, onFinish);
+    }
+
+    private boolean isAccounts(List<OptionCategory> categories) {
+        String signIn = getContext().getString(R.string.dialog_add_account);
+        for (OptionCategory category : categories) {
+            if (category.type == OptionCategory.TYPE_SINGLE_BUTTON && signIn.contentEquals(category.options.get(0).getTitle())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A button to install it, and then what's new */

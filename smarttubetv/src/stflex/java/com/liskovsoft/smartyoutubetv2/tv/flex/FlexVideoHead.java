@@ -2,9 +2,11 @@ package com.liskovsoft.smartyoutubetv2.tv.flex;
 
 import android.content.Context;
 import android.graphics.Outline;
+import android.graphics.Paint;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.FocusFinder;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -20,10 +22,14 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
 import com.bumptech.glide.Glide;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The top of a video's menu: what it's about, and a row of buttons.
@@ -48,8 +54,12 @@ class FlexVideoHead extends Preference {
     }
 
     public static class HeadView extends LinearLayout {
+        private static final float NAME_SP = 10.5f;
+        private static final float MIN_NAME_SP = 7.5f;
+        private final List<TextView> mNames = new ArrayList<>();
         private final FlexColors mColors;
         private LinearLayout mButtons;
+        private int mFitTo;
 
         public HeadView(Context context, @Nullable AttributeSet attrs) {
             super(context, attrs);
@@ -119,6 +129,35 @@ class FlexVideoHead extends Preference {
             addView(mButtons, buttonsParams);
         }
 
+        /** With many buttons, or in a language with long words, the names get smaller. All of them, so they match. */
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int width = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
+            if (!mNames.isEmpty() && width > 0 && width != mFitTo) { // once, as changing the size asks for another pass
+                mFitTo = width;
+                float space = (float) width / mNames.size() - dp(2.5f) * 2 - dp(4);
+                Paint paint = new Paint(mNames.get(0).getPaint());
+                paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, NAME_SP, getResources().getDisplayMetrics()));
+                float longest = 0;
+                for (TextView name : mNames) {
+                    longest = Math.max(longest, paint.measureText(name.getText().toString()));
+                }
+                float size = longest > space ? Math.max(MIN_NAME_SP, NAME_SP * space / longest) : NAME_SP;
+                for (TextView name : mNames) {
+                    name.setTextSize(size);
+                }
+            }
+            super.onMeasure(widthSpec, heightSpec);
+        }
+
+        private void run(FlexVideoActions.Action action) {
+            action.item.onSelect(true);
+            if (action.nameResId == R.string.flex_watch_later) { // SmartTube adds it without a word
+                MessageHelpers.showMessage(getContext(),
+                        getContext().getString(R.string.added_to, getContext().getString(R.string.flex_watch_later)));
+            }
+        }
+
         private View button(FlexVideoActions.Action action) {
             Context context = getContext();
             LinearLayout button = new LinearLayout(context);
@@ -130,7 +169,7 @@ class FlexVideoHead extends Preference {
             button.setFocusableInTouchMode(true);
             button.setClickable(true);
             button.setContentDescription(action.item.getTitle());
-            button.setOnClickListener(v -> action.item.onSelect(true));
+            button.setOnClickListener(v -> run(action));
             button.setOnLongClickListener(v -> {
                 action.item.onLongPress();
                 return true;
@@ -140,7 +179,8 @@ class FlexVideoHead extends Preference {
             icon.setDuplicateParentStateEnabled(true);
             icon.setImageResource(action.iconResId);
             button.addView(icon, new LayoutParams(dp(22), dp(22)));
-            TextView name = FlexUi.text(context, 10.5f, true, mColors.text);
+            TextView name = FlexUi.text(context, NAME_SP, true, mColors.text);
+            mNames.add(name);
             name.setDuplicateParentStateEnabled(true);
             name.setTextColor(FlexUi.colors(mColors.onAccent, mColors.text, mColors.text));
             name.setText(action.nameResId);

@@ -47,6 +47,7 @@ class FlexVideoActions {
             {R.string.remove_from_subscriptions, R.drawable.flex_ic_hide},
             {R.string.remove_from_history, R.drawable.flex_ic_trash},
             {R.string.clear_history, R.drawable.flex_ic_trash},
+            {R.string.content_block_exclude_channel, R.drawable.flex_ic_set_sponsors},
             {R.string.dialog_block_channel, R.drawable.flex_ic_block},
             {R.string.dialog_unblock_channel, R.drawable.flex_ic_block},
             {R.string.pin_unpin_from_sidebar, R.drawable.flex_ic_pin},
@@ -78,6 +79,13 @@ class FlexVideoActions {
             {R.string.rename_group, R.drawable.flex_ic_pencil},
     };
 
+    /** These have the name of a channel or a playlist in them */
+    private static final int[][] ICONS_WITH_NAME = {
+            {R.string.flex_catch_up_leave_out, R.drawable.flex_ic_hide},
+            {R.string.dialog_add_to, R.drawable.flex_ic_list_add},
+            {R.string.dialog_remove_from, R.drawable.flex_ic_trash},
+    };
+
     static class Action {
         final int order;
         final int nameResId;
@@ -94,10 +102,19 @@ class FlexVideoActions {
 
     private final List<Action> mActions = new ArrayList<>();
 
-    /** @return false if this one stays a line */
+    /**
+     * SmartTube has a line for Watch later and one for the last playlist something was added to. When that was
+     * Watch later, both have the same name and do the same, so there's one button for them.
+     * @return false if this one stays a line
+     */
     boolean add(Context context, OptionItem item) {
         for (int i = 0; i < BUTTONS.length; i++) {
             if (is(context, item.getTitle(), BUTTONS[i][0])) {
+                for (Action action : mActions) {
+                    if (action.nameResId == BUTTONS[i][1]) {
+                        return true;
+                    }
+                }
                 mActions.add(new Action(i, item));
                 Collections.sort(mActions, (first, second) -> first.order - second.order);
                 return true;
@@ -121,9 +138,13 @@ class FlexVideoActions {
                 return icon[1];
             }
         }
-        String[] leaveOut = context.getString(R.string.flex_catch_up_leave_out).split("%s"); // with a channel's name in it
-        return title != null && leaveOut.length == 2 && title.toString().startsWith(leaveOut[0]) && title.toString().endsWith(leaveOut[1])
-                ? R.drawable.flex_ic_hide : 0;
+        for (int[] icon : ICONS_WITH_NAME) {
+            String[] parts = context.getString(icon[0]).split("%s", -1);
+            if (title != null && parts.length == 2 && title.toString().startsWith(parts[0]) && title.toString().endsWith(parts[1])) {
+                return icon[1];
+            }
+        }
+        return 0;
     }
 
     private static boolean is(Context context, CharSequence title, int nameResId) {

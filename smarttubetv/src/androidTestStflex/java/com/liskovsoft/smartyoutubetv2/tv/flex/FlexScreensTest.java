@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.flex;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
@@ -918,7 +919,8 @@ public class FlexScreensTest {
             com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter dialog =
                     com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(mActivity);
             int[] names = {R.string.add_video_to_watch_later, R.string.dialog_add_to_playlist, R.string.add_video_to_new_playlist, R.string.not_interested,
-                    R.string.dialog_block_channel, R.string.play_next, R.string.open_channel, R.string.subscribe_to_channel, R.string.pin_channel};
+                    R.string.dialog_block_channel, R.string.play_next, R.string.open_channel, R.string.unsubscribe_from_channel, R.string.pin_channel,
+                    R.string.add_video_to_watch_later, R.string.content_block_exclude_channel}; // Watch later is the last playlist that was used, too
             for (int i = 0; i < names.length; i++) {
                 int index = i;
                 dialog.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(
@@ -928,6 +930,21 @@ public class FlexScreensTest {
         });
         sleep(2_500);
         shot("146-video-menu-signed-in");
+        String[] cut = new String[1];
+        int[] buttons = new int[1];
+        mTest.runOnMainSync(() -> {
+            Object panel = com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(mContext).getView();
+            ViewGroup row = (ViewGroup) ((FlexDialogFragment) panel).getActivity().getCurrentFocus().getParent();
+            buttons[0] = row.getChildCount();
+            for (int i = 0; i < row.getChildCount(); i++) {
+                TextView name = (TextView) ((ViewGroup) row.getChildAt(i)).getChildAt(1);
+                if (name.getLayout().getEllipsisCount(0) > 0) {
+                    cut[0] = name.getText().toString();
+                }
+            }
+        });
+        assertEquals("One button for each, even with two lines for Watch later", 5, buttons[0]);
+        assertNull("Every name should fit", cut[0]);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(300);
         assertEquals("Play next should come first", 5, picked[0]);

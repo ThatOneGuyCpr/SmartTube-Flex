@@ -708,9 +708,58 @@ public class FlexScreensTest {
         sleep(1_000);
     }
 
-    /** Every screensaver, choosing one, and the real thing */
     @Test
     public void savers() {
+        fillHome();
+        mTest.runOnMainSync(() -> com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(mActivity).pinItem(
+                mContext.getString(R.string.update_found), R.drawable.action_info,
+                new com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData() {
+            @Override
+            public void onAction() {
+            }
+
+            @Override
+            public String getMessage() {
+                return "SmartTube+ 33.07-flex.26 " + mContext.getString(R.string.update_changelog) + ":\n- Pressing up while a video plays brings up the controls at the seek bar again\n- The play symbol in the icon sits in the middle now\n";
+            }
+
+            @Override
+            public String getActionText() {
+                return mContext.getString(R.string.install_update);
+            }
+        }));
+        sleep(1_500);
+        shot("a1-update-in-menu");
+        FlexBrowseFragment browse = browse();
+        mTest.runOnMainSync(() -> browse.selectSection(0, true));
+        sleep(3_000);
+        shot("a2-update-page");
+        for (int i = 1; i < 9; i++) {
+            int index = i;
+            mTest.runOnMainSync(() -> browse.selectSection(index, true));
+            sleep(4_000);
+            shot("a3-section-" + i);
+        }
+        openSettings();
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("a4-accounts");
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        for (int i = 0; i < 3; i++) {
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("a5-general");
+        mTest.runOnMainSync(() -> com.liskovsoft.smartyoutubetv2.common.app.presenters.SignInPresenter.instance(mActivity).start());
+        sleep(6_000);
+        shot("a6-sign-in");
+    }
+
+    @Test
+    public void saversForReal() {
         assertEquals(FlexSavers.ALL.length, FlexSavers.NAMES.length);
         for (String kind : FlexSavers.ALL) {
             assertFalse("Another one each time", kind.equals(FlexSavers.pick(kind, new java.util.Random())));

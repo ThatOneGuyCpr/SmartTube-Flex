@@ -47,6 +47,8 @@ class FlexVideoActions {
             {R.string.remove_from_subscriptions, R.drawable.flex_ic_hide},
             {R.string.remove_from_history, R.drawable.flex_ic_trash},
             {R.string.clear_history, R.drawable.flex_ic_trash},
+            {R.string.flex_move, R.drawable.flex_ic_move},
+            {R.string.flex_move_top, R.drawable.flex_ic_up},
             {R.string.content_block_exclude_channel, R.drawable.flex_ic_set_sponsors},
             {R.string.dialog_block_channel, R.drawable.flex_ic_block},
             {R.string.dialog_unblock_channel, R.drawable.flex_ic_block},

@@ -84,6 +84,7 @@ public class FlexScreensTest {
         PreferenceManager.getDefaultSharedPreferences(mContext).edit().clear().commit();
         new FlexPrefs(mContext).setDay(FlexDay.DARK, 7 * 60, 19 * 60, null); // the same at any hour
         mTest.runOnMainSync(() -> {
+            GeneralData.instance(mContext).setSettingsPassword(null); // left over from another test
             VideoStateService states = VideoStateService.instance(mContext);
             states.clear();
             for (int i = 2; i >= 0; i--) {
@@ -631,6 +632,17 @@ public class FlexScreensTest {
         sleep(700);
         shot("71-playlist-added");
         assertTrue("The playlist should be on home", FlexOwnRows.isOnHome(mContext, playlist));
+
+        // What moving a video in a playlist relies on
+        FlexPlaylistOrder.Place place;
+        try {
+            place = FlexPlaylistOrder.find(playlist.playlistId, "ILqOWe3zAbk");
+        } catch (Exception e) {
+            throw new AssertionError("YouTube should tell the place of a video", e);
+        }
+        assertNotNull("YouTube should tell the place of a video", place);
+        assertEquals(1, place.index);
+        assertEquals("289F4A46DF0A30D2", place.id);
 
         // Both rows on home, and Catch me up from a channel with new videos every day
         mTest.runOnMainSync(() -> {
@@ -1253,6 +1265,206 @@ public class FlexScreensTest {
             }
         });
         return result[0];
+    }
+
+    /** Moving videos in a playlist, in one that SmartTube keeps on the TV */
+    @Test
+    public void rearrange() {
+        List<com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item> items = new ArrayList<>();
+        for (int i = 0; i < 11; i++) {
+            Video video = video(i % VIDEOS.length);
+            String id = i < VIDEOS.length ? video.videoId : "madeUpVid" + (10 + i);
+            items.add(new com.liskovsoft.youtubeapi.channelgroups.models.ItemImpl(null, i < VIDEOS.length ? video.title : "Film " + (i + 1),
+                    video.cardImageUrl, id, video.secondTitle, video.badge, -1));
+        }
+        com.liskovsoft.mediaserviceinterfaces.data.ItemGroup group =
+                com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl.createPlaylistGroup("Film night", null, items);
+        com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl.addPlaylistGroup(group);
+        List<String> order = new ArrayList<>();
+        for (com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item item : items) {
+            order.add(item.getVideoId());
+        }
+        Video playlist = new Video();
+        playlist.playlistId = group.getId();
+        playlist.title = "Film night";
+        mTest.runOnMainSync(() -> ChannelUploadsPresenter.instance(mActivity).openChannel(playlist));
+        sleep(6_000);
+        shot("180-own-playlist");
+        assertEquals(order, shownOrder());
+        int columns = uploads().getGridPresenter().getNumberOfColumns();
+
+        // With the button on top, one after the other
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(300);
+        assertTrue("There should be a button for it", pageFocusSays(R.string.flex_rearrange));
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(700);
+        shot("181-rearranging");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(300);
+        shot("182-picked-up");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        sleep(700);
+        shot("183-moved");
+        order.add(1 + columns, order.remove(0));
+        assertEquals(order, shownOrder());
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        shot("184-put-down");
+        assertEquals(order, keptOrder(group));
+        assertEquals("The one that was moved should keep the focus", 1 + columns, uploads().getPosition());
+
+        // To the very end, where the last row isn't full, and back again instead
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        for (int i = 2; i < columns; i++) { // to the last column, which has nothing below it
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        for (int i = 0; i < 3; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+        }
+        sleep(700);
+        shot("185-at-the-end");
+        List<String> moving = new ArrayList<>(order);
+        moving.add(moving.remove(1 + columns));
+        assertEquals(moving, shownOrder());
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(1_000);
+        shot("186-put-back");
+        assertEquals(order, shownOrder());
+        assertEquals(order, keptOrder(group));
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(700);
+        assertNotNull("Back should only end the rearranging", uploads());
+        shot("187-done");
+
+        // From the menu of a video
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_500);
+        shot("188-menu");
+        pickInPanel(R.string.flex_move);
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        sleep(700);
+        shot("189-just-one");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(700);
+        order.add(columns, order.remove(1 + columns));
+        assertEquals(order, shownOrder());
+        shot("189b-just-one-saved");
+        sleep(2_500);
+        assertEquals(order, keptOrder(group));
+
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_500);
+        pickInPanel(R.string.flex_move_top);
+        order.add(0, order.remove(1 + columns));
+        assertEquals(order, shownOrder());
+        assertEquals(order, keptOrder(group));
+        int[] focused = new int[1];
+        mTest.runOnMainSync(() -> focused[0] = uploads().getBrowseGrid().getChildAdapterPosition(uploads().getBrowseGrid().getFocusedChild()));
+        assertEquals("The focus should stay in its place", 1 + columns, focused[0]);
+        assertEquals(1 + columns, uploads().getPosition());
+        shot("189c-to-the-top");
+
+        // The same on YouTube, which this can only pretend
+        List<String> theirs = new ArrayList<>(Arrays.asList("a", "b", "c", "d", "e"));
+        boolean[] stubborn = new boolean[1];
+        FlexPlaylistOrder.sTestYouTube = (call, data) -> {
+            try {
+                org.json.JSONObject question = new org.json.JSONObject(data);
+                assertEquals("PL_a_playlist_on_youtube", question.getString("playlistId"));
+                if (call.equals("next")) {
+                    String id = question.getString("videoId");
+                    return "{\"currentVideoEndpoint\":{\"watchEndpoint\":{\"videoId\":\"" + id + "\",\"index\":" + theirs.indexOf(id)
+                            + ",\"playlistSetVideoId\":\"place-" + id + "\"}}}";
+                }
+                assertEquals("browse/edit_playlist", call);
+                org.json.JSONObject action = question.getJSONArray("actions").getJSONObject(0);
+                boolean after = action.getString("action").equals("ACTION_MOVE_VIDEO_AFTER");
+                if (!stubborn[0]) {
+                    String moved = action.getString("setVideoId").replace("place-", "");
+                    theirs.remove(moved);
+                    String neighbor = action.getString(after ? "movedSetVideoIdPredecessor" : "movedSetVideoIdSuccessor").replace("place-", "");
+                    theirs.add(theirs.indexOf(neighbor) + (after ? 1 : 0), moved);
+                }
+                return "{\"status\":\"STATUS_SUCCEEDED\"}";
+            } catch (org.json.JSONException e) {
+                throw new AssertionError(e);
+            }
+        };
+        assertEquals(FlexPlaylistOrder.SAVED, moveOnYouTube("a", "d", true));
+        assertEquals(Arrays.asList("b", "c", "d", "a", "e"), theirs);
+        assertEquals(FlexPlaylistOrder.SAVED, moveOnYouTube("e", "b", false));
+        assertEquals(Arrays.asList("e", "b", "c", "d", "a"), theirs);
+        stubborn[0] = true;
+        assertEquals("It should notice that nothing changed", FlexPlaylistOrder.KEPT, moveOnYouTube("a", "b", true));
+        FlexPlaylistOrder.sTestYouTube = (call, data) -> {
+            throw new java.io.IOException("YouTube answered 403");
+        };
+        assertEquals(FlexPlaylistOrder.FAILED, moveOnYouTube("a", "b", true));
+        FlexPlaylistOrder.sTestYouTube = null;
+        com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl.removePlaylistGroup(group.getId());
+    }
+
+    private int moveOnYouTube(String id, String neighborId, boolean after) {
+        int[] result = {-1};
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        FlexPlaylistOrder.move("PL_a_playlist_on_youtube", id, neighborId, after, answer -> {
+            result[0] = answer;
+            done.countDown();
+        });
+        try {
+            assertTrue(done.await(20, java.util.concurrent.TimeUnit.SECONDS));
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
+        return result[0];
+    }
+
+    private FlexUploadsFragment uploads() {
+        return (FlexUploadsFragment) ChannelUploadsPresenter.instance(mContext).getView();
+    }
+
+    private List<String> shownOrder() {
+        List<String> result = new ArrayList<>();
+        mTest.runOnMainSync(() -> {
+            for (Video video : ((com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter) uploads().getAdapter()).getAll()) {
+                result.add(video.videoId);
+            }
+        });
+        return result;
+    }
+
+    private static List<String> keptOrder(com.liskovsoft.mediaserviceinterfaces.data.ItemGroup group) {
+        List<String> result = new ArrayList<>();
+        for (com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item item : group.getItems()) {
+            result.add(item.getVideoId());
+        }
+        return result;
+    }
+
+    private boolean pageFocusSays(int nameResId) {
+        boolean[] result = new boolean[1];
+        mTest.runOnMainSync(() -> result[0] = says(uploads().requireActivity().getCurrentFocus(), mContext.getString(nameResId)));
+        return result[0];
+    }
+
+    /** Goes down the lines of a panel to this one, and picks it */
+    private void pickInPanel(int nameResId) {
+        String name = mContext.getString(nameResId);
+        boolean[] found = new boolean[1];
+        for (int i = 0; i < 12 && !found[0]; i++) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN);
+            mTest.runOnMainSync(() -> {
+                Object panel = com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(mContext).getView();
+                found[0] = panel instanceof FlexDialogFragment && says(((FlexDialogFragment) panel).getActivity().getCurrentFocus(), name);
+            });
+        }
+        assertTrue(name + " should be in the menu", found[0]);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_800);
     }
 
     /** Nothing typed, nobody signed in, nothing loaded */

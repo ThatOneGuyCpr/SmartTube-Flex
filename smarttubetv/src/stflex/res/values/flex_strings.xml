@@ -175,4 +175,16 @@
     <string name="flex_empty_videos_text">Sign in to see what you\'ve uploaded.</string>
     <string name="flex_empty_notifications">Your notifications go here</string>
     <string name="flex_empty_notifications_text">Sign in to see what\'s new from the channels you turned the bell on for.</string>
+    <string name="flex_rearrange">Rearrange</string>
+    <string name="flex_move">Move in this playlist</string>
+    <string name="flex_move_top">Move to the top</string>
+    <string name="flex_move_done">Done rearranging</string>
+    <string name="flex_move_place">Place %d</string>
+    <string name="flex_move_keys">OK picks up a video.  Back when you\'re done.</string>
+    <string name="flex_move_keys_held">Arrows move it.  OK leaves it here.  Back puts it back.</string>
+    <string name="flex_move_saving">Saving…</string>
+    <string name="flex_move_saved">Saved</string>
+    <string name="flex_move_failed">That couldn\'t be saved to YouTube, so here\'s the playlist as it is there.</string>
+    <string name="flex_move_kept">YouTube kept the old order. If this playlist is sorted, such as by date, set it to Manual in the YouTube app first.</string>
+    <string name="flex_move_twice">This video is in the playlist twice, and YouTube can\'t tell which one to move.</string>
 </resources>

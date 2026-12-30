@@ -18,6 +18,12 @@ class FlexPage extends FrameLayout implements ViewTreeObserver.OnGlobalFocusChan
     private final int mHeaderHeight;
     private final Place mPlace;
     private boolean mAway;
+    private Keys mKeys;
+
+    interface Keys {
+        /** @return true if nobody else should see it */
+        boolean onKey(KeyEvent event);
+    }
 
     interface Place {
         /** @return true if there's nothing in the list above the item in focus */
@@ -73,8 +79,15 @@ class FlexPage extends FrameLayout implements ViewTreeObserver.OnGlobalFocusChan
         }
     }
 
+    void setKeys(Keys keys) {
+        mKeys = keys;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (mKeys != null && mKeys.onKey(event)) {
+            return true;
+        }
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             int code = event.getKeyCode();
             if (code == KeyEvent.KEYCODE_DPAD_UP && mContent.hasFocus() && mPlace.isOnTop() && mHeader.hasFocusable()) {

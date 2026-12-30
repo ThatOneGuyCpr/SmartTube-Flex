@@ -1255,6 +1255,50 @@ public class FlexScreensTest {
         return result[0];
     }
 
+    @Test
+    public void probe() throws Exception {
+        sleep(8_000);
+        StringBuilder all = new StringBuilder();
+        com.liskovsoft.youtubeapi.common.helpers.AppClient[] clients = {
+                com.liskovsoft.youtubeapi.common.helpers.AppClient.TV, com.liskovsoft.youtubeapi.common.helpers.AppClient.TV_LEGACY,
+                com.liskovsoft.youtubeapi.common.helpers.AppClient.TV_EMBED, com.liskovsoft.youtubeapi.common.helpers.AppClient.TV_DOWNGRADED,
+                com.liskovsoft.youtubeapi.common.helpers.AppClient.WEB, com.liskovsoft.youtubeapi.common.helpers.AppClient.WEB_MUSIC,
+                com.liskovsoft.youtubeapi.common.helpers.AppClient.ANDROID};
+        String[] lists = {"PL4lCao7KL_QFVb7Iudeipvc2BCavECqzc", "PLwiyx1dc3P2JR9N8gQaQN_BCvlSlap7re"};
+        for (com.liskovsoft.youtubeapi.common.helpers.AppClient client : clients) {
+            for (String list : lists) {
+                String[][] calls = {{"browse", "\"browseId\":\"VL" + list + "\""}, {"next", "\"videoId\":\"\",\"playlistId\":\"" + list + "\",\"playlistIndex\":0"}};
+                for (String[] call : calls) {
+                    String name = client + "-" + call[0] + "-" + list.substring(0, 5);
+                    String answer;
+                    try {
+                        java.net.HttpURLConnection connection = (java.net.HttpURLConnection)
+                                new java.net.URL("https://www.youtube.com/youtubei/v1/" + call[0] + "?prettyPrint=false").openConnection();
+                        connection.setRequestMethod("POST");
+                        connection.setDoOutput(true);
+                        connection.setRequestProperty("Content-Type", "application/json");
+                        connection.setRequestProperty("User-Agent", client.userAgent);
+                        connection.getOutputStream().write(com.liskovsoft.youtubeapi.common.helpers.PostDataHelper.createQuery(client, call[1]).getBytes("UTF-8"));
+                        java.io.InputStream in = connection.getResponseCode() < 400 ? connection.getInputStream() : connection.getErrorStream();
+                        java.util.Scanner scanner = new java.util.Scanner(in, "UTF-8").useDelimiter("\\A");
+                        answer = connection.getResponseCode() + "\n" + (scanner.hasNext() ? scanner.next() : "");
+                    } catch (Exception e) {
+                        answer = e.toString();
+                    }
+                    File folder = new File(mContext.getFilesDir(), "shots");
+                    folder.mkdirs();
+                    try (FileOutputStream out = new FileOutputStream(new File(folder, "probe-" + name + ".json"))) {
+                        out.write(answer.getBytes("UTF-8"));
+                    }
+                    all.append(name).append(": ").append(answer.length()).append(" setVideoId ").append(answer.split("[sS]etVideoId", -1).length - 1)
+                            .append(" videoId ").append(answer.split("\"videoId\"", -1).length - 1).append("\n");
+                }
+            }
+        }
+        android.util.Log.i("TestRunner", all.toString());
+        System.err.println(all);
+    }
+
     /** Nothing typed, nobody signed in, nothing loaded */
     @Test
     public void blanks() {

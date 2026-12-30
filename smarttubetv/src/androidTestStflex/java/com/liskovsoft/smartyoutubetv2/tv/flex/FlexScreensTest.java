@@ -1255,6 +1255,47 @@ public class FlexScreensTest {
         return result[0];
     }
 
+    @Test
+    public void probe() throws Exception {
+        sleep(8_000);
+        StringBuilder all = new StringBuilder();
+        com.liskovsoft.youtubeapi.common.helpers.AppClient[] clients = {com.liskovsoft.youtubeapi.common.helpers.AppClient.TV};
+        String[] lists = {"PLa1F2ddGya_-UvuAqHAksYnB0qL9yWDO6"};
+        for (com.liskovsoft.youtubeapi.common.helpers.AppClient client : clients) {
+            for (String list : lists) {
+                String[][] calls = {{"next", "\"videoId\":\"\",\"playlistId\":\"" + list + "\",\"playlistIndex\":0"}, {"next", "\"videoId\":\"\",\"playlistId\":\"" + list + "\",\"playlistIndex\":1"}, {"next", "\"videoId\":\"\",\"playlistId\":\"" + list + "\",\"playlistIndex\":2"}, {"next", "\"videoId\":\"\",\"playlistId\":\"" + list + "\",\"playlistIndex\":12"}, {"next", "\"videoId\":\"ILqOWe3zAbk\",\"playlistId\":\"" + list + "\""}, {"next", "\"videoId\":\"ILqOWe3zAbk\",\"playlistId\":\"" + list + "\",\"playlistIndex\":1"}, {"next", "\"videoId\":\"ILqOWe3zAbk\",\"playlistId\":\"" + list + "\",\"playlistIndex\":5"}, {"next", "\"videoId\":\"ILqOWe3zAbk\",\"playlistId\":\"" + list + "\",\"playlistIndex\":0"}};
+                int number = 0;
+                for (String[] call : calls) {
+                    String name = client + "-" + call[0] + "-" + number++;
+                    String answer;
+                    try {
+                        java.net.HttpURLConnection connection = (java.net.HttpURLConnection)
+                                new java.net.URL("https://www.youtube.com/youtubei/v1/" + call[0] + "?prettyPrint=false").openConnection();
+                        connection.setRequestMethod("POST");
+                        connection.setDoOutput(true);
+                        connection.setRequestProperty("Content-Type", "application/json");
+                        connection.setRequestProperty("User-Agent", client.userAgent);
+                        connection.getOutputStream().write(com.liskovsoft.youtubeapi.common.helpers.PostDataHelper.createQuery(client, call[1]).getBytes("UTF-8"));
+                        java.io.InputStream in = connection.getResponseCode() < 400 ? connection.getInputStream() : connection.getErrorStream();
+                        java.util.Scanner scanner = new java.util.Scanner(in, "UTF-8").useDelimiter("\\A");
+                        answer = connection.getResponseCode() + "\n" + (scanner.hasNext() ? scanner.next() : "");
+                    } catch (Exception e) {
+                        answer = e.toString();
+                    }
+                    File folder = new File(mContext.getFilesDir(), "shots");
+                    folder.mkdirs();
+                    try (FileOutputStream out = new FileOutputStream(new File(folder, "probe-" + name + ".json"))) {
+                        out.write(answer.getBytes("UTF-8"));
+                    }
+                    all.append(name).append(": ").append(answer.length()).append(" setVideoId ").append(answer.split("[sS]etVideoId", -1).length - 1)
+                            .append(" videoId ").append(answer.split("\"videoId\"", -1).length - 1).append("\n");
+                }
+            }
+        }
+        android.util.Log.i("TestRunner", all.toString());
+        System.err.println(all);
+    }
+
     /** Nothing typed, nobody signed in, nothing loaded */
     @Test
     public void blanks() {

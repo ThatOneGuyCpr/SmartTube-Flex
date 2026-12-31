@@ -1,0 +1,164 @@
+=== dayNight
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 195.211
+
+OK (1 test)
+
+
+=== time
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 44.699
+
+OK (1 test)
+
+
+=== player
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 67.351
+
+OK (1 test)
+
+
+=== fastMenu
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 35.73
+
+OK (1 test)
+
+
+=== pages
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 153.345
+
+OK (1 test)
+
+
+=== screens
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 82.246
+
+OK (1 test)
+
+
+=== update
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 69.703
+
+OK (1 test)
+
+
+=== regressions
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 17.685
+
+OK (1 test)
+
+
+=== importBackup
+OK (import)
+=== savers
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 161.253
+
+OK (1 test)
+
+
+=== settings
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 78.242
+
+OK (1 test)
+
+
+=== rearrange
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 42.354
+
+OK (1 test)
+
+
+=== menuEdits
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 52.036
+
+OK (1 test)
+
+
+=== playing
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 37.908
+
+OK (1 test)
+
+
+=== panels
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 74.129
+
+OK (1 test)
+
+
+=== clean
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 74.152
+
+OK (1 test)
+
+
+=== blanks
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 59.425
+
+OK (1 test)
+
+
+=== extras
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 56.827
+
+OK (1 test)
+
+
+=== scrolling
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:.
+
+Time: 32.254
+
+OK (1 test)
+
+

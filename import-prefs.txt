@@ -1,0 +1,11 @@
+<map><string name="marker_from_smarttube">came-over</string></map>
+--- after opening it again
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="marker_from_smarttube">came-over</string>
+    <int name="flex_day_mode" value="0" />
+    <int name="flex_day_end" value="1140" />
+    <string name="flex_font">nunito</string>
+    <int name="flex_day_start" value="420" />
+    <boolean name="first_watch_later" value="true" />
+</map>

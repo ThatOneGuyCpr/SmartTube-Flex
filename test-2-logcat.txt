@@ -1,0 +1,32 @@
+12-31 10:06:24.685   473   526 I ActivityManager: Killing 3005:com.google.android.tv/u0a50 (adj 0): change com.google.android.tv
+12-31 10:06:24.689   473   526 I ActivityManager: Killing 3176:com.android.tv.common/u0a50 (adj 0): change com.google.android.tv
+12-31 10:06:35.814   473   500 I ActivityManager: Killing 1692:com.android.localtransport/1000 (adj 985): empty #17
+12-31 10:06:35.814   473   500 I ActivityManager: Killing 1369:com.android.keychain/1000 (adj 995): empty #18
+12-31 10:06:40.595   473  1152 I ActivityManager: Process com.google.android.gms (pid 2736) has died: fg  BFGS
+12-31 10:06:46.343   473  2912 I ActivityManager: Killing 1271:com.android.tv.provision/u0a51 (adj 985): empty #17
+12-31 10:06:53.744   473   510 I ActivityManager: Killing 2348:com.android.vending:instant_app_installer/u0a56 (adj 905): stop com.android.vending due to installPackageLI
+12-31 10:06:53.748   473   510 I ActivityManager: Killing 2267:com.android.vending/u0a56 (adj 700): stop com.android.vending due to installPackageLI
+12-31 10:06:53.750   473   510 I ActivityManager: Killing 2634:com.android.vending:background/u0a56 (adj 925): stop com.android.vending due to installPackageLI
+12-31 10:06:53.750   473   510 I ActivityManager: Killing 3051:com.android.vending:quick_launch/u0a56 (adj 925): stop com.android.vending due to installPackageLI
+12-31 10:07:23.917   473  1367 I ActivityManager: Killing 1284:com.android.printspooler/u0a41 (adj 975): empty #17
+12-31 10:07:26.325   473   510 I ActivityManager: Killing 3928:com.android.vending:instant_app_installer/u0a56 (adj 905): stop com.android.vending due to installPackageLI
+12-31 10:07:26.326   473   510 I ActivityManager: Killing 3785:com.android.vending/u0a56 (adj 700): stop com.android.vending due to installPackageLI
+12-31 10:07:26.328   473   510 I ActivityManager: Killing 3874:com.android.vending:background/u0a56 (adj 0): stop com.android.vending due to installPackageLI
+12-31 10:07:26.329   473   510 I ActivityManager: Killing 4043:com.android.vending:quick_launch/u0a56 (adj 0): stop com.android.vending due to installPackageLI
+12-31 10:07:31.448   473  1183 I ActivityManager: Killing 1958:com.android.externalstorage/u0a28 (adj 985): empty #17
+12-31 10:07:56.904   473  3686 I ActivityManager: Killing 2211:com.android.dynsystem/1000 (adj 985): empty #17
+12-31 10:08:00.835   473  3483 I ActivityManager: Killing 921:com.android.tv.settings/1000 (adj 985): empty #17
+12-31 10:08:00.835   473  3483 I ActivityManager: Killing 2245:com.android.shell/2000 (adj 985): empty #18
+12-31 10:09:07.799   473  1152 I ActivityManager: Killing 3153:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:09:09.955   473   504 I ActivityManager: Killing 3223:com.android.tv.common/u0a50 (adj 985): empty #17
+12-31 10:09:09.956   473   504 I ActivityManager: Killing 1929:com.google.android.youtube.tv.recommendations/u0a59 (adj 985): empty #18
+12-31 10:10:29.639   473  1790 I ActivityManager: Killing 4641:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:11:15.118   473  1790 I ActivityManager: Killing 4751:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:12:10.261   473  1152 I ActivityManager: Killing 4839:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:12:28.613   473  1790 I ActivityManager: Killing 5024:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a76i0 (adj 0): isolated not needed
+12-31 10:12:40.588   473   541 I ActivityManager: Killing 5126:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a76i1 (adj 0): isolated not needed
+12-31 10:12:46.076   473   504 I ActivityManager: Killing 1562:com.android.providers.calendar/u0a31 (adj 985): empty #17
+12-31 10:12:48.634  4931  4951 I TestRunner: finished: playing(com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest)
+12-31 10:12:50.745  4931  4951 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+12-31 10:12:51.541   473   541 I ActivityManager: Killing 4931:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:12:51.545  4919  4919 D AndroidRuntime: Shutting down VM

@@ -1,0 +1,3 @@
+
+com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest:INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

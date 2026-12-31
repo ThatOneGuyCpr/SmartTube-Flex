@@ -1,0 +1,7 @@
+Applied channel-page
+Applied drive-restore
+Applied queue-limit
+Applied update-download
+::warning::Left out upstream-audio-delay: SmartTube's code has changed there
+::warning::Left out upstream-blocked-channels: SmartTube's code has changed there
+Applied video-menu

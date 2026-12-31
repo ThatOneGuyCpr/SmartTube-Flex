@@ -1,0 +1,94 @@
+12-31 10:06:39.175   471  3559 I ActivityManager: Process com.google.android.gms (pid 2753) has died: fg  FGS 
+12-31 10:06:41.098   471   508 I ActivityManager: Killing 2358:com.android.vending:instant_app_installer/u0a56 (adj 905): stop com.android.vending due to installPackageLI
+12-31 10:06:41.101   471   508 I ActivityManager: Killing 2305:com.android.vending/u0a56 (adj 700): stop com.android.vending due to installPackageLI
+12-31 10:06:41.104   471   508 I ActivityManager: Killing 2513:com.android.vending:background/u0a56 (adj 0): stop com.android.vending due to installPackageLI
+12-31 10:06:41.105   471   508 I ActivityManager: Killing 3021:com.android.vending:quick_launch/u0a56 (adj 925): stop com.android.vending due to installPackageLI
+12-31 10:06:54.102   471   535 I ActivityManager: Killing 1217:com.android.tv.provision/u0a52 (adj 985): empty #17
+12-31 10:06:55.655   471   508 I ActivityManager: Killing 3874:com.android.vending:instant_app_installer/u0a56 (adj 905): stop com.android.vending due to installPackageLI
+12-31 10:06:55.657   471   508 I ActivityManager: Killing 3749:com.android.vending/u0a56 (adj 700): stop com.android.vending due to installPackageLI
+12-31 10:06:55.658   471   508 I ActivityManager: Killing 3833:com.android.vending:background/u0a56 (adj 0): stop com.android.vending due to installPackageLI
+12-31 10:06:55.658   471   508 I ActivityManager: Killing 3963:com.android.vending:quick_launch/u0a56 (adj 0): stop com.android.vending due to installPackageLI
+12-31 10:07:09.958   471  3944 I ActivityManager: Killing 1279:com.android.printspooler/u0a43 (adj 975): empty #17
+12-31 10:07:09.958   471  3944 I ActivityManager: Killing 1873:com.android.localtransport/1000 (adj 985): empty #18
+12-31 10:07:27.751   471   499 I ActivityManager: Killing 2080:com.android.externalstorage/u0a29 (adj 985): empty #17
+12-31 10:07:27.752   471  2750 I ActivityManager: Killing 2256:com.android.dynsystem/1000 (adj 975): empty #17
+12-31 10:07:37.497   471  3683 I ActivityManager: Killing 2283:com.android.shell/2000 (adj 985): empty #17
+12-31 10:08:21.660   471   611 I ActivityManager: Killing 909:com.android.tv.settings/1000 (adj 985): empty #17
+12-31 10:08:22.425   471  1501 I ActivityManager: Killing 4602:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a76i0 (adj 0): isolated not needed
+12-31 10:08:25.930   471  1501 I ActivityManager: Killing 2069:com.google.android.youtube.tv.recommendations/u0a60 (adj 985): empty #17
+12-31 10:08:27.286   471   498 I ActivityManager: Killing 3158:com.android.tv.common/u0a49 (adj 975): empty #17
+12-31 10:09:46.568   471  2711 I ActivityManager: Killing 3329:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:09:46.572  3317  3317 D AndroidRuntime: Shutting down VM
+12-31 10:09:47.340  4736  4736 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 10:09:47.346  4736  4736 I AndroidRuntime: Using default boot image
+12-31 10:09:47.346  4736  4736 I AndroidRuntime: Leaving lock profiling enabled
+12-31 10:09:47.624  4736  4736 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-31 10:10:34.674   471   903 I ActivityManager: Killing 4748:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:10:34.674  4736  4736 D AndroidRuntime: Shutting down VM
+12-31 10:10:34.675   471   903 I ActivityManager: Killing 4821:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a76i1 (adj 0): isolated not needed
+12-31 10:10:35.239  4887  4887 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 10:10:35.249  4887  4887 I AndroidRuntime: Using default boot image
+12-31 10:10:35.249  4887  4887 I AndroidRuntime: Leaving lock profiling enabled
+12-31 10:10:35.361  4887  4887 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-31 10:10:51.535   471  1501 I ActivityManager: Killing 4979:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a76i2 (adj 0): isolated not needed
+12-31 10:10:59.866   471  3651 I ActivityManager: Killing 5025:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a76i3 (adj 0): isolated not needed
+12-31 10:11:07.975   471  1501 I ActivityManager: Killing 5064:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a76i4 (adj 0): isolated not needed
+12-31 10:11:22.031   471  1501 I ActivityManager: Killing 5099:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a76i5 (adj 0): isolated not needed
+12-31 10:11:28.935  4899  4959 W System.err: java.lang.InterruptedException
+12-31 10:11:28.935  4899  4959 W System.err: 	at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedNanos(AbstractQueuedSynchronizer.java:1065)
+12-31 10:11:28.935  4899  4959 W System.err: 	at java.util.concurrent.locks.AbstractQueuedSynchronizer.tryAcquireSharedNanos(AbstractQueuedSynchronizer.java:1358)
+12-31 10:11:28.935  4899  4959 W System.err: 	at java.util.concurrent.CountDownLatch.await(CountDownLatch.java:278)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.app.potokennp2.generators.PoTokenWebView4$Companion.newPoTokenGenerator(PoTokenWebView4.kt:581)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.app.potokennp2.WebPoTokenProvider.getPoToken(WebPoTokenProvider.kt:90)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.app.potokennp2.WebPoTokenProvider.getPoToken(WebPoTokenProvider.kt:37)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.app.PoTokenGate.getWebContentPoToken(PoTokenGate.kt:37)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.app.PoTokenGate.getPoToken(PoTokenGate.kt:75)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoApiHelper.createCheckedQuery(VideoInfoApiHelper.java:22)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoApiHelper.getVideoInfoQuery(VideoInfoApiHelper.java:10)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService.getVideoInfoReal(VideoInfoService.java:114)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService.getVideoInfoWithRentFix(VideoInfoService.java:98)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService.getVideoInfo(VideoInfoService.java:56)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper.getFormatInfoLegacy(FormatInfoWrapper.kt:174)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper.access$getFormatInfoLegacy(FormatInfoWrapper.kt:15)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper$mLegacyProvider$1.invoke(FormatInfoWrapper.kt:21)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper$mLegacyProvider$1.invoke(FormatInfoWrapper.kt:21)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper.firstInfoWith(FormatInfoWrapper.kt:148)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper.firstPlayable(FormatInfoWrapper.kt:133)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper.getFormatInfo(FormatInfoWrapper.kt:67)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.YouTubeMediaItemService.getFormatInfo(YouTubeMediaItemService.java:74)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.youtubeapi.service.YouTubeMediaItemService.getFormatInfo(YouTubeMediaItemService.java:69)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.lambda$getFormatInfoObserveNow$7(MediaServiceManager.java:284)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager$$ExternalSyntheticLambda19.call(Unknown Source:4)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.sharedutils.rx.RxHelper.lambda$nullableSource$15(RxHelper.java:371)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.sharedutils.rx.RxHelper$$ExternalSyntheticLambda8.subscribe(Unknown Source:2)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.sharedutils.rx.RxHelper.lambda$wrapOnSubscribe$17(RxHelper.java:456)
+12-31 10:11:28.935  4899  4959 W System.err: 	at com.liskovsoft.sharedutils.rx.RxHelper$$ExternalSyntheticLambda18.subscribe(Unknown Source:4)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.internal.operators.observable.ObservableCreate.subscribeActual(ObservableCreate.java:40)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.Observable.subscribe(Observable.java:12284)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.internal.operators.observable.ObservableDoOnLifecycle.subscribeActual(ObservableDoOnLifecycle.java:33)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.Observable.subscribe(Observable.java:12284)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.internal.operators.observable.ObservableDefer.subscribeActual(ObservableDefer.java:40)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.Observable.subscribe(Observable.java:12284)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeTask.run(ObservableSubscribeOn.java:96)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.internal.schedulers.ScheduledDirectTask.call(ScheduledDirectTask.java:38)
+12-31 10:11:28.935  4899  4959 W System.err: 	at io.reactivex.internal.schedulers.ScheduledDirectTask.call(ScheduledDirectTask.java:26)
+12-31 10:11:28.935  4899  4959 W System.err: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-31 10:11:28.935  4899  4959 W System.err: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-31 10:11:28.935  4899  4959 W System.err: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-31 10:11:28.935  4899  4959 W System.err: 	at java.lang.Thread.run(Thread.java:923)
+12-31 10:11:41.497  4899  4921 I TestRunner: finished: player(com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest)
+12-31 10:11:43.545  4899  4921 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+12-31 10:11:44.243  4887  4887 D AndroidRuntime: Shutting down VM
+12-31 10:11:44.243   471  3684 I ActivityManager: Killing 4899:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:11:44.245   471  3684 I ActivityManager: Killing 5131:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a76i6 (adj 0): isolated not needed
+12-31 10:11:44.833  5169  5169 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 10:11:44.842  5169  5169 I AndroidRuntime: Using default boot image
+12-31 10:11:44.843  5169  5169 I AndroidRuntime: Leaving lock profiling enabled
+12-31 10:11:44.897  5169  5169 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-31 10:11:45.884  5181  5202 I TestRunner: run started: 1 tests
+12-31 10:11:45.896  5181  5202 I TestRunner: started: fastMenu(com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest)
+12-31 10:11:49.324   471  3684 I ActivityManager: Killing 1566:com.android.providers.calendar/u0a31 (adj 975): empty #17
+12-31 10:12:19.595  5181  5202 I TestRunner: finished: fastMenu(com.liskovsoft.smartyoutubetv2.tv.flex.FlexScreensTest)
+12-31 10:12:21.615  5181  5202 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+12-31 10:12:22.339   471  3683 I ActivityManager: Killing 5181:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:12:22.354  5169  5169 D AndroidRuntime: Shutting down VM

@@ -1,0 +1,54 @@
+12-31 10:06:46.646   475   528 I ActivityManager: Killing 2984:com.google.android.tv/u0a52 (adj 0): change com.google.android.tv
+12-31 10:06:46.647   475   528 I ActivityManager: Killing 3179:com.android.tv.common/u0a52 (adj 0): change com.google.android.tv
+12-31 10:06:58.914   475   783 I ActivityManager: Killing 1435:com.android.keychain/1000 (adj 975): empty #17
+12-31 10:07:03.964   475   512 I ActivityManager: Killing 2341:com.android.vending:instant_app_installer/u0a56 (adj 905): stop com.android.vending due to installPackageLI
+12-31 10:07:03.969   475   512 I ActivityManager: Killing 2294:com.android.vending/u0a56 (adj 0): stop com.android.vending due to installPackageLI
+12-31 10:07:03.972   475   512 I ActivityManager: Killing 2598:com.android.vending:background/u0a56 (adj 915): stop com.android.vending due to installPackageLI
+12-31 10:07:03.977   475   512 I ActivityManager: Killing 3040:com.android.vending:quick_launch/u0a56 (adj 925): stop com.android.vending due to installPackageLI
+12-31 10:07:13.402   475   994 I ActivityManager: Process com.google.android.gms (pid 2723) has died: fg  BFGS
+12-31 10:07:16.992   475  3507 I ActivityManager: Killing 1201:com.android.tv.provision/u0a51 (adj 975): empty #17
+12-31 10:07:27.971   475  3672 I ActivityManager: Killing 1655:com.android.localtransport/1000 (adj 975): empty #17
+12-31 10:07:30.083   475   512 I ActivityManager: Killing 3799:com.android.vending:instant_app_installer/u0a56 (adj 905): stop com.android.vending due to installPackageLI
+12-31 10:07:30.083   475   512 I ActivityManager: Killing 3655:com.android.vending/u0a56 (adj 700): stop com.android.vending due to installPackageLI
+12-31 10:07:30.085   475   512 I ActivityManager: Killing 3746:com.android.vending:background/u0a56 (adj 0): stop com.android.vending due to installPackageLI
+12-31 10:07:30.086   475   512 I ActivityManager: Killing 3947:com.android.vending:quick_launch/u0a56 (adj 915): stop com.android.vending due to installPackageLI
+12-31 10:07:37.569   475  4141 I ActivityManager: Killing 1695:com.android.externalstorage/u0a30 (adj 985): empty #17
+12-31 10:07:38.453   475  4141 I ActivityManager: Killing 1378:com.android.printspooler/u0a42 (adj 975): empty #17
+12-31 10:08:09.699   475  3672 I ActivityManager: Killing 1943:com.google.android.youtube.tv.recommendations/u0a60 (adj 985): empty #17
+12-31 10:08:18.756   475  1327 I ActivityManager: Killing 2276:com.android.shell/2000 (adj 985): empty #17
+12-31 10:08:18.756   475  1327 I ActivityManager: Killing 2245:com.android.dynsystem/1000 (adj 985): empty #18
+12-31 10:08:51.041   475  1341 I ActivityManager: Killing 903:com.android.tv.settings/1000 (adj 975): empty #17
+12-31 10:09:21.663   475  3672 I ActivityManager: Killing 3151:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:10:46.937   475  3628 I ActivityManager: Killing 4653:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:11:54.152  4829  4829 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 10:11:54.153  4829  4829 I AndroidRuntime: Using default boot image
+12-31 10:11:54.153  4829  4829 I AndroidRuntime: Leaving lock profiling enabled
+12-31 10:11:54.217  4829  4829 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 10:11:54.244  4829  4829 D AndroidRuntime: Shutting down VM
+12-31 10:11:59.505   475  3628 I ActivityManager: Killing 4752:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:11:59.520  4740  4740 D AndroidRuntime: Shutting down VM
+12-31 10:12:00.227  4858  4858 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 10:12:00.243  4858  4858 I AndroidRuntime: Using default boot image
+12-31 10:12:00.243  4858  4858 I AndroidRuntime: Leaving lock profiling enabled
+12-31 10:12:00.352  4858  4858 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-31 10:12:07.226   475  3628 I ActivityManager: Killing 3226:com.android.tv.common/u0a52 (adj 985): empty #17
+12-31 10:12:08.247   475  4039 I ActivityManager: Killing 4950:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a76i0 (adj 0): isolated not needed
+12-31 10:12:19.876   475   783 I ActivityManager: Killing 4869:io.github.thatoneguycpr.smarttubeflex/u0a76 (adj 0): stop io.github.thatoneguycpr.smarttubeflex due to finished inst
+12-31 10:12:19.881  4858  4858 D AndroidRuntime: Shutting down VM
+12-31 10:12:20.680  5029  5029 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 10:12:20.688  5029  5029 I AndroidRuntime: Using default boot image
+12-31 10:12:20.688  5029  5029 I AndroidRuntime: Leaving lock profiling enabled
+12-31 10:12:20.829  5029  5029 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-31 10:12:23.616   475  4039 I ActivityManager: Killing 1601:com.android.providers.calendar/u0a31 (adj 975): empty #17
+12-31 10:12:39.802  5101  5101 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 10:12:39.804  5101  5101 I AndroidRuntime: Using default boot image
+12-31 10:12:39.804  5101  5101 I AndroidRuntime: Leaving lock profiling enabled
+12-31 10:12:39.858  5101  5101 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 10:12:39.870  5101  5101 D AndroidRuntime: Shutting down VM
+12-31 10:12:51.206   475  4039 I ActivityManager: Process io.github.thatoneguycpr.smarttubeflex (pid 5041) has died: fg  TOP 
+12-31 10:12:51.213  5029  5029 D AndroidRuntime: Shutting down VM
+12-31 10:12:51.973  5140  5140 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 10:12:51.998  5140  5140 I AndroidRuntime: Using default boot image
+12-31 10:12:51.998  5140  5140 I AndroidRuntime: Leaving lock profiling enabled
+12-31 10:12:52.109  5140  5140 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-31 10:12:52.261  5140  5140 I AndroidRuntime: VM exiting with result code 0.

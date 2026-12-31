@@ -9,6 +9,8 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.VerticalGridView;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -19,22 +21,35 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsFragment;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * A playlist's or channel's videos in a grid, with a name on top.
  */
 public class FlexUploadsFragment extends ChannelUploadsFragment {
-    private static final int HEADER_DP = 124;
+    private static final int HEADER_DP = 138;
     private static final int MENU_CLOSE_MS = 400;
     private FlexHeaderView mHeader;
     private FlexPage mPage;
     private TextView mHome;
     private TextView mRearrange;
+    private TextView mClean;
+    private TextView mChoose;
     private FlexMover mMover;
+    private FlexCleaner mCleaner;
+    /** How often each video is in the playlist, and the pages that were counted */
+    private final Map<String, Integer> mCopies = new LinkedHashMap<>();
+    private final Set<MediaGroup> mCounted = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The playlist that's being shown, if it's the person's own */
     private String mOwnId;
     private String mAskedId;
+    private boolean mCanAdd;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -42,12 +57,16 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
         mHeader = new FlexHeaderView(requireContext(), false);
         mHome = mHeader.addButton(R.string.flex_add_home, this::toggleHome);
         mRearrange = mHeader.addButton(R.string.flex_rearrange, () -> mMover.setOn(!mMover.isOn()));
+        mClean = mHeader.addButton(R.string.flex_clean, () -> mCleaner.setOn(!mCleaner.isOn()));
+        mChoose = mHeader.addButton(R.string.flex_clean_choose, () -> mCleaner.showActions());
         mPage = new FlexPage(requireContext(), mHeader, FlexUi.dp(requireContext(), HEADER_DP), grid, this::isOnTop);
-        mMover = new FlexMover(mPage, new MoverHost());
-        mPage.setKeys(mMover::onKey);
+        GridHost host = new GridHost();
+        mMover = new FlexMover(mPage, host);
+        mCleaner = new FlexCleaner(mPage, host);
+        mPage.setKeys(event -> mMover.onKey(event) || mCleaner.onKey(event));
         mAskedId = null;
         mOwnId = null;
-        showRearrange();
+        showButtons();
         return mPage;
     }
 
@@ -66,7 +85,10 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
     public void clear() {
         if (mMover != null) {
             mMover.reset();
+            mCleaner.reset();
         }
+        mCopies.clear();
+        mCounted.clear();
         super.clear();
         if (mPage != null) {
             mPage.slide(false);
@@ -79,7 +101,11 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
     public void update(VideoGroup group) {
         if (mMover != null && group != null && group.getAction() == VideoGroup.ACTION_REPLACE) {
             mMover.reset();
+            mCleaner.reset();
+            mCopies.clear();
+            mCounted.clear();
         }
+        countCopies(group);
         super.update(group);
         if (mMover != null && group != null && group.getAction() != VideoGroup.ACTION_SYNC) {
             findOwner();
@@ -98,9 +124,10 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
             mHeader.setArt(first.hasVideo() ? "https://i.ytimg.com/vi/" + first.videoId + "/hq720.jpg" : first.getCardImageUrl(),
                     first.getCardImageUrl());
         }
-        boolean canAdd = channel != null && (channel.hasPlaylist() || channel.hasChannel() || channel.hasReloadPageKey());
-        mHome.setVisibility(canAdd ? View.VISIBLE : View.GONE);
-        if (canAdd) {
+        showTotal();
+        mCanAdd = channel != null && (channel.hasPlaylist() || channel.hasChannel() || channel.hasReloadPageKey());
+        showButtons();
+        if (mCanAdd) {
             mHome.setText(FlexOwnRows.isOnHome(requireContext(), channel) ? R.string.flex_remove_home : R.string.flex_add_home);
         }
     }
@@ -130,24 +157,69 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
         if (playlistId == null || videos.size() < 2) {
             mAskedId = null;
             mOwnId = null;
-            showRearrange();
+            showButtons();
         } else if (!playlistId.equals(mAskedId)) {
             mAskedId = playlistId;
             mOwnId = null;
-            showRearrange();
+            showButtons();
             String asked = playlistId;
             FlexPlaylistOrder.canChange(playlistId, videoId, can -> {
                 if (can && asked.equals(mAskedId) && mPage != null) {
                     mOwnId = asked;
-                    showRearrange();
+                    showButtons();
                 }
             });
         }
     }
 
-    private void showRearrange() {
-        mRearrange.setVisibility(mOwnId != null ? View.VISIBLE : View.GONE);
+    private void showButtons() {
+        boolean cleaning = mCleaner.isOn();
+        show(mHome, mCanAdd && !cleaning);
+        show(mRearrange, mOwnId != null && !cleaning);
         mRearrange.setText(mMover.isOn() ? R.string.flex_move_done : R.string.flex_rearrange);
+        show(mClean, mOwnId != null && !mMover.isOn());
+        mClean.setText(cleaning ? R.string.flex_clean_done : R.string.flex_clean);
+        show(mChoose, cleaning);
+    }
+
+    private static void show(View view, boolean show) {
+        view.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    /** From what YouTube sent, as SmartTube leaves out doubles */
+    private void countCopies(VideoGroup group) {
+        MediaGroup page = group != null ? group.getMediaGroup() : null;
+        if (page == null || page.getMediaItems() == null || !mCounted.add(page)) {
+            return;
+        }
+        for (MediaItem item : page.getMediaItems()) {
+            if (item != null && item.getVideoId() != null) {
+                Integer count = mCopies.get(item.getVideoId());
+                mCopies.put(item.getVideoId(), count == null ? 1 : count + 1);
+            }
+        }
+    }
+
+    /** How many videos and how long, for playlists */
+    private void showTotal() {
+        List<Video> videos = ((VideoGroupObjectAdapter) getAdapter()).getAll();
+        long length = 0;
+        for (Video video : videos) {
+            length += Math.max(0, FlexTime.lengthMs(video));
+        }
+        if (videos.isEmpty() || videos.get(0).getPlaylistId() == null || length == 0) {
+            mHeader.setDetails(null);
+            return;
+        }
+        String more = isComplete() ? "" : "+";
+        String count = getResources().getQuantityString(R.plurals.flex_videos_more, videos.size(), videos.size() + more);
+        mHeader.setDetails(count + " \u2022 " + FlexTime.format(requireContext(), length) + more);
+    }
+
+    private boolean isComplete() {
+        List<Video> videos = ((VideoGroupObjectAdapter) getAdapter()).getAll();
+        VideoGroup group = videos.isEmpty() ? null : videos.get(videos.size() - 1).getGroup();
+        return group == null || group.getNextPageKey() == null;
     }
 
     /** SmartTube's menu for a video, and in the person's own playlists also what it takes to move it */
@@ -167,7 +239,7 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
 
             @Override
             public void onVideoItemLongClicked(Video item) {
-                if (mOwnId != null && mMover != null) {
+                if (mOwnId != null && mMover != null && !mCleaner.isOn()) {
                     addToMenu(R.string.flex_move, () -> mMover.moveOne(item));
                     if (((VideoGroupObjectAdapter) getAdapter()).indexOf(item) > 0) {
                         addToMenu(R.string.flex_move_top, () -> mMover.moveToTop(item));
@@ -200,7 +272,7 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
         }));
     }
 
-    private class MoverHost implements FlexMover.Host {
+    private class GridHost implements FlexCleaner.Host {
         @Override
         public VerticalGridView getGrid() {
             return getBrowseGrid();
@@ -237,9 +309,42 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
         }
 
         @Override
+        public String getName() {
+            Video channel = ChannelUploadsPresenter.instance(getContext()).getChannel();
+            String name = channel != null ? FlexOwnRows.title(channel) : null;
+            return name != null ? name : getString(R.string.flex_pick_playlist);
+        }
+
+        @Override
+        public boolean isComplete() {
+            return FlexUploadsFragment.this.isComplete();
+        }
+
+        @Override
+        public Map<String, Integer> getCopies() {
+            return mCopies;
+        }
+
+        @Override
+        public void onRemoved(List<Video> videos) {
+            for (Video video : videos) {
+                mCopies.remove(video.videoId);
+            }
+            VideoGroup removed = VideoGroup.from(new ArrayList<>(videos));
+            removed.setAction(VideoGroup.ACTION_REMOVE);
+            FlexUploadsFragment.super.update(removed);
+            showTotal();
+            if (getVideos().size() == 0) {
+                mOwnId = null;
+                mCleaner.setOn(false);
+                mHeader.requestFocus();
+            }
+        }
+
+        @Override
         public void onChanged() {
             if (mPage != null) {
-                showRearrange();
+                showButtons();
                 if (getBrowseGrid() != null && getBrowseGrid().hasFocus()) {
                     mPage.slide(!isOnTop());
                 }
@@ -252,7 +357,9 @@ public class FlexUploadsFragment extends ChannelUploadsFragment {
     @Override
     public void onDestroyView() {
         mMover.reset();
+        mCleaner.reset();
         mMover = null;
+        mCleaner = null;
         mHeader = null;
         mPage = null;
         super.onDestroyView();

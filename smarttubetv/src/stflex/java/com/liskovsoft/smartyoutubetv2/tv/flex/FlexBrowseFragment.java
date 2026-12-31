@@ -738,8 +738,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         public void onInstall() {
             FlexUpdate update = FlexUpdate.getFound(requireContext());
             if (update != null) {
-                showUpdate(update);
-                mUpdate.install();
+                update.install.run();
             }
         }
 

@@ -894,6 +894,7 @@ public class FlexScreensTest {
         sleep(1_500);
         assertEquals(1, installs[0]);
         shot("143-update-installing");
+        assertTrue("Nothing should come in between", focusSays(mContext.getString(R.string.flex_update_install)));
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(500);
         assertEquals("It should ask again", 2, installs[0]);
@@ -920,6 +921,10 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         sleep(500);
         assertTrue("until there's a newer one", focusSays(mContext.getString(R.string.flex_update_install)));
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(700);
+        assertEquals("Straight from home", 3, installs[0]);
+        assertFalse("with nothing in between", browse().isCovered());
         mTest.runOnMainSync(() -> FlexUpdate.setFound(null));
         launch();
         fillHome();
@@ -1585,6 +1590,272 @@ public class FlexScreensTest {
         com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl.removePlaylistGroup(group.getId());
     }
 
+    /** Several videos of a playlist at once */
+    @Test
+    public void clean() {
+        com.liskovsoft.mediaserviceinterfaces.data.ItemGroup other = localPlaylist("Rainy days", 7);
+        com.liskovsoft.mediaserviceinterfaces.data.ItemGroup group = localPlaylist("Film night", 0, 1, 2, 3, 4, 5, 6);
+        List<String> order = keptOrder(group);
+        openPlaylist(group);
+        shot("220-playlist-total");
+        assertTrue("The length should be there", pageSays("7 videos \u2022 1 h 12 min"));
+
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        sleep(300);
+        assertTrue(pageFocusSays(R.string.flex_clean));
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(700);
+        shot("221-clean");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(700);
+        shot("222-clean-ticked");
+        assertTrue(pageSays("2 videos \u2022 23 min"));
+
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("223-clean-actions");
+        pickInPanel(R.string.flex_clean_bottom);
+        order.add(order.remove(1));
+        order.add(order.remove(2));
+        assertEquals(order, shownOrder());
+        assertEquals(order, keptOrder(group));
+        shot("224-clean-at-the-end");
+
+        // The last one, somewhere in between
+        int columns = uploads().getGridPresenter().getNumberOfColumns();
+        mTest.runOnMainSync(() -> uploads().setPosition(6));
+        sleep(500);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        pickInPanel(R.string.flex_clean_place);
+        mTest.runOnMainSync(() -> uploads().setPosition(2));
+        sleep(700);
+        shot("225-clean-place");
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(1_500);
+        order.add(2, order.remove(6));
+        assertEquals(order, shownOrder());
+        assertEquals(order, keptOrder(group));
+        assertTrue(columns > 1);
+
+        // A copy in the other playlist, which already has one of them or not
+        mTest.runOnMainSync(() -> uploads().setPosition(0));
+        sleep(500);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        pickInPanel(R.string.flex_clean_copy_to);
+        sleep(1_000);
+        shot("226-clean-playlists");
+        pickInPanel("Rainy days");
+        assertEquals(order, shownOrder());
+        assertEquals(Arrays.asList(order.get(0), order.get(1), VIDEOS[7][0]), keptOrder(other));
+
+        // Gone, after a question
+        mTest.runOnMainSync(() -> uploads().setPosition(4));
+        sleep(2_500);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        pickInPanel(R.string.flex_clean_remove);
+        shot("227-clean-question");
+        assertEquals("Not without asking", order, keptOrder(group));
+        pickInPanel(R.string.btn_confirm);
+        String removed = order.remove(4);
+        shot("228-clean-removed");
+        assertEquals(order, shownOrder());
+        assertEquals(order, keptOrder(group));
+
+        // From here to there
+        mTest.runOnMainSync(() -> uploads().setPosition(3));
+        sleep(2_500);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        pickInPanel(R.string.flex_clean_move_to);
+        sleep(1_000);
+        pickInPanel("Rainy days");
+        String moved = order.remove(3);
+        assertEquals(order, shownOrder());
+        assertEquals(order, keptOrder(group));
+        assertEquals(moved, keptOrder(other).get(0));
+        assertFalse(keptOrder(other).contains(removed));
+
+        // Back unticks, and then it's over
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        press(KeyEvent.KEYCODE_BACK);
+        press(KeyEvent.KEYCODE_BACK);
+        sleep(700);
+        shot("229-clean-done");
+        assertNotNull("Back should only end the cleaning", uploads());
+        assertFalse(pageSays(mContext.getString(R.string.flex_clean_done)));
+
+        com.liskovsoft.mediaserviceinterfaces.data.ItemGroup doubles = localPlaylist("Doubles", 0, 1, 0, 2, 1, 0);
+        openPlaylist(doubles);
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(700);
+        hold(KeyEvent.KEYCODE_DPAD_CENTER);
+        sleep(2_000);
+        shot("229b-clean-doubles");
+        assertTrue(panelSays("Remove 3 duplicates"));
+
+        cleanOnYouTube();
+        for (com.liskovsoft.mediaserviceinterfaces.data.ItemGroup made : Arrays.asList(group, other, doubles)) {
+            com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl.removePlaylistGroup(made.getId());
+        }
+    }
+
+    /** The same on YouTube, which this can only pretend. A video is one letter, and its place has a number too. */
+    private void cleanOnYouTube() {
+        List<String> theirs = new ArrayList<>(Arrays.asList("a1", "b2", "c3", "a4", "d5", "a6", "e7"));
+        String playlist = "PL_a_playlist_on_youtube";
+        List<String> edits = new ArrayList<>();
+        FlexPlaylistOrder.sTestYouTube = (call, data) -> {
+            try {
+                org.json.JSONObject question = new org.json.JSONObject(data);
+                if (call.equals("next")) {
+                    for (int i = 0; i < theirs.size(); i++) {
+                        if (theirs.get(i).startsWith(question.getString("videoId"))) {
+                            return "{\"currentVideoEndpoint\":{\"watchEndpoint\":{\"videoId\":\"" + question.getString("videoId")
+                                    + "\",\"index\":" + i + ",\"playlistSetVideoId\":\"" + theirs.get(i) + "\"}}}";
+                        }
+                    }
+                    return "{}";
+                }
+                if (call.equals("playlist/get_add_to_playlist")) {
+                    String id = question.getJSONArray("videoIds").getString(0);
+                    boolean has = false;
+                    for (String place : theirs) {
+                        has |= place.startsWith(id);
+                    }
+                    return "{\"contents\":[{\"addToPlaylistRenderer\":{\"playlists\":[{\"playlistAddToOptionRenderer\":{\"playlistId\":\"WL\","
+                            + "\"title\":{\"simpleText\":\"Watch later\"},\"containsSelectedVideos\":\"NONE\"}},{\"playlistAddToOptionRenderer\":{\"playlistId\":\""
+                            + playlist + "\",\"title\":{\"simpleText\":\"Theirs\"},\"containsSelectedVideos\":\"" + (has ? "ALL" : "NONE") + "\"}}]}}]}";
+                }
+                assertEquals("browse/edit_playlist", call);
+                assertEquals(playlist, question.getString("playlistId"));
+                org.json.JSONArray actions = question.getJSONArray("actions");
+                edits.add(actions.length() + "");
+                for (int i = 0; i < actions.length(); i++) {
+                    org.json.JSONObject action = actions.getJSONObject(i);
+                    switch (action.getString("action")) {
+                        case "ACTION_REMOVE_VIDEO_BY_VIDEO_ID":
+                            String id = action.getString("removedVideoId");
+                            theirs.removeIf(place -> place.startsWith(id));
+                            break;
+                        case "ACTION_REMOVE_VIDEO":
+                            assertTrue(theirs.remove(action.getString("setVideoId")));
+                            break;
+                        case "ACTION_ADD_VIDEO":
+                            theirs.add(action.getString("addedVideoId") + "9");
+                            break;
+                        default:
+                            boolean after = action.getString("action").equals("ACTION_MOVE_VIDEO_AFTER");
+                            theirs.remove(action.getString("setVideoId"));
+                            theirs.add(theirs.indexOf(action.getString(after ? "movedSetVideoIdPredecessor" : "movedSetVideoIdSuccessor")) + (after ? 1 : 0),
+                                    action.getString("setVideoId"));
+                            break;
+                    }
+                }
+                return "{\"status\":\"STATUS_SUCCEEDED\"}";
+            } catch (org.json.JSONException e) {
+                throw new AssertionError(e);
+            }
+        };
+        try {
+            FlexPlaylistOrder.Progress none = (done, all) -> { };
+            assertEquals(FlexPlaylistOrder.SAVED, (int) FlexScreensTest.<Integer>asked(callback ->
+                    FlexPlaylistOrder.remove(playlist, Collections.emptyList(), Collections.singletonMap("a", 2), none, callback)));
+            assertEquals("One of them stays", Arrays.asList("b2", "c3", "d5", "a6", "e7"), theirs);
+            edits.clear();
+            assertEquals(FlexPlaylistOrder.SAVED, (int) FlexScreensTest.<Integer>asked(callback ->
+                    FlexPlaylistOrder.moveAll(playlist, Arrays.asList("d", "e"), "b", false, none, callback)));
+            assertEquals(Arrays.asList("d5", "e7", "b2", "c3", "a6"), theirs);
+            assertEquals("All in one go", Collections.singletonList("2"), edits);
+            assertEquals(FlexPlaylistOrder.SAVED, (int) FlexScreensTest.<Integer>asked(callback ->
+                    FlexPlaylistOrder.moveAll(playlist, Arrays.asList("d", "b"), "a", true, none, callback)));
+            assertEquals(Arrays.asList("e7", "c3", "a6", "d5", "b2"), theirs);
+            assertEquals(FlexPlaylistOrder.SAVED, (int) FlexScreensTest.<Integer>asked(callback ->
+                    FlexPlaylistOrder.remove(playlist, Arrays.asList("c", "b"), Collections.emptyMap(), none, callback)));
+            assertEquals(Arrays.asList("e7", "a6", "d5"), theirs);
+            Video known = new Video();
+            known.videoId = "a";
+            Video fresh = new Video();
+            fresh.videoId = "x";
+            assertEquals(FlexPlaylistOrder.SAVED, (int) FlexScreensTest.<Integer>asked(callback ->
+                    FlexPlaylistOrder.add(playlist, Arrays.asList(known, fresh), none, callback)));
+            assertEquals("Only what's not in there yet", Arrays.asList("e7", "a6", "d5", "x9"), theirs);
+            java.util.Map<String, String> own = asked(callback -> FlexPlaylistOrder.getOwn("a", callback));
+            assertEquals("Theirs", own.get(playlist));
+            assertTrue(own.containsValue("Film night"));
+
+            FlexPlaylistOrder.sTestYouTube = (call, data) -> {
+                throw new java.io.IOException("YouTube answered 403");
+            };
+            assertEquals(FlexPlaylistOrder.FAILED, (int) FlexScreensTest.<Integer>asked(callback ->
+                    FlexPlaylistOrder.remove(playlist, Collections.singletonList("a"), Collections.emptyMap(), none, callback)));
+        } finally {
+            FlexPlaylistOrder.sTestYouTube = null;
+        }
+    }
+
+    private interface Asked<T> {
+        void ask(FlexPlaylistOrder.Callback<T> callback);
+    }
+
+    private static <T> T asked(Asked<T> asked) {
+        List<T> result = new ArrayList<>();
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        asked.ask(answer -> {
+            result.add(answer);
+            done.countDown();
+        });
+        try {
+            assertTrue(done.await(20, java.util.concurrent.TimeUnit.SECONDS));
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
+        return result.get(0);
+    }
+
+    private static com.liskovsoft.mediaserviceinterfaces.data.ItemGroup localPlaylist(String name, int... indexes) {
+        List<com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item> items = new ArrayList<>();
+        for (int index : indexes) {
+            Video video = video(index);
+            items.add(new com.liskovsoft.youtubeapi.channelgroups.models.ItemImpl(null, video.title, video.cardImageUrl, video.videoId, video.secondTitle, video.badge, -1));
+        }
+        com.liskovsoft.mediaserviceinterfaces.data.ItemGroup group =
+                com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl.createPlaylistGroup(name, null, items);
+        com.liskovsoft.youtubeapi.playlistgroups.PlaylistGroupServiceImpl.addPlaylistGroup(group);
+        return group;
+    }
+
+    private void openPlaylist(com.liskovsoft.mediaserviceinterfaces.data.ItemGroup group) {
+        Video playlist = new Video();
+        playlist.playlistId = group.getId();
+        playlist.title = group.getTitle();
+        mTest.runOnMainSync(() -> ChannelUploadsPresenter.instance(mActivity).openChannel(playlist));
+        sleep(6_000);
+    }
+
+    private boolean pageSays(String text) {
+        boolean[] result = new boolean[1];
+        mTest.runOnMainSync(() -> result[0] = says(uploads().getView(), text));
+        return result[0];
+    }
+
     private int moveOnYouTube(String id, String neighborId, boolean after) {
         int[] result = {-1};
         java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
@@ -1630,10 +1901,15 @@ public class FlexScreensTest {
 
     /** Goes down the lines of a panel to this one, and picks it */
     private void pickInPanel(int nameResId) {
-        String name = mContext.getString(nameResId);
+        pickInPanel(mContext.getString(nameResId));
+    }
+
+    private void pickInPanel(String name) {
         boolean[] found = new boolean[1];
         for (int i = 0; i < 12 && !found[0]; i++) {
-            press(KeyEvent.KEYCODE_DPAD_DOWN);
+            if (i > 0) {
+                press(KeyEvent.KEYCODE_DPAD_DOWN);
+            }
             mTest.runOnMainSync(() -> {
                 Object panel = com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(mContext).getView();
                 found[0] = panel instanceof FlexDialogFragment && says(((FlexDialogFragment) panel).getActivity().getCurrentFocus(), name);

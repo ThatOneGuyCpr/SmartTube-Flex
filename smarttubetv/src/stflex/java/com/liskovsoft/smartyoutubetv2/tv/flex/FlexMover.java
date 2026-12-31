@@ -6,15 +6,10 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.SystemClock;
-import android.text.TextUtils;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,13 +26,10 @@ import java.util.List;
  */
 class FlexMover {
     private static final int STEP_MS = 90;
-    private static final int DONE_MS = 1_800;
     private static final float REST_ALPHA = 0.4f;
     private final Host mHost;
     private final Context mContext;
-    private final LinearLayout mBar;
-    private final TextView mTitle;
-    private final TextView mKeys;
+    private final FlexHintBar mBar;
     private final Drawable mBadge;
     private final Runnable mHideBar = this::showBar;
     private boolean mOn;
@@ -79,26 +71,7 @@ class FlexMover {
         FlexColors colors = FlexColors.from(mContext);
         mBadge = new LayerDrawable(new Drawable[]{FlexUi.shape(colors.accent, dp(30)), getIcon(colors)});
         ((LayerDrawable) mBadge).setLayerInset(1, dp(11), dp(11), dp(11), dp(11));
-
-        mBar = new LinearLayout(mContext);
-        mBar.setGravity(Gravity.CENTER_VERTICAL);
-        mBar.setBackground(FlexUi.shape(colors.chip, dp(16)));
-        mBar.setPadding(dp(20), dp(12), dp(20), dp(12));
-        mTitle = FlexUi.text(mContext, 14, true, colors.text);
-        mTitle.setSingleLine(true);
-        mTitle.setEllipsize(TextUtils.TruncateAt.END);
-        mTitle.setMaxWidth(dp(330));
-        mBar.addView(mTitle);
-        mKeys = FlexUi.text(mContext, 14, false, colors.dimText);
-        mKeys.setSingleLine(true);
-        LinearLayout.LayoutParams keysParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        keysParams.leftMargin = dp(18);
-        mBar.addView(mKeys, keysParams);
-        mBar.setVisibility(View.GONE);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        params.bottomMargin = dp(22);
-        page.addView(mBar, params);
+        mBar = new FlexHintBar(page);
     }
 
     private Drawable getIcon(FlexColors colors) {
@@ -385,11 +358,8 @@ class FlexMover {
             MessageHelpers.showLongMessage(mContext, getProblem(result));
             mHost.reload();
         } else if (mSaving == 0 && !mOn) {
-            mBar.setVisibility(View.VISIBLE);
-            mTitle.setText(R.string.flex_move_saved);
-            mKeys.setVisibility(View.GONE);
             mBar.removeCallbacks(mHideBar);
-            mBar.postDelayed(mHideBar, DONE_MS);
+            mBar.showDone(mContext.getString(R.string.flex_move_saved), mHideBar);
             return;
         }
         showBar();
@@ -401,14 +371,13 @@ class FlexMover {
 
     private void showBar() {
         mBar.removeCallbacks(mHideBar);
-        mBar.setVisibility(mOn || mSaving > 0 ? View.VISIBLE : View.GONE);
-        mKeys.setVisibility(mOn ? View.VISIBLE : View.GONE);
         if (mHeld != null) {
-            mTitle.setText(mContext.getString(R.string.flex_move_place, getHeldPosition() + 1));
-            mKeys.setText(R.string.flex_move_keys_held);
+            mBar.show(mContext.getString(R.string.flex_move_place, getHeldPosition() + 1), mContext.getString(R.string.flex_move_keys_held));
+        } else if (mOn || mSaving > 0) {
+            mBar.show(mContext.getString(mSaving > 0 ? R.string.flex_move_saving : R.string.flex_rearrange),
+                    mOn ? mContext.getString(R.string.flex_move_keys) : null);
         } else {
-            mTitle.setText(mSaving > 0 ? R.string.flex_move_saving : R.string.flex_rearrange);
-            mKeys.setText(R.string.flex_move_keys);
+            mBar.hide();
         }
     }
 

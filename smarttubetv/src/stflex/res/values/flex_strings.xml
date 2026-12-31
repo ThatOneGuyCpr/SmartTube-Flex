@@ -122,16 +122,6 @@
     <string name="flex_update_own">New in SmartTube+</string>
     <string name="flex_update_theirs">From SmartTube %s</string>
     <string name="flex_update_small">Small fixes</string>
-    <string name="flex_update_installing">Installing %s</string>
-    <string name="flex_update_kept">Your settings, accounts and rows stay as they are.</string>
-    <string name="flex_update_step1">Your TV asks once more</string>
-    <string name="flex_update_step1_text">Android always checks before an app is replaced. Choose Install.</string>
-    <string name="flex_update_step2">SmartTube+ closes</string>
-    <string name="flex_update_step2_text">That\'s normal. It takes a few seconds.</string>
-    <string name="flex_update_step3">Open it again</string>
-    <string name="flex_update_step3_text">From your apps, or press Open if the TV offers it.</string>
-    <string name="flex_update_again">Ask again</string>
-    <string name="flex_update_again_text">If the TV\'s question didn\'t show up, or you closed it.</string>
     <string name="flex_open">Open</string>
     <string name="flex_group_look">Look</string>
     <string name="flex_group_watching">Watching</string>
@@ -207,4 +197,44 @@
     <string name="flex_time_minutes">%d min</string>
     <string name="flex_time_hours">%d h</string>
     <string name="flex_time_hours_minutes">%1$d h %2$d min</string>
+    <plurals name="flex_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="flex_videos_more">
+        <item quantity="one">%s video</item>
+        <item quantity="other">%s videos</item>
+    </plurals>
+    <string name="flex_clean">Clean up</string>
+    <string name="flex_clean_done">Done cleaning up</string>
+    <string name="flex_clean_choose">What to do</string>
+    <string name="flex_clean_keys">OK ticks a video.  Hold OK for more.  Back when you\'re done.</string>
+    <string name="flex_clean_keys_ticked">Hold OK for what to do with them.  Back unticks.</string>
+    <string name="flex_clean_keys_place">OK on the video they should go in front of.  Back to cancel.</string>
+    <string name="flex_clean_remove">Remove from this playlist</string>
+    <string name="flex_clean_move_to">Move to another playlist</string>
+    <string name="flex_clean_copy_to">Copy to another playlist</string>
+    <string name="flex_clean_bottom">Move to the end</string>
+    <string name="flex_clean_place">Move somewhere in between</string>
+    <string name="flex_clean_tick_watched">Tick what you\'ve watched (%d)</string>
+    <string name="flex_clean_tick_all">Tick all</string>
+    <plurals name="flex_clean_extras">
+        <item quantity="one">Remove %d duplicate</item>
+        <item quantity="other">Remove %d duplicates</item>
+    </plurals>
+    <string name="flex_clean_extras_confirm">Keep one of each video and remove the rest?</string>
+    <plurals name="flex_clean_remove_confirm">
+        <item quantity="one">Remove %1$d video from %2$s?</item>
+        <item quantity="other">Remove %1$d videos from %2$s?</item>
+    </plurals>
+    <string name="flex_clean_removing">Removing</string>
+    <string name="flex_clean_copying">Copying</string>
+    <string name="flex_clean_moving">Moving</string>
+    <string name="flex_clean_progress">%1$s %2$d of %3$d</string>
+    <string name="flex_clean_removed">Removed</string>
+    <string name="flex_clean_copied">Copied</string>
+    <string name="flex_clean_moved">Moved</string>
+    <string name="flex_clean_no_other">You don\'t have another playlist yet</string>
+    <string name="flex_clean_twice">One of these is in the playlist twice, and YouTube can\'t tell which one to move. Remove the duplicates first.</string>
+    <string name="flex_clean_failed">Not all of that could be saved, so here\'s the playlist as it is now.</string>
 </resources>

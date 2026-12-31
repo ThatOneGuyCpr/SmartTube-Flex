@@ -75,6 +75,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     private BrowseFrameLayout mRoot;
     private FlexCustomizeView mCustomize;
     private FlexUpdateView mUpdate;
+    private FlexTimeView mTime;
     private BrowseSection mUpdateSection;
     private Fragment mContent;
     private Fragment mError;
@@ -209,6 +210,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             button.topMargin = dp(10);
             panel.addView(mBar, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(36)));
+            panel.addView(mBar.getTimeButton(), new LinearLayout.LayoutParams(button));
             panel.addView(mBar.getBackgroundButton(), button);
             grid.setPadding(0, dp(12), 0, dp(24));
             mSideExpanded = true;
@@ -267,6 +269,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
             if (mBar != null) {
                 mBar.setVisibility(mSideExpanded ? View.VISIBLE : View.INVISIBLE);
                 mBar.getBackgroundButton().setAlpha(mSideExpanded ? 1 : 0);
+                mBar.getTimeButton().setAlpha(mSideExpanded ? 1 : 0);
             }
         });
     }
@@ -304,6 +307,9 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         }
         if (mUpdate != null) {
             return mUpdate.searchFocus(focused, direction);
+        }
+        if (mTime != null) {
+            return mTime.searchFocus(focused, direction);
         }
 
         boolean side = mMenuGrid instanceof VerticalGridView;
@@ -415,6 +421,10 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         }
         if (mUpdate != null) {
             closeUpdate();
+            return true;
+        }
+        if (mTime != null) {
+            closeTime();
             return true;
         }
         if (mContent instanceof FlexSettingsFragment && ((FlexSettingsFragment) mContent).onBack()) {
@@ -674,7 +684,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     @Override
     public void showProgressBar(boolean show) {
         mHandler.post(() -> {
-            if (show && mCustomize == null && mUpdate == null) {
+            if (show && !isCovered()) {
                 mProgressBar.show();
             } else {
                 mProgressBar.hide();
@@ -689,7 +699,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
     @Override
     public void focusOnContent() {
-        if (mCustomize != null || mUpdate != null || mContent == null) {
+        if (isCovered() || mContent == null) {
             return;
         }
         if (isErrorShown()) {
@@ -782,7 +792,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     }
 
     void showUpdate(FlexUpdate update) {
-        if (mUpdate != null || mCustomize != null || mRoot == null) {
+        if (isCovered() || mRoot == null) {
             return;
         }
         mProgressBar.hide();
@@ -802,6 +812,29 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
 
     // endregion
 
+    // region Got 30 minutes?
+
+    void openTime() {
+        if (isCovered() || mRoot == null) {
+            return;
+        }
+        mProgressBar.hide();
+        mTime = new FlexTimeView(requireContext());
+        mRoot.addView(mTime, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        mTime.focusFirst();
+    }
+
+    private void closeTime() {
+        FlexTimeView view = mTime;
+        mTime = null;
+        view.close();
+        mRoot.removeView(view);
+        focusOnContent();
+    }
+
+    // endregion
+
     // region Customize home
 
     static FlexBrowseFragment find(Activity activity) {
@@ -810,13 +843,13 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         return fragment instanceof FlexBrowseFragment ? (FlexBrowseFragment) fragment : null;
     }
 
-    /** or looking at an update. Not a good time to change the screen. */
-    boolean isCustomizing() {
-        return mCustomize != null || mUpdate != null;
+    /** Something fills the screen. Not a good time to change what's behind it. */
+    boolean isCovered() {
+        return mCustomize != null || mUpdate != null || mTime != null;
     }
 
     private void openCustomize() {
-        if (mCustomize != null || mUpdate != null || mRoot == null) {
+        if (isCovered() || mRoot == null) {
             return;
         }
         mProgressBar.hide();
@@ -841,6 +874,7 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         }
 
         mRoot.removeView(view);
+        mBar.updateTime();
         if (menu) {
             mPresenter.updateSections();
         }
@@ -866,6 +900,9 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
     public void onPause() {
         super.onPause();
         mHandler.removeCallbacks(mOpenSelected);
+        if (mTime != null && mTime.isPlaying()) { // the player is in front of it by now
+            closeTime();
+        }
         if (!mFirstResume) {
             mPresenter.onViewPaused();
         }
@@ -876,6 +913,10 @@ public class FlexBrowseFragment extends Fragment implements BrowseView {
         mHandler.removeCallbacksAndMessages(null);
         mCustomize = null;
         mUpdate = null;
+        if (mTime != null) {
+            mTime.close();
+            mTime = null;
+        }
         mUpdateSection = null;
         mContent = null;
         mError = null;

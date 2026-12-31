@@ -258,12 +258,21 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
+        assertFocus(R.string.flex_time_button);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        assertFocus(R.string.header_shorts);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         press(KeyEvent.KEYCODE_BACK);
         sleep(2_500);
         assertFalse(SidebarService.instance(mContext).isSectionPinned(MediaGroup.TYPE_SHORTS));
         shot("20-menu-without-shorts");
+        assertFalse(new FlexPrefs(mContext).isTimeButton());
+        boolean[] button = new boolean[1];
+        mTest.runOnMainSync(() -> button[0] = ((FlexBarView) ((ViewGroup) mActivity.findViewById(R.id.flex_bar)).getChildAt(1)).getTimeButton().getVisibility() == View.VISIBLE);
+        assertFalse("The button should be gone", button[0]);
+        new FlexPrefs(mContext).setTimeButton(true);
         mTest.runOnMainSync(() -> {
             SidebarService.instance(mContext).enableSection(MediaGroup.TYPE_SHORTS, true);
             com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(mContext).updateSections();
@@ -793,7 +802,7 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         sleep(1_000);
         assertFalse("Any button ends it", FlexAmbientView.find(mActivity).isPlaying());
-        assertTrue("and does nothing else", browse().isCustomizing());
+        assertTrue("and does nothing else", browse().isCovered());
         shot("135-back-from-full-screen");
         press(KeyEvent.KEYCODE_BACK);
         sleep(5_000);
@@ -1268,6 +1277,174 @@ public class FlexScreensTest {
     }
 
     /** Moving videos in a playlist, in one that SmartTube keeps on the TV */
+    /** Got 30 minutes? */
+    @Test
+    public void time() {
+        List<Video> later = new ArrayList<>();
+        for (int i = 0; i < VIDEOS.length; i++) {
+            later.add(video(i));
+        }
+        assertEquals("10:35 + 14:48 + 3:51", Arrays.asList(0, 1, 4), chosen(later, FlexTime.choose(later, 30, 1)));
+        assertEquals(Arrays.asList(0, 1, 2, 3, 4, 5), chosen(later, FlexTime.choose(later, 60, 1)));
+        assertEquals("Faster takes more", Arrays.asList(0, 1, 2, 3, 4, 5), chosen(later, FlexTime.choose(later, 30, 2)));
+        for (int minutes : FlexTime.MINUTES) {
+            for (int i = 0; i < 20; i++) {
+                List<Video> shuffled = new ArrayList<>(later);
+                Collections.shuffle(shuffled);
+                long total = FlexTime.totalMs(FlexTime.choose(shuffled, minutes, 1));
+                assertTrue(minutes + " minutes became " + total / 1_000 + " seconds", Math.abs(total - minutes * 60_000L) <= 5 * 60_000L);
+            }
+        }
+        assertEquals("As much as there is", Collections.singletonList(0), chosen(later, FlexTime.choose(later.subList(0, 1), 60, 1)));
+        assertTrue("Too long for the time", FlexTime.choose(later.subList(1, 2), 5, 1).isEmpty());
+        Video half = video(6);
+        half.percentWatched = 50;
+        assertEquals("Only what's left counts", 315_000, FlexTime.leftMs(half));
+        Video live = video(7);
+        live.isLive = true;
+        Video finished = video(5);
+        finished.percentWatched = 100;
+        assertEquals("One of each in turn, once, and nothing that's over or live", Arrays.asList(0, 6, 1), chosen(later,
+                FlexTime.mix(Arrays.asList(Arrays.asList(video(0), live, video(1)), Arrays.asList(half, finished, video(0))))));
+
+        java.util.Map<String, List<Video>> places = new java.util.HashMap<>();
+        places.put(FlexTime.WATCH_LATER, later);
+        places.put(FlexPrefs.ROW_CONTINUE, Collections.singletonList(half));
+        FlexTime.sTestVideos = places;
+        try {
+            fillHome();
+            FlexBrowseFragment browse = browse();
+            press(KeyEvent.KEYCODE_BACK); // to the menu
+            press(KeyEvent.KEYCODE_DPAD_UP);
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            sleep(300);
+            shot("200-time-button");
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(3_000);
+            shot("201-time");
+            assertTrue(browse.isCovered());
+            assertFocus(R.string.flex_play);
+            assertEquals(Arrays.asList(0, 1, 4), lineup(later));
+
+            press(KeyEvent.KEYCODE_DPAD_DOWN); // the first video, for another one
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(1_200);
+            shot("202-time-swapped");
+            assertEquals(Arrays.asList(2, 1, 4), lineup(later));
+            assertTrue("The new one should have the focus", focusSays(VIDEOS[2][1]));
+
+            press(KeyEvent.KEYCODE_DPAD_UP);
+            press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            assertFocus(R.string.flex_time_another);
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(1_200);
+            shot("203-time-another");
+            assertFalse(Arrays.asList(2, 1, 4).equals(lineup(later)));
+
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+            press(KeyEvent.KEYCODE_DPAD_LEFT); // the times
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(1_200);
+            shot("204-time-hour");
+            assertEquals("An hour", Arrays.asList(0, 1, 2, 3, 4, 5), lineup(later));
+            assertEquals(60, new FlexPrefs(mContext).getTimeMinutes());
+
+            press(KeyEvent.KEYCODE_DPAD_DOWN); // Watch later off, Continue watching on
+            shot("205-time-places");
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(700);
+            shot("206-time-nothing");
+            assertTrue(lineup(later).isEmpty());
+            for (int i = 0; i < 3; i++) {
+                press(KeyEvent.KEYCODE_DPAD_DOWN);
+            }
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(1_200);
+            shot("207-time-unfinished");
+            assertEquals(Collections.singletonList(6), lineup(later));
+            assertEquals(Collections.singletonList(FlexPrefs.ROW_CONTINUE), new FlexPrefs(mContext).getTimeSources());
+            for (int i = 0; i < 3; i++) {
+                press(KeyEvent.KEYCODE_DPAD_UP);
+            }
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(1_200);
+            shot("208-time-two-places");
+
+            // Plays all of it, one after the other, and that's it
+            Video own = new Video();
+            own.videoId = "someoneElse";
+            mTest.runOnMainSync(() -> Playlist.instance().add(own));
+            List<Integer> expected = lineup(later);
+            assertTrue(expected.size() > 1);
+            for (int i = 0; i < 3; i++) {
+                press(KeyEvent.KEYCODE_DPAD_RIGHT);
+            }
+            press(KeyEvent.KEYCODE_DPAD_UP);
+            for (int i = 0; i < 6 && !focusSays(mContext.getString(R.string.flex_play)); i++) {
+                press(i < 4 ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_LEFT);
+            }
+            assertFocus(R.string.flex_play);
+            press(KeyEvent.KEYCODE_DPAD_CENTER);
+            sleep(5_000);
+            shot("209-time-playing");
+            PlaybackPresenter presenter = PlaybackPresenter.instance(mContext);
+            assertNotNull("The player should have opened", presenter.getView());
+            List<?> controllers = (List<?>) Helpers.getField(presenter, "mEventListeners");
+            VideoLoaderController[] loader = new VideoLoaderController[1];
+            mTest.runOnMainSync(() -> {
+                for (Object controller : controllers) {
+                    if (controller instanceof VideoLoaderController) {
+                        loader[0] = (VideoLoaderController) controller;
+                    }
+                }
+                controllers.removeIf(item -> item instanceof ErrorFixerController); // it moves on by itself
+            });
+            List<Integer> played = new ArrayList<>();
+            for (int i = 0; i < expected.size(); i++) {
+                mTest.runOnMainSync(() -> {
+                    played.addAll(chosen(later, Collections.singletonList(presenter.getVideo())));
+                    loader[0].onEngineReleased(); // whatever it's still loading
+                    loader[0].onPlayEnd();
+                });
+                sleep(1_000);
+            }
+            assertEquals(expected, played);
+            sleep(2_500);
+            shot("210-time-over");
+            mTest.runOnMainSync(() -> assertTrue("It should be back on the main screen", browse().isResumed()));
+            assertFalse(browse().isCovered());
+            mTest.runOnMainSync(() -> assertTrue("What was in the queue stays", Playlist.instance().contains(own)));
+        } finally {
+            FlexTime.sTestVideos = null;
+            mTest.runOnMainSync(() -> Playlist.instance().clear());
+        }
+    }
+
+    private static List<Integer> chosen(List<Video> from, List<Video> videos) {
+        List<Integer> result = new ArrayList<>();
+        for (Video video : videos) {
+            for (int i = 0; i < from.size(); i++) {
+                if (from.get(i).videoId.equals(video.videoId)) {
+                    result.add(i);
+                }
+            }
+        }
+        return result;
+    }
+
+    private List<Integer> lineup(List<Video> from) {
+        List<Integer> result = new ArrayList<>();
+        mTest.runOnMainSync(() -> {
+            ViewGroup root = (ViewGroup) browse().requireView();
+            for (int i = 0; i < root.getChildCount(); i++) {
+                if (root.getChildAt(i) instanceof FlexTimeView) {
+                    result.addAll(chosen(from, ((FlexTimeView) root.getChildAt(i)).getLineup()));
+                }
+            }
+        });
+        return result;
+    }
+
     @Test
     public void rearrange() {
         List<com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item> items = new ArrayList<>();
@@ -1563,7 +1740,7 @@ public class FlexScreensTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER); // check for updates
         sleep(45_000);
         shot("81-update-found");
-        assertTrue("The update should have its page", browse().isCustomizing());
+        assertTrue("The update should have its page", browse().isCovered());
         press(KeyEvent.KEYCODE_DPAD_CENTER); // install
         for (int i = 0; i < 6; i++) {
             sleep(1_000);

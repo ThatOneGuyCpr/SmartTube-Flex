@@ -108,6 +108,7 @@ class FlexCustomizeView extends FrameLayout {
     private boolean mPlayerLabels;
     private boolean mPlayerSleep;
     private boolean mPlayerThin;
+    private boolean mTimeButton;
     private String mSaver;
     private int mSaverAfterMs;
     private int mDayMode;
@@ -177,6 +178,7 @@ class FlexCustomizeView extends FrameLayout {
         mPlayerLabels = mPrefs.isPlayerLabels();
         mPlayerSleep = mPrefs.isPlayerSleepButton();
         mPlayerThin = mPrefs.isPlayerBarThin();
+        mTimeButton = mPrefs.isTimeButton();
         mSaver = mPrefs.getSaver();
         mSaverAfterMs = GeneralData.instance(context).getScreensaverTimeoutMs();
         mDayMode = mPrefs.getDayMode();
@@ -366,13 +368,14 @@ class FlexCustomizeView extends FrameLayout {
                         choice(getString(R.string.flex_catch_up_channels), () -> "\u203A", () ->
                                 FlexCatchUp.show(getContext(), () -> mCatchUpChanged = true));
                         choice(getString(R.string.flex_add_row), () -> "+", () ->
-                                FlexRowPicker.show(getContext(), this::addRow));
+                                FlexRowPicker.show(getContext(), R.string.flex_add_row, this::addRow));
                     }
                 }
                 break;
             case TAB_MENU:
                 choice(getString(R.string.flex_menu_place),
                         () -> getString(mSide ? R.string.flex_menu_side : R.string.flex_menu_top), () -> mSide = !mSide);
+                toggle(null, getString(R.string.flex_time_button), () -> mTimeButton, () -> mTimeButton = !mTimeButton);
                 for (MenuItem item : mMenu) {
                     Entry entry = toggle(item, item.title, () -> item.on, () -> {
                         if (item.id != MediaGroup.TYPE_SETTINGS) { // the way back here
@@ -815,6 +818,7 @@ class FlexCustomizeView extends FrameLayout {
         mPrefs.setPlayerLabels(mPlayerLabels);
         mPrefs.setPlayerSleepButton(mPlayerSleep);
         mPrefs.setPlayerBarThin(mPlayerThin);
+        mPrefs.setTimeButton(mTimeButton);
         mPrefs.setSaver(mSaver);
         if (mSaverAfterMs != GeneralData.instance(getContext()).getScreensaverTimeoutMs()) {
             GeneralData.instance(getContext()).setScreensaverTimeoutMs(mSaverAfterMs);

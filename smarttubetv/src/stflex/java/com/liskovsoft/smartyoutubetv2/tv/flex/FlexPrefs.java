@@ -61,6 +61,10 @@ public class FlexPrefs {
     private static final String KEY_AMBIENT = "flex_ambient"; // before there was a choice
     private static final String KEY_SAVER = "flex_saver";
     private static final String KEY_LATER = "flex_later";
+    private static final String KEY_TIME_BUTTON = "flex_time_button";
+    private static final String KEY_TIME_MINUTES = "flex_time_minutes";
+    private static final String KEY_TIME_SOURCES = "flex_time_sources";
+    private static final String KEY_TIME_ITEMS = "flex_time_items";
     private static final String KEY_PLAYER_LABELS = "flex_player_labels";
     private static final String KEY_PLAYER_SLEEP = "flex_player_sleep";
     private static final String KEY_PLAYER_BAR_THIN = "flex_player_bar_thin";
@@ -265,8 +269,16 @@ public class FlexPrefs {
      * Channels, playlists and groups that have, or can have, a row of their own.
      */
     List<Video> getOwnItems() {
+        return getItems(KEY_OWN_ROWS);
+    }
+
+    void setOwnItems(List<Video> items) {
+        setItems(KEY_OWN_ROWS, items);
+    }
+
+    private List<Video> getItems(String key) {
         List<Video> result = new ArrayList<>();
-        for (String item : mPrefs.getString(KEY_OWN_ROWS, "").split("\n")) {
+        for (String item : mPrefs.getString(key, "").split("\n")) {
             Video video = item.isEmpty() ? null : Video.fromString(item);
             if (video != null) {
                 result.add(video);
@@ -275,12 +287,52 @@ public class FlexPrefs {
         return result;
     }
 
-    void setOwnItems(List<Video> items) {
+    private void setItems(String key, List<Video> items) {
         StringBuilder result = new StringBuilder();
         for (Video item : items) {
             result.append(item.toString().replace('\n', ' ')).append('\n');
         }
-        mPrefs.edit().putString(KEY_OWN_ROWS, result.toString()).apply();
+        mPrefs.edit().putString(key, result.toString()).apply();
+    }
+
+    /** Whether "Got 30 minutes?" is next to the search button */
+    boolean isTimeButton() {
+        return mPrefs.getBoolean(KEY_TIME_BUTTON, true);
+    }
+
+    void setTimeButton(boolean show) {
+        mPrefs.edit().putBoolean(KEY_TIME_BUTTON, show).apply();
+    }
+
+    int getTimeMinutes() {
+        return mPrefs.getInt(KEY_TIME_MINUTES, 30);
+    }
+
+    void setTimeMinutes(int minutes) {
+        mPrefs.edit().putInt(KEY_TIME_MINUTES, minutes).apply();
+    }
+
+    /** The ones of FlexTime that are on */
+    List<String> getTimeSources() {
+        String saved = mPrefs.getString(KEY_TIME_SOURCES, FlexTime.WATCH_LATER);
+        return new ArrayList<>(Arrays.asList(saved.split(",")));
+    }
+
+    void setTimeSources(List<String> sources) {
+        StringBuilder result = new StringBuilder();
+        for (String source : sources) {
+            result.append(result.length() > 0 ? "," : "").append(source);
+        }
+        mPrefs.edit().putString(KEY_TIME_SOURCES, result.toString()).apply();
+    }
+
+    /** Playlists, channels and groups to take videos from */
+    List<Video> getTimeItems() {
+        return getItems(KEY_TIME_ITEMS);
+    }
+
+    void setTimeItems(List<Video> items) {
+        setItems(KEY_TIME_ITEMS, items);
     }
 
     /** One of the FlexDay constants */

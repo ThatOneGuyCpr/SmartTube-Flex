@@ -100,14 +100,26 @@ class FlexRowsLoader {
                 break;
             default:
                 Video pinned = findPinned(mContext, key);
-                if (pinned != null && pinned.channelGroupId != null) {
-                    loadChannelGroup(service, pinned, callback);
-                    break;
+                if (pinned != null) {
+                    loadItem(pinned, callback);
+                } else {
+                    callback.onRow(null);
                 }
-                loadGroup(pinned != null ? ChannelUploadsPresenter.instance(mContext).obtainUploadsObservable(pinned) : null,
-                        pinned != null ? pinned.getTitle() : null, callback);
                 break;
         }
+    }
+
+    /** A channel, a playlist or a subscription group */
+    void loadItem(Video item, OnRow callback) {
+        if (item.channelGroupId != null) {
+            loadChannelGroup(YouTubeServiceManager.instance().getContentService(), item, callback);
+        } else {
+            loadGroup(open(item), item.getTitle(), callback);
+        }
+    }
+
+    Observable<MediaGroup> open(Video item) {
+        return ChannelUploadsPresenter.instance(mContext).obtainUploadsObservable(item);
     }
 
     private void loadChannelGroup(ContentService service, Video item, OnRow callback) {

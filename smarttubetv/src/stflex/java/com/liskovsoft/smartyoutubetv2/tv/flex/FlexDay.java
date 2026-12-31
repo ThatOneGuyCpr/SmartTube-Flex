@@ -339,7 +339,7 @@ class FlexDay {
             return;
         }
         FlexBrowseFragment fragment = FlexBrowseFragment.find(activity);
-        if (fragment != null && !fragment.isCustomizing()) {
+        if (fragment != null && !fragment.isCovered()) {
             sHandler.removeCallbacks(sCheck);
             activity.recreate();
         }

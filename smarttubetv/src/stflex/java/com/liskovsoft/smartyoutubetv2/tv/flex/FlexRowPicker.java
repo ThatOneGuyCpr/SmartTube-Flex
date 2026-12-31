@@ -32,7 +32,7 @@ class FlexRowPicker {
         void onPicked(Video item);
     }
 
-    static void show(Context context, OnPicked callback) {
+    static void show(Context context, int titleResId, OnPicked callback) {
         ContentService service = YouTubeServiceManager.instance().getContentService();
         boolean signed = YouTubeServiceManager.instance().getSignInService().isSigned();
         AppDialogPresenter dialog = AppDialogPresenter.instance(context);
@@ -51,10 +51,10 @@ class FlexRowPicker {
                     option -> choose(context, groups, R.string.flex_pick_group, callback)));
         }
         if (dialog.isEmpty()) {
-            dialog.appendLongTextCategory(context.getString(R.string.flex_add_row),
+            dialog.appendLongTextCategory(context.getString(titleResId),
                     UiOptionItem.from(context.getString(R.string.flex_pick_sign_in)));
         }
-        dialog.showDialog(context.getString(R.string.flex_add_row));
+        dialog.showDialog(context.getString(titleResId));
     }
 
     private static void load(Context context, Observable<MediaGroup> source, int titleResId, OnPicked callback) {

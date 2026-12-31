@@ -38,6 +38,7 @@ class FlexBarView extends LinearLayout implements OnDataChange, AccountChangeLis
     private static final int ICON_DP = 36;
     private final FlexColors mColors;
     private final ImageView mSearch;
+    private final View mTime;
     private final ImageView mAccount;
     private final ImageView mLanguage;
     private final TextView mBackground;
@@ -70,6 +71,20 @@ class FlexBarView extends LinearLayout implements OnDataChange, AccountChangeLis
 
         mSearch = addIcon(R.drawable.lb_ic_in_app_search, R.string.settings_search);
         mSearch.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+
+        if (side) { // there's no room for another icon, but there is for a line with its name
+            TextView time = FlexUi.button(context, colors, 13);
+            time.setText(R.string.flex_time);
+            mTime = time;
+        } else {
+            mTime = addIcon(R.drawable.flex_ic_time, R.string.flex_time);
+        }
+        mTime.setOnClickListener(v -> {
+            FlexBrowseFragment browse = FlexBrowseFragment.find((Activity) getContext());
+            if (browse != null) {
+                browse.openTime();
+            }
+        });
 
         mAccount = addIcon(R.drawable.browse_title_account, R.string.settings_accounts);
         mAccount.setOnClickListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
@@ -124,12 +139,22 @@ class FlexBarView extends LinearLayout implements OnDataChange, AccountChangeLis
         return mBackground;
     }
 
+    /** So does this one */
+    View getTimeButton() {
+        return mTime;
+    }
+
+    void updateTime() {
+        show(mTime, new FlexPrefs(getContext()).isTimeButton());
+    }
+
     private void update() {
         MainUIData data = MainUIData.instance(getContext());
         show(mSearch, data.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH));
         show(mAccount, data.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS));
         show(mLanguage, data.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE));
         show(mClock, GeneralData.instance(getContext()).isGlobalClockEnabled());
+        updateTime();
         updateBackground();
         updateLanguage();
         // SmartTube needs a moment after the start to know the avatar

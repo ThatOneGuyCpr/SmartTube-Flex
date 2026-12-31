@@ -187,4 +187,24 @@
     <string name="flex_move_failed">That couldn\'t be saved to YouTube, so here\'s the playlist as it is there.</string>
     <string name="flex_move_kept">YouTube kept the old order. If this playlist is sorted, such as by date, set it to Manual in the YouTube app first.</string>
     <string name="flex_move_twice">This video is in the playlist twice, and YouTube can\'t tell which one to move.</string>
+    <string name="flex_time">Got a few minutes?</string>
+    <string name="flex_time_button">\"Got a few minutes?\" button</string>
+    <string name="flex_time_title">Got %d minutes?</string>
+    <string name="flex_time_title_hour">Got an hour?</string>
+    <string name="flex_time_from">Look for videos in</string>
+    <string name="flex_time_add">Playlist or channel</string>
+    <string name="flex_time_another">Another mix</string>
+    <string name="flex_time_hint">OK on a video swaps it for another one. It stops by itself after the last.</string>
+    <string name="flex_time_loading">Looking…</string>
+    <string name="flex_time_none">Nothing fits</string>
+    <string name="flex_time_none_text">Try more time, or turn on another place to look.</string>
+    <string name="flex_time_sign_in">Sign in to use Watch later and your subscriptions, or turn on another place to look.</string>
+    <string name="flex_time_only_one">That\'s the only mix that fits</string>
+    <string name="flex_time_no_other">Nothing else fits in its place</string>
+    <string name="flex_time_end">Ends around %s</string>
+    <string name="flex_time_end_speed">Ends around %1$s at %2$s× speed</string>
+    <string name="flex_time_left">%s left</string>
+    <string name="flex_time_minutes">%d min</string>
+    <string name="flex_time_hours">%d h</string>
+    <string name="flex_time_hours_minutes">%1$d h %2$d min</string>
 </resources>
